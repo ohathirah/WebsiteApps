@@ -137,6 +137,7 @@
 
   function blankState() {
     return { version: 2, seq: 0, cases: [], copies: [], copySeq: 0, copySeeded: false,
+      campaigns: [], campSeq: 0, campSeeded: false,
       profile: { name: 'Athirah', phone: '', dob: '', company: '', email: '', photo: '' },
       lists: JSON.parse(JSON.stringify(DEFAULT_LISTS)), lastBackup: null, seeded: false };
   }
@@ -147,6 +148,7 @@
       lists: Object.assign(base.lists, s.lists || {}),
       profile: Object.assign(base.profile, s.profile || {}),
       copies: Array.isArray(s.copies) ? s.copies : [],
+      campaigns: Array.isArray(s.campaigns) ? s.campaigns : [],
     });
     out.cases.forEach(c => {
       if (OLD_STATUS[c.status]) c.status = OLD_STATUS[c.status];
@@ -227,6 +229,14 @@
     save();
   }
   if (!state.copySeeded && state.copies.length === 0) seedCopies();
+
+  if (!state.campSeeded && state.campaigns.length === 0) {
+    state.campaigns.push({ id: 'K-' + (++state.campSeq), example: true, title: 'Example: Year-End Takaful Promo',
+      details: 'Fictional example. Bonus for every new medical plan submitted before the end date.',
+      link: '', start: addDays(-14), end: addDays(17), updated: Date.now() });
+    state.campSeeded = true;
+    save();
+  }
 
   // ---------- Views (tabs) ----------
   const isFollowUpCase = c => FU_STATUSES.includes(c.status) || (OPEN_STATUSES.includes(c.status) && !!c.nextFollowUp);
@@ -488,16 +498,9 @@
     const fu = cases.filter(isFollowUpCase);
     const overdue = fu.filter(c => c.nextFollowUp && daysFromToday(c.nextFollowUp) < 0).length;
     const dueToday = fu.filter(c => c.nextFollowUp && daysFromToday(c.nextFollowUp) === 0).length;
-    const next7 = fu.filter(c => { const d = daysFromToday(c.nextFollowUp); return d != null && d > 0 && d <= 7; }).length;
-    const noDate = fu.filter(c => !c.nextFollowUp).length;
     const inForce = cases.filter(c => c.status === STATUS.FORCE);
     const monthly = inForce.reduce((s, c) => s + monthlyEquivalent(c), 0);
     const missingAmt = inForce.filter(c => !monthlyEquivalent(c)).length;
-    const uw = count(STATUS.DEFER);
-    const reviews30 = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review &&
-      daysFromToday(c.review) >= 0 && daysFromToday(c.review) <= 30).length;
-    const reviewsOver = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review && daysFromToday(c.review) < 0).length;
-    const checkInsDue = cases.filter(c => CLOSED_STATUSES.includes(c.status) && c.checkIn && daysFromToday(c.checkIn) <= 0).length;
     const max = Math.max(1, ...STATUSES.map(count));
     const exampleCount = cases.filter(c => c.example).length;
 
@@ -534,13 +537,7 @@
       `<li data-go="master"><span class="lbl"><strong>Total cases</strong></span><span class="track"></span><span class="n">${cases.length}</span></li>` +
       `</ul></section>`;
 
-    html += `<section class="home-sec"><h3>${bullet}Coming up</h3><ul class="home-list plain">
-      <li data-go="followups"><span class="lbl">Follow-ups in the next 7 days</span><span class="n">${next7}</span></li>
-      ${noDate ? `<li data-go="followups"><span class="lbl">Follow-ups with no date set</span><span class="n">${noDate}</span></li>` : ''}
-      <li data-go="policies"><span class="lbl">Deferred (waiting on underwriting)</span><span class="n">${uw}</span></li>
-      <li data-go="policies"><span class="lbl">Policy reviews in the next 30 days${reviewsOver ? ` · ${reviewsOver} past due` : ''}</span><span class="n">${reviews30}</span></li>
-      <li data-go="rejected"><span class="lbl">Not interested, ready to check in again</span><span class="n">${checkInsDue}</span></li>
-    </ul></section>`;
+    html += campaignSection(bullet);
 
     html += anpSection(inForce, bullet);
 
@@ -607,6 +604,82 @@
     return `<span class="spin"><svg viewBox="0 0 100 100" aria-hidden="true">
         <g fill="#f2d488">${petals}<circle cx="50" cy="50" r="28"/></g>
       </svg></span>${centre}`;
+  }
+
+  // ---------- AIA Campaigns ----------
+  let showEndedCampaigns = false;
+  // Only allow web links, and add https:// if it was left out.
+  function cleanLink(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+    return /^https?:\/\//i.test(v) ? v : '';
+  }
+  function campaignSection(bullet) {
+    const ended = c => c.end && daysFromToday(c.end) < 0;
+    const all = state.campaigns.slice().sort((a, b) => (a.end || '9999') < (b.end || '9999') ? -1 : (a.end || '9999') > (b.end || '9999') ? 1 : b.updated - a.updated);
+    const active = all.filter(c => !ended(c));
+    const past = all.filter(ended);
+    const list = showEndedCampaigns ? active.concat(past) : active;
+    let html = `<section class="home-sec"><h3>${bullet}AIA Campaigns</h3>`;
+    if (!list.length) {
+      html += `<p class="camp-empty">No campaigns yet. Add one to keep the link and details handy.</p>`;
+    } else {
+      html += '<ul class="camp-list">' + list.map(c => {
+        const d = c.end ? daysFromToday(c.end) : null;
+        let badge = '';
+        if (d != null && d < 0) badge = '<span class="badge">Ended</span>';
+        else if (d === 0) badge = '<span class="badge today">Ends today</span>';
+        else if (d != null && d <= 7) badge = `<span class="badge today">Ends in ${d} day${d === 1 ? '' : 's'}</span>`;
+        const dates = c.start && c.end ? `${fmtDate(c.start)} – ${fmtDate(c.end)}` : c.end ? `Ends ${fmtDate(c.end)}` : c.start ? `From ${fmtDate(c.start)}` : '';
+        return `<li class="camp${d != null && d < 0 ? ' ended' : ''}">
+          <div class="camp-top"><strong>${esc(c.title)}</strong>${c.example ? '<span class="badge example">EXAMPLE</span>' : ''}${badge}</div>
+          ${dates ? `<p class="camp-dates">${esc(dates)}</p>` : ''}
+          ${c.details ? `<p class="camp-details">${esc(c.details)}</p>` : ''}
+          <div class="camp-actions">
+            ${c.link ? `<a class="btn small primary" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer">Open link ↗</a>` : ''}
+            <button class="btn small" data-camp-edit="${esc(c.id)}">Edit</button>
+          </div></li>`;
+      }).join('') + '</ul>';
+    }
+    if (past.length) html += `<button class="link-btn" data-camp-ended>${showEndedCampaigns ? 'Hide ended campaigns' : `Show ${past.length} ended`}</button>`;
+    html += `<button class="btn camp-add" data-camp-add>＋ Add campaign</button></section>`;
+    return html;
+  }
+
+  function openCampaignEditor(c) {
+    const isNew = !c;
+    const cur = c || { title: '', details: '', link: '', start: '', end: '' };
+    $('#infoTitle').textContent = isNew ? 'New campaign' : 'Edit campaign';
+    $('#infoBody').innerHTML = `<div class="fields" style="padding:0">
+        <div class="field full"><label for="cp_title">Campaign name *</label><input id="cp_title" type="text" value="${esc(cur.title)}" autocomplete="off" placeholder="e.g. Year-End Takaful Promo"></div>
+        <div class="field full"><label for="cp_details">Details</label><textarea id="cp_details" rows="4" placeholder="Prize, target, rules…">${esc(cur.details)}</textarea></div>
+        <div class="field full"><label for="cp_link">Link</label><input id="cp_link" type="url" inputmode="url" value="${esc(cur.link)}" autocomplete="off" placeholder="https://…"></div>
+        <div class="field"><label for="cp_start">Start date</label><input id="cp_start" type="date" value="${esc(cur.start)}"></div>
+        <div class="field"><label for="cp_end">End date</label><input id="cp_end" type="date" value="${esc(cur.end)}"></div>
+      </div>
+      <p style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        ${isNew ? '' : '<button class="btn danger ghost" id="cp_del">Delete</button>'}
+        <span style="flex:1"></span>
+        <button class="btn primary" id="cp_save">Save</button></p>`;
+    info.showModal();
+    if (isNew) setTimeout(() => $('#cp_title').focus(), 50);
+    $('#cp_save').onclick = () => {
+      const title = $('#cp_title').value.trim();
+      if (!title) { toast('Please add the campaign name'); return; }
+      const rawLink = $('#cp_link').value.trim();
+      const link = cleanLink(rawLink);
+      if (rawLink && !link) { toast('Please use a web link starting with https://'); return; }
+      const data = { title, details: $('#cp_details').value.trim(), link, start: $('#cp_start').value, end: $('#cp_end').value, updated: Date.now() };
+      if (isNew) state.campaigns.push(Object.assign({ id: 'K-' + (++state.campSeq), example: false }, data));
+      else Object.assign(c, data);
+      save(); info.close(); render(); toast('Campaign saved');
+    };
+    if ($('#cp_del')) $('#cp_del').onclick = () => {
+      if (!confirm(`Delete the campaign “${c.title}”?`)) return;
+      state.campaigns = state.campaigns.filter(x => x.id !== c.id);
+      save(); info.close(); render(); toast('Campaign deleted');
+    };
   }
 
   function flowerSvg(petal, center) {
@@ -793,6 +866,11 @@
   });
 
   main.addEventListener('click', e => {
+    if (e.target.closest('[data-camp-add]')) { openCampaignEditor(null); return; }
+    const ce = e.target.closest('[data-camp-edit]');
+    if (ce) { const c = state.campaigns.find(x => x.id === ce.dataset.campEdit); if (c) openCampaignEditor(c); return; }
+    if (e.target.closest('[data-camp-ended]')) { showEndedCampaigns = !showEndedCampaigns; render(); return; }
+    if (e.target.closest('.camp a')) return;
     const yr = e.target.closest('[data-anp]');
     if (yr) { anpYear += Number(yr.dataset.anp); render(); return; }
     const act = e.target.closest('[data-action]');
@@ -876,11 +954,12 @@
     if (a === 'restore') return $('#restoreInput').click();
     if (a === 'csv-all') return downloadCSV(state.cases.slice().sort((x, y) => (x.id < y.id ? -1 : 1)), `all-cases-${todayStr()}.csv`);
     if (a === 'remove-examples') {
-      const n = state.cases.filter(c => c.example).length + state.copies.filter(c => c.example).length;
+      const n = state.cases.filter(c => c.example).length + state.copies.filter(c => c.example).length + state.campaigns.filter(c => c.example).length;
       if (!n) { toast('There are no examples left'); return; }
       if (!confirm('Remove all fictional example cases and templates? Your own cases and templates are not affected.')) return;
       state.cases = state.cases.filter(c => !c.example);
       state.copies = state.copies.filter(c => !c.example);
+      state.campaigns = state.campaigns.filter(c => !c.example);
       save(); render(); toast('Examples removed');
       return;
     }

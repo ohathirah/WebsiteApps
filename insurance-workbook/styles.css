@@ -287,6 +287,21 @@ body.on-home .app-header { display: none; }
 .anp-total small { display: block; font-weight: 500; font-size: 12.5px; opacity: .85; }
 .anp-total b { font-size: 22px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 @media (max-width: 360px) { .anp-box { padding: 8px 6px; } .anp-box .amt { font-size: 12.5px; } }
+.camp-list { list-style: none; margin: 0; padding: 0; }
+.camp { padding: 14px 0; border-bottom: 1px solid #ddd0bc; }
+.camp.ended { opacity: .6; }
+.camp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.camp-top strong { font-size: 16px; letter-spacing: -0.015em; margin-right: 2px; }
+.camp-dates { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.camp-details { margin: 6px 0 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.4; white-space: pre-wrap; }
+.camp-actions { display: flex; gap: 8px; margin-top: 10px; }
+.camp-actions a.btn { text-decoration: none; }
+.camp-empty { font-family: var(--serif); color: var(--muted); font-size: 15.5px; margin: 12px 0 4px; }
+.link-btn { background: none; border: 0; padding: 10px 0 0; color: var(--red); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.camp-add {
+  display: block; width: 100%; margin-top: 12px; padding: 12px; border: 2px dashed var(--pink);
+  background: var(--pink-soft); color: var(--red); font-weight: 700; font-size: 15px; border-radius: 16px;
+}
 .home-note { font-family: var(--serif); color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
 
 /* Dashboard */
