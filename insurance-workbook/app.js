@@ -513,7 +513,7 @@
 
     const bullet = `<span class="sec-flower">${flowerSvg('#c9473b', '#f2d488')}</span>`;
     let html = `<section class="home-head">
-      <div><h2>Plan, Protect, Grow</h2><p><strong class="who">${esc(firstName())}'s</strong> AIA Takaful planner, every day</p></div>
+      <div><h2>${esc(diaryTitle())}</h2><p>AIA Takaful planner</p></div>
       <button class="home-flower" data-action="settings" aria-label="Settings and profile photo" title="${state.profile.photo ? 'Settings' : 'Add your photo in Settings'}">${photoFlowerHtml()}</button>
     </section>`;
     if (isBday) html += `<div class="notice bday"><p>🌸 <strong>Happy birthday, ${esc(firstName())}!</strong> Wishing you a wonderful year ahead.</p></div>`;
