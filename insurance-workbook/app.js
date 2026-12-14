@@ -511,7 +511,7 @@
     const bullet = `<span class="sec-flower">${flowerSvg('#c9473b', '#f2d488')}</span>`;
     let html = `<section class="home-head">
       <div><h2>${esc(diaryTitle())}</h2><p>Your cases at a glance</p></div>
-      <button class="home-flower" data-action="settings" aria-label="Settings and profile" title="Settings and profile">${waterFlowerHtml()}</button>
+      <button class="home-flower" data-action="settings" aria-label="Settings and profile photo" title="${state.profile.photo ? 'Settings' : 'Add your photo in Settings'}">${waterFlowerHtml()}</button>
     </section>`;
     if (isBday) html += `<div class="notice bday"><p>🌸 <strong>Happy birthday, ${esc(firstName())}!</strong> Wishing you a wonderful year ahead.</p></div>`;
 
@@ -597,28 +597,22 @@
     return html;
   }
 
-  // Spinning flower with dewdrops, plus a water drop that falls onto it and ripples.
+  // Spinning flower with dewdrops on the petals; the profile photo sits still in the centre.
   function waterFlowerHtml() {
-    const petals = [0, 72, 144, 216, 288].map(r => `<circle cx="50" cy="27" r="22" transform="rotate(${r} 50 50)"/>`).join('');
-    // A dewdrop: soft blue body, darker rim, white shine.
+    const petals = [0, 72, 144, 216, 288].map(r => `<circle cx="50" cy="25" r="23" transform="rotate(${r} 50 50)"/>`).join('');
     const dew = (x, y, r) => `<g transform="translate(${x} ${y})">
       <ellipse cx="0" cy="0" rx="${r}" ry="${r * 1.08}" fill="url(#dewFill)" stroke="#7fa9c0" stroke-width="0.8"/>
       <ellipse cx="${-r * 0.35}" cy="${-r * 0.4}" rx="${r * 0.32}" ry="${r * 0.22}" fill="#fff" opacity=".95" transform="rotate(-30 ${-r * 0.35} ${-r * 0.4})"/>
       <circle cx="${r * 0.4}" cy="${r * 0.45}" r="${r * 0.12}" fill="#fff" opacity=".7"/></g>`;
-    const defs = `<defs>
-      <radialGradient id="dewFill" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f4fbff"/><stop offset=".55" stop-color="#bcd9e8"/><stop offset="1" stop-color="#8fb8cf"/></radialGradient>
-      <linearGradient id="dropFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f1f8"/><stop offset="1" stop-color="#8fb8cf"/></linearGradient>
-    </defs>`;
-    return `<span class="spin"><svg viewBox="0 0 100 100" aria-hidden="true">${defs}
-        <g fill="#f2d488">${petals}<circle cx="50" cy="50" r="26"/></g>
-        <circle cx="50" cy="50" r="14" fill="#c9473b"/>
-        ${dew(50, 13, 6.5)}${dew(83, 40, 5)}${dew(30, 82, 5.5)}${dew(16, 38, 3.6)}${dew(72, 80, 3.2)}
-      </svg></span>
-      <svg class="drop" viewBox="0 0 20 28" aria-hidden="true">
-        <path d="M10 1 C10 1 2 12 2 18 a8 8 0 0 0 16 0 C18 12 10 1 10 1z" fill="url(#dropFill)" stroke="#7fa9c0" stroke-width="1"/>
-        <ellipse cx="7" cy="17" rx="2" ry="3.2" fill="#fff" opacity=".9"/>
-      </svg>
-      <span class="ripple" aria-hidden="true"></span><span class="ripple r2" aria-hidden="true"></span>`;
+    const photo = state.profile.photo;
+    const centre = photo
+      ? `<img class="face" src="${esc(photo)}" alt="">`
+      : `<span class="face empty">${esc(firstName().charAt(0).toUpperCase())}</span>`;
+    return `<span class="spin"><svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><radialGradient id="dewFill" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f4fbff"/><stop offset=".55" stop-color="#bcd9e8"/><stop offset="1" stop-color="#8fb8cf"/></radialGradient></defs>
+        <g fill="#f2d488">${petals}<circle cx="50" cy="50" r="28"/></g>
+        ${dew(50, 8, 5)}${dew(88, 38, 4.2)}${dew(26, 88, 4.6)}${dew(11, 36, 3.2)}${dew(76, 87, 3)}
+      </svg></span>${centre}`;
   }
 
   function flowerSvg(petal, center) {
