@@ -2,8 +2,8 @@
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(fonts/newsreader.woff2) format("woff2"); }
 
 :root {
-  --cream: #f8eedc;
-  --cream-2: #fdf7ec;
+  --cream: #ffffff;
+  --cream-2: #faf6f0;
   --pink: #f6b5c3;
   --pink-soft: #fbd9e0;
   --red: #c9473b;
@@ -203,7 +203,7 @@ body.on-home .app-header { display: none; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 4px 14px; border-bottom: 2px solid var(--ink); margin-bottom: 18px;
 }
-.home-head h2 { margin: 0; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
+.home-head h2 { margin: 0; font-size: clamp(24px, 7.4vw, 36px); white-space: nowrap; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
 .home-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .home-flower {
   position: relative; width: 84px; height: 84px; border: 0; background: none; padding: 0; cursor: pointer; flex: none;
