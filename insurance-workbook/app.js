@@ -64,8 +64,6 @@
     insuredName: { label: 'Person insured (name)', type: 'text', help: 'Leave blank if same as customer.' },
     qtype: { label: 'Quotation type', type: 'select', options: () => state.lists.quoteTypes, blank: true },
     plan: { label: 'Plan name', type: 'text' },
-    coverage: { label: 'Coverage type', type: 'combo', list: 'coverageList' },
-    budget: { label: 'Budget', type: 'money' },
     premium: { label: 'Premium / contribution', type: 'money', help: 'Quoted amount, or the actual amount once signed up.' },
     freq: { label: 'Payment frequency', type: 'select', options: () => FREQUENCIES, blank: true },
     dateRequested: { label: 'Date requested', type: 'date' },
@@ -83,7 +81,7 @@
   };
 
   const GROUPS = [
-    { id: 'plan', title: 'Plan & premium', fields: ['qtype', 'plan', 'coverage', 'budget', 'premium', 'freq'],
+    { id: 'plan', title: 'Plan & premium', fields: ['qtype', 'plan', 'premium', 'freq'],
       relevant: () => true },
     { id: 'quote', title: 'Quotation dates', fields: ['dateRequested', 'dateSent'],
       relevant: s => OPEN_STATUSES.includes(s) },
@@ -180,26 +178,26 @@
     const t = todayStr();
     const mk = (o) => Object.assign({
       id: nextId(), status: STATUS.SENT, customer: '', contact: '', insured: '', insuredName: '', qtype: '', plan: '',
-      coverage: '', budget: '', premium: '', freq: '', dateRequested: '', dateSent: '', lastContact: '', nextFollowUp: '',
+      premium: '', freq: '', dateRequested: '', dateSent: '', lastContact: '', nextFollowUp: '',
       nextAction: '', dateDeclined: '', reason: '', checkIn: '', signUp: '', effective: '', review: '', notes: '',
       example: true, created: Date.now(), updated: Date.now(),
     }, o);
     state.cases.push(
       mk({ status: STATUS.SENT, customer: 'Example: Aisyah Tan', contact: '012-000 0001', insured: 'Child',
         insuredName: 'Example: Adam Tan', qtype: 'Medical / Hospitalisation', plan: 'Example MedCare Junior',
-        budget: 200, premium: 180, freq: 'Monthly', dateRequested: addDays(-5), dateSent: addDays(-2),
+        premium: 180, freq: 'Monthly', dateRequested: addDays(-5), dateSent: addDays(-2),
         lastContact: addDays(-2), nextFollowUp: t, nextAction: 'Call to walk through hospital benefits',
         notes: 'FICTIONAL EXAMPLE. Prefers WhatsApp after 8pm.' }),
       mk({ status: STATUS.FU, customer: 'Example: Ravi Kumar', contact: '013-000 0002', insured: 'Self',
-        qtype: 'Critical Illness', plan: 'Example CI Shield 36', budget: 150, premium: 135.5, freq: 'Monthly',
+        qtype: 'Critical Illness', plan: 'Example CI Shield 36', premium: 135.5, freq: 'Monthly',
         dateRequested: addDays(-14), dateSent: addDays(-10), lastContact: addDays(-6), nextFollowUp: addDays(-1),
         nextAction: 'Send comparison of RM100k vs RM150k cover', notes: 'FICTIONAL EXAMPLE. Wants to discuss with wife.' }),
       mk({ status: STATUS.NOTINT, customer: 'Example: Mei Ling Wong', contact: '016-000 0003', insured: 'Parent',
-        qtype: 'Medical / Hospitalisation', plan: 'Example Senior MedPlus', budget: 300, premium: 420, freq: 'Monthly',
+        qtype: 'Medical / Hospitalisation', plan: 'Example Senior MedPlus', premium: 420, freq: 'Monthly',
         dateRequested: addDays(-30), dateSent: addDays(-25), dateDeclined: addDays(-12), reason: 'Too expensive',
         checkIn: addMonths(6), notes: 'FICTIONAL EXAMPLE. Open to a lower-cover option next year.' }),
       mk({ status: STATUS.FORCE, customer: 'Example: Ahmad Faizal', contact: '019-000 0004', insured: 'Self',
-        qtype: 'Life', plan: 'Example LifeSecure 20', coverage: 'Life / Death & TPD', premium: 2400, freq: 'Yearly',
+        qtype: 'Life', plan: 'Example LifeSecure 20', premium: 2400, freq: 'Yearly',
         dateRequested: addDays(-75), dateSent: addDays(-70), signUp: addDays(-60), effective: addDays(-45),
         review: addMonths(10), notes: 'FICTIONAL EXAMPLE. Annual payment by bank transfer.' }),
     );
@@ -247,7 +245,6 @@
     contact: { label: 'Contact', get: c => c.contact },
     qtype: { label: 'Quotation type', get: c => c.qtype, wide: true },
     insured: { label: 'For', get: insuredOf },
-    budget: { label: 'Budget', kind: 'money', get: c => c.budget },
     premium: { label: 'Premium / contribution', kind: 'money', get: c => c.premium },
     freq: { label: 'Frequency', get: c => c.freq },
     monthly: { label: 'Monthly equiv.', kind: 'money', get: c => monthlyEquivalent(c) || '' },
@@ -255,7 +252,6 @@
     dateSent: { label: 'Sent', kind: 'date', get: c => c.dateSent },
     planDiscussed: { label: 'Quotation / plan discussed', get: planOf, wide: true },
     plan: { label: 'Plan name', get: c => c.plan, wide: true },
-    coverage: { label: 'Coverage type', get: c => c.coverage, wide: true },
     lastContact: { label: 'Last contact', kind: 'date', get: c => c.lastContact },
     nextFollowUp: { label: 'Next follow-up', kind: 'due', get: c => c.nextFollowUp },
     nextAction: { label: 'Next action', get: c => c.nextAction, wide: true },
@@ -279,7 +275,7 @@
     quotes: {
       color: 'c-pink', title: 'Quotes', blurb: 'Quotations you have sent.',
       filter: c => QUOTE_STATUSES.includes(c.status), statuses: null, dateKey: 'dateRequested', dateLabel: 'Requested',
-      cols: ['id', 'status', 'dateRequested', 'customer', 'contact', 'qtype', 'insured', 'budget', 'premium', 'freq',
+      cols: ['id', 'status', 'dateRequested', 'customer', 'contact', 'qtype', 'insured', 'premium', 'freq',
         'dateSent', 'notes'],
       sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
     },
@@ -298,7 +294,7 @@
     policies: {
       color: 'c-red', title: 'Policies', blurb: 'Postponed and Deferred (waiting on underwriting), and In Force policies.',
       filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
-      cols: ['id', 'status', 'customer', 'insured', 'plan', 'coverage', 'premium', 'freq', 'monthly', 'signUp',
+      cols: ['id', 'status', 'customer', 'insured', 'plan', 'premium', 'freq', 'monthly', 'signUp',
         'effective', 'review', 'notes'],
       sort: { key: 'status', dir: -1 }, inlineStatus: true,
     },
@@ -406,7 +402,7 @@
       if (f.from && (!dv || dv < f.from)) return false;
       if (f.to && (!dv || dv > f.to)) return false;
       if (q) {
-        const hay = [c.id, c.customer, c.contact, c.plan, c.qtype, c.coverage, c.insuredName, c.nextAction, c.reason, c.notes, c.status]
+        const hay = [c.id, c.customer, c.contact, c.plan, c.qtype, c.insuredName, c.nextAction, c.reason, c.notes, c.status]
           .join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -618,7 +614,6 @@
     $('#deleteBtn').hidden = isNew;
     $('#dupBtn').hidden = isNew;
     let html = `<p class="idline">${isNew ? 'A Case ID will be assigned when you save.' : `Case ID <strong>${esc(c.id)}</strong>${c.example ? ' <span class="badge example">EXAMPLE – fictional</span>' : ''}`}</p>`;
-    html += `<datalist id="coverageList">${state.lists.coverageTypes.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
     html += '<div class="status-row">' + ['status', 'customer', 'contact', 'insured', 'insuredName'].map(k => fieldHtml(k, c)).join('') + '</div>';
     html += GROUPS.map(g => `<details class="group" data-group="${g.id}"><summary>${esc(g.title)}<span class="hint"></span></summary>
       <div class="fields">${g.fields.map(k => fieldHtml(k, c)).join('')}</div></details>`).join('');
@@ -891,7 +886,7 @@
 
   const CSV_FIELDS = [['id', 'Case ID'], ['status', 'Status'], ['customer', 'Customer name'], ['contact', 'Contact number'],
     ['insured', 'For (relationship)'], ['insuredName', 'Person insured'], ['qtype', 'Quotation type'], ['plan', 'Plan name'],
-    ['coverage', 'Coverage type'], ['budget', 'Budget (RM)'], ['premium', 'Premium / contribution (RM)'], ['freq', 'Payment frequency'],
+    ['premium', 'Premium / contribution (RM)'], ['freq', 'Payment frequency'],
     ['_monthly', 'Monthly equivalent (RM)'], ['dateRequested', 'Date requested'], ['dateSent', 'Date sent'], ['lastContact', 'Last contact'],
     ['nextFollowUp', 'Next follow-up'], ['nextAction', 'Next action'], ['dateDeclined', 'Date declined'], ['reason', 'Reason'],
     ['checkIn', 'Future check-in'], ['signUp', 'Sign-up date'], ['effective', 'Effective date'], ['review', 'Next review'],
@@ -907,7 +902,7 @@
       lines.push(CSV_FIELDS.map(([k]) => {
         if (k === '_monthly') { const m = monthlyEquivalent(c); return m ? m.toFixed(2) : ''; }
         if (k === '_example') return c.example ? 'Yes' : '';
-        if (k === 'budget' || k === 'premium') return c[k] === '' ? '' : Number(c[k]).toFixed(2);
+        if (k === 'premium') return c[k] === '' ? '' : Number(c[k]).toFixed(2);
         return q(c[k]);
       }).join(','));
     });
@@ -923,21 +918,20 @@
       <p class="sub">One item per line. Statuses, relationships and payment frequencies are fixed so the tabs and dashboard keep working.</p>
       <h3>Quotation types</h3><textarea id="le_quoteTypes">${esc(state.lists.quoteTypes.join('\n'))}</textarea>
       <h3>Reasons for not proceeding</h3><textarea id="le_reasons">${esc(state.lists.reasons.join('\n'))}</textarea>
-      <h3>Coverage type suggestions</h3><textarea id="le_coverageTypes">${esc(state.lists.coverageTypes.join('\n'))}</textarea>
       <h3>Copywriting categories</h3><textarea id="le_copyCats">${esc(state.lists.copyCats.join('\n'))}</textarea>
       <p style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
         <button class="btn ghost" id="le_reset">Reset to defaults</button>
         <button class="btn primary" id="le_save">Save lists</button></p></div>`;
     info.showModal();
     $('#le_save').onclick = () => {
-      ['quoteTypes', 'reasons', 'coverageTypes', 'copyCats'].forEach(k => {
+      ['quoteTypes', 'reasons', 'copyCats'].forEach(k => {
         const items = $('#le_' + k).value.split('\n').map(s => s.trim()).filter(Boolean);
         state.lists[k] = Array.from(new Set(items));
       });
       save(); info.close(); render(); toast('Lists saved');
     };
     $('#le_reset').onclick = () => {
-      Object.keys(DEFAULT_LISTS).forEach(k => { $('#le_' + k).value = DEFAULT_LISTS[k].join('\n'); });
+      Object.keys(DEFAULT_LISTS).filter(k => $('#le_' + k)).forEach(k => { $('#le_' + k).value = DEFAULT_LISTS[k].join('\n'); });
     };
   }
 
