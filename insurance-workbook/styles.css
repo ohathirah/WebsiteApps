@@ -248,6 +248,32 @@ body.on-home .app-header { display: none; }
 .home-list li > * { min-width: 0; }
 .home-list .track span { display: block; height: 100%; background: var(--red); border-radius: 8px; }
 .home-list .n { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 18px; }
+.anp-head { display: flex; align-items: center; gap: 0; }
+.year-pick { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: var(--ink); letter-spacing: 0; }
+.year-pick button {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+  color: var(--red); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.year-pick b { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.anp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.anp-q { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.anp-box {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+}
+.anp-box .mname { font-size: 13px; font-weight: 700; color: var(--red); }
+.anp-box .amt { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anp-box .cnt { font-size: 11.5px; color: var(--muted); min-height: 1em; }
+.anp-box.has { background: var(--pink-soft); border-color: var(--pink); }
+.anp-box.now { box-shadow: inset 0 0 0 2px var(--red); }
+.anp-total {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px;
+  background: var(--red); color: #fff; border-radius: 18px; padding: 14px 16px;
+}
+.anp-total span { font-weight: 700; font-size: 15px; }
+.anp-total small { display: block; font-weight: 500; font-size: 12.5px; opacity: .85; }
+.anp-total b { font-size: 22px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) { .anp-box { padding: 8px 6px; } .anp-box .amt { font-size: 12.5px; } }
 .home-note { font-family: var(--serif); color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
 
 /* Dashboard */

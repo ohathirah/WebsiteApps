@@ -11,11 +11,11 @@
   const STATUS = {
     SENT: 'Quotation Sent',
     FU: 'Follow-Up',
-    NOTINT: 'Not Interested',
     POSTP: 'Postponed',
+    DECL: 'Declined',
+    NOTINT: 'Not Interested',
     DEFER: 'Deferred',
     FORCE: 'In Force',
-    DECL: 'Declined',
   };
   const STATUSES = Object.values(STATUS);
   const STATUS_CLASS = {
@@ -23,14 +23,16 @@
     [STATUS.DEFER]: 's-defer', [STATUS.FORCE]: 's-force', [STATUS.DECL]: 's-decl',
   };
   const QUOTE_STATUSES = [STATUS.SENT];
-  const FU_STATUSES = [STATUS.FU];
+  const FU_STATUSES = [STATUS.FU, STATUS.POSTP, STATUS.DECL];
   const OPEN_STATUSES = [STATUS.SENT, STATUS.FU];
-  const CLOSED_STATUSES = [STATUS.NOTINT, STATUS.DECL];
+  const CLOSED_STATUSES = [STATUS.NOTINT];
+  // Statuses that use the "date closed / reason / check-in" fields.
+  const REASON_STATUSES = [STATUS.NOTINT, STATUS.DECL];
   // Postponed / Deferred = underwriting decision still pending, so they sit with policies.
-  const POLICY_STATUSES = [STATUS.POSTP, STATUS.DEFER, STATUS.FORCE];
+  const POLICY_STATUSES = [STATUS.DEFER, STATUS.FORCE];
   const tabForStatus = s => QUOTE_STATUSES.includes(s) ? 'quotes' : FU_STATUSES.includes(s) ? 'followups'
     : CLOSED_STATUSES.includes(s) ? 'rejected' : 'policies';
-  const TAB_NAMES = { quotes: 'Quotes', followups: 'Follow-ups', rejected: 'Declined', policies: 'Policies' };
+  const TAB_NAMES = { quotes: 'Quotes', followups: 'Follow-ups', rejected: 'Closed', policies: 'Policies' };
   // Statuses used by older versions of the app, mapped to the current ones.
   const OLD_STATUS = {
     'Rejected / Not Proceeding': STATUS.NOTINT,
@@ -86,9 +88,9 @@
     { id: 'quote', title: 'Quotation dates', fields: ['dateRequested', 'dateSent'],
       relevant: s => OPEN_STATUSES.includes(s) },
     { id: 'fu', title: 'Follow-up', fields: ['lastContact', 'nextFollowUp', 'nextAction'],
-      relevant: s => OPEN_STATUSES.includes(s) },
+      relevant: s => OPEN_STATUSES.includes(s) || FU_STATUSES.includes(s) },
     { id: 'rej', title: 'Not proceeding', fields: ['dateDeclined', 'reason', 'checkIn'],
-      relevant: s => CLOSED_STATUSES.includes(s) },
+      relevant: s => REASON_STATUSES.includes(s) },
     { id: 'pol', title: 'Policy', fields: ['signUp', 'effective', 'review'],
       relevant: s => POLICY_STATUSES.includes(s) },
     { id: 'notes', title: 'Notes', fields: ['notes'], relevant: () => true },
@@ -207,22 +209,19 @@
   if (!state.seeded && state.cases.length === 0) seedExamples();
 
   function seedCopies() {
-    const mk = o => Object.assign({ id: 'T-' + (++state.copySeq), fav: false, note: '', example: true, updated: Date.now() }, o);
+    const mk = o => Object.assign({ id: 'T-' + (++state.copySeq), fav: false, example: true, updated: Date.now() }, o);
     state.copies.push(
-      mk({ title: 'Example: Follow-up after sending quotation', category: 'WhatsApp Follow-Up', fav: true,
+      mk({ title: 'Example: Follow-up after sending quotation', fav: true,
         text: 'Hi {name}, hope you are well! Just checking if you had a chance to look at the quotation I sent. ' +
-          'Happy to explain anything or adjust it to your budget. When is a good time for a quick call?',
-        note: '2–3 days after sending a quotation.' }),
-      mk({ title: 'Example: Gentle nudge (no reply)', category: 'WhatsApp Follow-Up',
+          'Happy to explain anything or adjust it to your budget. When is a good time for a quick call?' }),
+      mk({ title: 'Example: Gentle nudge (no reply)',
         text: 'Hi {name}, sorry to disturb. I know things get busy, so no rush at all. ' +
-          'Just let me know if you would still like to go ahead, or if now is not the right time. Thank you!',
-        note: 'When the customer has not replied for a week.' }),
-      mk({ title: 'Example: Festive greeting', category: 'Greeting / Festive',
+          'Just let me know if you would still like to go ahead, or if now is not the right time. Thank you!' }),
+      mk({ title: 'Example: Festive greeting',
         text: 'Hi {name}, wishing you and your family a joyful celebration filled with love and good health. Take care always!' }),
-      mk({ title: 'Example: Instagram post – why medical cover matters', category: 'Social Media Post',
+      mk({ title: 'Example: Instagram post – why medical cover matters',
         text: 'One hospital stay can cost more than a year of savings. 🏥\n\nA medical plan helps you focus on getting better, ' +
-          'not on the bill. DM me for a free, no-obligation quotation that fits your budget. 🌸',
-        note: 'Pair with a bright, simple photo.' }),
+          'not on the bill. DM me for a free, no-obligation quotation that fits your budget. 🌸' }),
     );
     state.copySeeded = true;
     save();
@@ -280,19 +279,19 @@
       sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
     },
     followups: {
-      color: 'c-yellow', title: 'Follow-ups', blurb: 'Follow-Up cases, plus any sent quotation with a follow-up date. Earliest first. Red = overdue, amber = due today.',
-      filter: isFollowUpCase, statuses: OPEN_STATUSES, dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
+      color: 'c-yellow', title: 'Follow-ups', blurb: 'Follow-Up, Postponed and Declined cases, plus any sent quotation with a follow-up date. Earliest first. Red = overdue, amber = due today.',
+      filter: isFollowUpCase, statuses: [STATUS.SENT, ...FU_STATUSES], dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
       cols: ['id', 'nextFollowUp', 'customer', 'contact', 'planDiscussed', 'lastContact', 'nextAction', 'status', 'notes'],
       sort: { key: 'nextFollowUp', dir: 1 }, rowClass: c => dueClass(c.nextFollowUp), inlineStatus: true,
     },
     rejected: {
-      color: 'c-blue', title: 'Declined', blurb: 'Not Interested (customer said no) and Declined (application not accepted). Add a check-in date if they are open to hearing from you again.',
-      filter: c => CLOSED_STATUSES.includes(c.status), statuses: CLOSED_STATUSES, dateKey: 'dateDeclined', dateLabel: 'Closed',
+      color: 'c-blue', title: 'Not Interested', blurb: 'Customers who said no. Add a check-in date if they are open to hearing from you again.',
+      filter: c => CLOSED_STATUSES.includes(c.status), statuses: null, dateKey: 'dateDeclined', dateLabel: 'Closed',
       cols: ['id', 'status', 'customer', 'planDiscussed', 'dateDeclined', 'reason', 'checkIn', 'notes'],
       sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn), inlineStatus: true,
     },
     policies: {
-      color: 'c-red', title: 'Policies', blurb: 'Postponed and Deferred (waiting on underwriting), and In Force policies.',
+      color: 'c-red', title: 'Policies', blurb: 'Deferred (waiting on underwriting) and In Force policies.',
       filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
       cols: ['id', 'status', 'customer', 'insured', 'plan', 'premium', 'freq', 'monthly', 'signUp',
         'effective', 'review', 'notes'],
@@ -328,6 +327,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const main = $('#main');
 
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const firstName = () => (state.profile.name || 'Athirah').trim().split(/\s+/)[0];
   const diaryTitle = () => `${firstName()}'s Diary`;
   function avatarHtml() {
@@ -493,21 +493,16 @@
     const inForce = cases.filter(c => c.status === STATUS.FORCE);
     const monthly = inForce.reduce((s, c) => s + monthlyEquivalent(c), 0);
     const missingAmt = inForce.filter(c => !monthlyEquivalent(c)).length;
-    const byFreq = FREQUENCIES.map(fq => {
-      const list = inForce.filter(c => c.freq === fq);
-      return { fq, n: list.length, raw: list.reduce((s, c) => s + Number(c.premium || 0), 0), mo: list.reduce((s, c) => s + monthlyEquivalent(c), 0) };
-    });
-    const uw = count(STATUS.POSTP) + count(STATUS.DEFER);
+    const uw = count(STATUS.DEFER);
     const reviews30 = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review &&
       daysFromToday(c.review) >= 0 && daysFromToday(c.review) <= 30).length;
     const reviewsOver = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review && daysFromToday(c.review) < 0).length;
     const checkInsDue = cases.filter(c => CLOSED_STATUSES.includes(c.status) && c.checkIn && daysFromToday(c.checkIn) <= 0).length;
-    const max = Math.max(1, count(STATUS.NOTINT) + count(STATUS.DECL), ...STATUSES.map(count));
+    const max = Math.max(1, ...STATUSES.map(count));
     const exampleCount = cases.filter(c => c.example).length;
 
     const p = state.profile;
     const isBday = p.dob && p.dob.slice(5) === todayStr().slice(5);
-    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     const row = (label, n, go, status, extra) => `<li data-go="${go}"${status ? ` data-status="${esc(status)}"` : ''}>
       <span class="lbl">${esc(label)}</span>
       <span class="track">${n ? `<span style="width:${Math.max(8, (n / max) * 100)}%"></span>` : ''}</span>
@@ -535,24 +530,19 @@
     </div>`;
 
     html += `<section class="home-sec"><h3>${bullet}Cases by stage</h3><ul class="home-list">` +
-      STATUSES.filter(st => st !== STATUS.DECL).map(st => st === STATUS.NOTINT
-        ? row('Not Proceeding', count(STATUS.NOTINT) + count(STATUS.DECL), 'rejected', null)
-        : row(st, count(st), tabForStatus(st), st)).join('') +
+      STATUSES.map(st => row(st, count(st), tabForStatus(st), st)).join('') +
       `<li data-go="master"><span class="lbl"><strong>Total cases</strong></span><span class="track"></span><span class="n">${cases.length}</span></li>` +
       `</ul></section>`;
 
     html += `<section class="home-sec"><h3>${bullet}Coming up</h3><ul class="home-list plain">
       <li data-go="followups"><span class="lbl">Follow-ups in the next 7 days</span><span class="n">${next7}</span></li>
       ${noDate ? `<li data-go="followups"><span class="lbl">Follow-ups with no date set</span><span class="n">${noDate}</span></li>` : ''}
-      <li data-go="policies"><span class="lbl">Postponed / deferred (waiting on underwriting)</span><span class="n">${uw}</span></li>
+      <li data-go="policies"><span class="lbl">Deferred (waiting on underwriting)</span><span class="n">${uw}</span></li>
       <li data-go="policies"><span class="lbl">Policy reviews in the next 30 days${reviewsOver ? ` · ${reviewsOver} past due` : ''}</span><span class="n">${reviews30}</span></li>
-      <li data-go="rejected"><span class="lbl">Closed cases ready to check in again</span><span class="n">${checkInsDue}</span></li>
+      <li data-go="rejected"><span class="lbl">Not interested, ready to check in again</span><span class="n">${checkInsDue}</span></li>
     </ul></section>`;
 
-    html += `<section class="home-sec"><h3>${bullet}Premium by frequency</h3><ul class="home-list plain">` +
-      byFreq.map(r => `<li data-go="policies"><span class="lbl">${r.fq} <small>${plural(r.n, 'policy', 'policies')} · ${fmtRM(r.raw)}</small></span><span class="n">${fmtRM(r.mo)}</span></li>`).join('') +
-      `<li data-go="policies"><span class="lbl"><strong>Total per month</strong></span><span class="n">${fmtRM(monthly)}</span></li></ul>
-      <p class="home-note">Monthly equivalent = Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p></section>`;
+    html += anpSection(inForce, bullet);
 
     html += backupNotice();
     if (exampleCount) {
@@ -563,6 +553,48 @@
       html += `<div class="notice"><p>Install this diary on your home screen for one-tap access.</p><button class="btn small primary" data-action="install">Install</button></div>`;
     }
     main.innerHTML = html;
+  }
+
+  // ---------- Total ANP (annualised premium of in-force policies, by month) ----------
+  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const PER_YEAR = { Monthly: 12, Quarterly: 4, 'Half-yearly': 2, Yearly: 1 };
+  const anpOf = c => (Number(c.premium) || 0) * (PER_YEAR[c.freq] || 0);
+  // A policy counts in the month it came into force: effective date, else sign-up date.
+  const inForceDate = c => c.effective || c.signUp || '';
+  let anpYear = new Date().getFullYear();
+
+  function anpSection(inForce, bullet) {
+    const y = String(anpYear);
+    const months = MONTH_NAMES.map(() => ({ total: 0, n: 0 }));
+    inForce.forEach(c => {
+      const d = inForceDate(c);
+      if (d.slice(0, 4) !== y) return;
+      const m = months[Number(d.slice(5, 7)) - 1];
+      m.total += anpOf(c); m.n += 1;
+    });
+    const yearTotal = months.reduce((t, m) => t + m.total, 0);
+    const yearN = months.reduce((t, m) => t + m.n, 0);
+    const undated = inForce.filter(c => !inForceDate(c)).length;
+    const missing = inForce.filter(c => inForceDate(c).slice(0, 4) === y && !anpOf(c)).length;
+    const thisMonth = new Date().getFullYear() === anpYear ? new Date().getMonth() : -1;
+    let html = `<section class="home-sec"><h3 class="anp-head">${bullet}Total ANP
+      <span class="year-pick"><button data-anp="-1" aria-label="Previous year">‹</button><b>${y}</b><button data-anp="1" aria-label="Next year">›</button></span></h3>
+      <div class="anp-grid">`;
+    for (let q = 0; q < 4; q++) {
+      html += `<p class="anp-q">Q${q + 1}</p>`;
+      for (let i = q * 3; i < q * 3 + 3; i++) {
+        const m = months[i];
+        html += `<div class="anp-box${m.total ? ' has' : ''}${i === thisMonth ? ' now' : ''}" data-go="policies">
+          <span class="mname">${MONTH_NAMES[i]}</span>
+          <span class="amt">${m.total ? fmtRM(m.total) : '–'}</span>
+          <span class="cnt">${m.n ? plural(m.n, 'policy', 'policies') : ''}</span></div>`;
+      }
+    }
+    html += `</div>
+      <div class="anp-total"><span>Total ANP ${y}<small>${plural(yearN, 'policy', 'policies')} in force</small></span><b>${fmtRM(yearTotal)}</b></div>
+      <p class="home-note">ANP = premium × payments a year (Monthly × 12, Quarterly × 4, Half-yearly × 2, Yearly × 1), counted in the month the policy came into force.${undated ? ` ${plural(undated, 'in-force policy has', 'in-force policies have')} no effective or sign-up date, so ${undated === 1 ? 'it is' : 'they are'} not counted.` : ''}${missing ? ` ${missing} missing premium or frequency.` : ''}</p>
+    </section>`;
+    return html;
   }
 
   function flowerSvg(petal, center) {
@@ -640,7 +672,7 @@
     const t = todayStr();
     const setIfBlank = (k) => { const el = $('#f_' + k); if (el && !el.value) el.value = t; };
     if (s === STATUS.SENT) setIfBlank('dateSent');
-    if (CLOSED_STATUSES.includes(s)) setIfBlank('dateDeclined');
+    if (REASON_STATUSES.includes(s)) setIfBlank('dateDeclined');
     if (s === STATUS.FORCE) setIfBlank('signUp');
   }
 
@@ -749,6 +781,8 @@
   });
 
   main.addEventListener('click', e => {
+    const yr = e.target.closest('[data-anp]');
+    if (yr) { anpYear += Number(yr.dataset.anp); render(); return; }
     const act = e.target.closest('[data-action]');
     if (act) { doAction(act.dataset.action); return; }
 
@@ -800,7 +834,7 @@
       c.status = s;
       const t = todayStr();
       if (s === STATUS.SENT && !c.dateSent) c.dateSent = t;
-      if (CLOSED_STATUSES.includes(s) && !c.dateDeclined) c.dateDeclined = t;
+      if (REASON_STATUSES.includes(s) && !c.dateDeclined) c.dateDeclined = t;
       if (s === STATUS.FORCE && !c.signUp) c.signUp = t;
       c.updated = Date.now();
       save();
@@ -918,13 +952,12 @@
       <p class="sub">One item per line. Statuses, relationships and payment frequencies are fixed so the tabs and dashboard keep working.</p>
       <h3>Quotation types</h3><textarea id="le_quoteTypes">${esc(state.lists.quoteTypes.join('\n'))}</textarea>
       <h3>Reasons for not proceeding</h3><textarea id="le_reasons">${esc(state.lists.reasons.join('\n'))}</textarea>
-      <h3>Copywriting categories</h3><textarea id="le_copyCats">${esc(state.lists.copyCats.join('\n'))}</textarea>
       <p style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
         <button class="btn ghost" id="le_reset">Reset to defaults</button>
         <button class="btn primary" id="le_save">Save lists</button></p></div>`;
     info.showModal();
     $('#le_save').onclick = () => {
-      ['quoteTypes', 'reasons', 'copyCats'].forEach(k => {
+      ['quoteTypes', 'reasons'].forEach(k => {
         const items = $('#le_' + k).value.split('\n').map(s => s.trim()).filter(Boolean);
         state.lists[k] = Array.from(new Set(items));
       });
@@ -943,9 +976,9 @@
       <h3>2. Change the status, and the case moves for you</h3>
       <ul>
         <li><strong>Quotation Sent</strong> → <strong>Quotes</strong></li>
-        <li><strong>Follow-Up</strong>, and any sent quotation with a next follow-up date → <strong>Follow-ups</strong></li>
-        <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → <strong>Declined</strong></li>
-        <li><strong>Postponed / Deferred / In Force</strong> → <strong>Policies</strong></li>
+        <li><strong>Follow-Up / Postponed / Declined</strong>, and any sent quotation with a next follow-up date → <strong>Follow-ups</strong></li>
+        <li><strong>Not Interested</strong> (customer said no) → <strong>Closed</strong></li>
+        <li><strong>Deferred / In Force</strong> → <strong>Policies</strong></li>
       </ul>
       <p>Tap <strong>Total cases</strong> on Home to see every case in one list (the master tracker).</p>
       <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Not Interested, Declined or In Force.</p>
@@ -1043,17 +1076,14 @@
   });
 
   // ---------- Copywriting ----------
-  const copyUi = { q: '', cat: '' };
+  const copyUi = { q: '' };
   function renderCopy() {
     const q = copyUi.q.trim().toLowerCase();
-    const list = state.copies.filter(t => (!copyUi.cat || t.category === copyUi.cat) &&
-      (!q || [t.title, t.text, t.note, t.category].join(' ').toLowerCase().includes(q)))
+    const list = state.copies.filter(t => !q || [t.title, t.text].join(' ').toLowerCase().includes(q))
       .sort((a, b) => (b.fav - a.fav) || (b.updated - a.updated));
-    const cats = state.lists.copyCats;
     let html = `<div class="view-head c-pink"><h2>Copywriting</h2><p>Your saved messages and posts. Tap Copy, then paste into WhatsApp, Instagram or Facebook. Use {name} for the customer's name.</p></div>`;
     html += `<div class="toolbar">
       <input type="search" data-cf="q" placeholder="Search templates…" value="${esc(copyUi.q)}" aria-label="Search templates">
-      <select data-cf="cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option${c === copyUi.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
       <span class="count">${list.length} of ${state.copies.length}</span></div>`;
     if (!list.length) {
       html += `<div class="card empty">${state.copies.length ? 'No templates match.' : 'No templates yet. Tap ＋ New Template to add your first one.'}</div>`;
@@ -1061,9 +1091,8 @@
       html += '<div class="copy-grid">' + list.map(t => `<article class="copy-card" data-copy-id="${esc(t.id)}">
         <div class="top"><h3>${esc(t.title)}</h3>
           <button class="star${t.fav ? ' on' : ''}" data-fav aria-label="${t.fav ? 'Unpin' : 'Pin to top'}" title="${t.fav ? 'Unpin' : 'Pin to top'}">★</button></div>
-        <div><span class="badge">${esc(t.category || 'Other')}</span>${t.example ? '<span class="badge example">EXAMPLE</span>' : ''}</div>
+        ${t.example ? '<div><span class="badge example">EXAMPLE</span></div>' : ''}
         <p class="text">${esc(t.text)}</p>
-        ${t.note ? `<p class="when">When to use: ${esc(t.note)}</p>` : ''}
         <div class="actions"><button class="btn primary small" data-copy>Copy</button><button class="btn small" data-edit>Edit</button></div>
       </article>`).join('') + '</div>';
     }
@@ -1125,15 +1154,12 @@
 
   function openCopyEditor(t) {
     const isNew = !t;
-    const cur = t || { title: '', category: state.lists.copyCats[0] || '', text: '', note: '' };
-    const cats = state.lists.copyCats.includes(cur.category) || !cur.category ? state.lists.copyCats : state.lists.copyCats.concat(cur.category);
+    const cur = t || { title: '', text: '' };
     $('#infoTitle').textContent = isNew ? 'New template' : 'Edit template';
     $('#infoBody').innerHTML = `<div class="fields" style="padding:0">
         <div class="field full"><label for="ce_title">Title *</label><input id="ce_title" type="text" value="${esc(cur.title)}" autocomplete="off" placeholder="e.g. Follow-up after quotation"></div>
-        <div class="field full"><label for="ce_cat">Category</label><select id="ce_cat">${cats.map(c => `<option${c === cur.category ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
         <div class="field full"><label for="ce_text">Message / caption *</label><textarea id="ce_text" rows="7">${esc(cur.text)}</textarea>
           <span class="help">Type {name} where the customer's name should go.</span></div>
-        <div class="field full"><label for="ce_note">When to use (optional)</label><input id="ce_note" type="text" value="${esc(cur.note)}" autocomplete="off"></div>
       </div>
       <p style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
         ${isNew ? '' : '<button class="btn danger ghost" id="ce_del">Delete</button>'}
@@ -1143,7 +1169,7 @@
     $('#ce_save').onclick = () => {
       const title = $('#ce_title').value.trim(), text = $('#ce_text').value.trim();
       if (!title || !text) { toast('Please add a title and the message'); return; }
-      const data = { title, text, category: $('#ce_cat').value, note: $('#ce_note').value.trim(), updated: Date.now() };
+      const data = { title, text, updated: Date.now() };
       if (isNew) state.copies.push(Object.assign({ id: 'T-' + (++state.copySeq), fav: false, example: false }, data));
       else Object.assign(t, data);
       save(); info.close(); if (currentTab === 'copy') renderCopy(); toast('Template saved');
