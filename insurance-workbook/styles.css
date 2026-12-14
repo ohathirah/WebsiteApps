@@ -68,13 +68,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Bottom navigation: every section visible at once, no sideways sliding */
 .bottom-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
   background: var(--red); padding: 8px 6px calc(8px + var(--safe-bottom));
 }
 .bottom-nav button {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
   background: none; border: 0; padding: 8px 2px; border-radius: 22px; cursor: pointer;
-  color: #fbe9e4; font-size: 12px; font-weight: 500; letter-spacing: -0.01em;
+  color: #fbe9e4; font-size: 11.5px; font-weight: 500; letter-spacing: -0.02em; min-width: 0;
 }
 .bottom-nav button[aria-selected="true"] { color: var(--red); background: var(--cream); font-weight: 600; }
 .bottom-nav .pill {
@@ -82,8 +82,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--yellow); color: var(--ink); font-size: 11.5px; line-height: 20px; text-align: center; font-weight: 700;
 }
 .bottom-nav .pill[hidden] { display: none; }
+.bottom-nav button span { white-space: nowrap; }
+@media (max-width: 360px) { .bottom-nav { padding-left: 2px; padding-right: 2px; } .bottom-nav button { font-size: 10.5px; letter-spacing: -0.03em; padding: 8px 0; } }
 @media (min-width: 900px) {
-  .bottom-nav { left: 50%; transform: translateX(-50%); bottom: 12px; width: 560px; border-radius: 28px; padding-bottom: 8px; }
+  .bottom-nav { left: 50%; transform: translateX(-50%); bottom: 12px; width: 640px; border-radius: 28px; padding-bottom: 8px; }
 }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .chips button {

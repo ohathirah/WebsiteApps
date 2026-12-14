@@ -35,7 +35,7 @@
   const POLICY_STATUSES = [STATUS.PEND, STATUS.POSTP, STATUS.DEFER, STATUS.FORCE];
   const tabForStatus = s => QUOTE_STATUSES.includes(s) ? 'quotes' : FU_STATUSES.includes(s) ? 'followups'
     : CLOSED_STATUSES.includes(s) ? 'rejected' : 'policies';
-  const TAB_NAMES = { quotes: 'Cases › Quotes', followups: 'Follow-Up', rejected: 'Cases › Closed', policies: 'Clients' };
+  const TAB_NAMES = { quotes: 'Quotes', followups: 'Follow-ups', rejected: 'Declined', policies: 'Policies' };
   // Statuses used by older versions of the app, mapped to the current ones.
   const OLD_STATUS = { 'Rejected / Not Proceeding': STATUS.NOTINT };
 
@@ -269,7 +269,7 @@
 
   const VIEWS = {
     master: {
-      color: 'c-yellow', title: 'All cases', blurb: 'Every case in one place. Change the status and the case moves to the right list.',
+      color: 'c-yellow', title: 'All cases', blurb: 'Every case in one place (open from Total cases on Home). Change the status and the case moves to the right list.',
       filter: () => true, statuses: STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
       cols: ['id', 'status', 'customer', 'contact', 'insured', 'qtype', 'planDiscussed', 'premium', 'freq',
         'nextFollowUp', 'notes'],
@@ -283,19 +283,19 @@
       sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
     },
     followups: {
-      color: 'c-yellow', title: 'Follow-Up', blurb: 'Follow-Up and No Reply cases, plus any open case with a follow-up date. Earliest first. Red = overdue, amber = due today.',
+      color: 'c-yellow', title: 'Follow-ups', blurb: 'Follow-Up and No Reply cases, plus any open case with a follow-up date. Earliest first. Red = overdue, amber = due today.',
       filter: isFollowUpCase, statuses: OPEN_STATUSES, dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
       cols: ['id', 'nextFollowUp', 'customer', 'contact', 'planDiscussed', 'lastContact', 'nextAction', 'status', 'notes'],
       sort: { key: 'nextFollowUp', dir: 1 }, rowClass: c => dueClass(c.nextFollowUp), inlineStatus: true,
     },
     rejected: {
-      color: 'c-blue', title: 'Closed', blurb: 'Not Interested (customer said no) and Declined (application not accepted). Add a check-in date if they are open to hearing from you again.',
+      color: 'c-blue', title: 'Declined', blurb: 'Not Interested (customer said no) and Declined (application not accepted). Add a check-in date if they are open to hearing from you again.',
       filter: c => CLOSED_STATUSES.includes(c.status), statuses: CLOSED_STATUSES, dateKey: 'dateDeclined', dateLabel: 'Closed',
       cols: ['id', 'status', 'customer', 'planDiscussed', 'dateDeclined', 'reason', 'checkIn', 'notes'],
       sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn), inlineStatus: true,
     },
     policies: {
-      color: 'c-red', title: 'Clients', blurb: 'Pending Activation, Postponed and Deferred (waiting on underwriting), and In Force policies.',
+      color: 'c-red', title: 'Policies', blurb: 'Pending Activation, Postponed and Deferred (waiting on underwriting), and In Force policies.',
       filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
       cols: ['id', 'status', 'customer', 'insured', 'plan', 'coverage', 'premium', 'freq', 'monthly', 'signUp',
         'effective', 'review', 'notes'],
@@ -317,16 +317,13 @@
     ui[k] = { open: false, q: '', status: '', qtype: '', freq: '', from: '', to: '', sort: Object.assign({}, VIEWS[k].sort) };
   });
   let currentTab = 'dashboard';
-  // The Cases section holds three lists, picked with chips at the top.
-  const CASE_SUBS = [['master', 'All'], ['quotes', 'Quotes'], ['rejected', 'Closed']];
-  let casesSub = 'master';
-  const activeView = () => currentTab === 'cases' ? casesSub : currentTab;
-  const NAV_TABS = ['dashboard', 'cases', 'followups', 'policies', 'copy'];
-  // Accept a section or list name (also old links) and return [section, list].
+  const activeView = () => currentTab;
+  const NAV_TABS = ['dashboard', 'quotes', 'followups', 'rejected', 'policies', 'copy', 'master'];
+  // Accept a section name (also older links) and return [section].
   function resolveTab(t) {
-    if (t === 'home') return ['dashboard', null];
-    if (CASE_SUBS.some(([k]) => k === t)) return ['cases', t];
-    if (NAV_TABS.includes(t)) return [t, null];
+    if (t === 'home') return ['dashboard'];
+    if (t === 'cases') return ['master'];
+    if (NAV_TABS.includes(t)) return [t];
     return null;
   }
 
@@ -437,14 +434,7 @@
       list.map(s => `<option${s === sel ? ' selected' : ''}>${esc(s)}</option>`).join('');
 
     const nActive = ['status','qtype','freq','from','to'].filter(k => f[k]).length;
-    let html = '';
-    if (currentTab === 'cases') {
-      html += '<div class="chips" role="tablist">' + CASE_SUBS.map(([k, label]) => {
-        const n = state.cases.filter(VIEWS[k].filter).length;
-        return `<button role="tab" data-sub="${k}" aria-selected="${k === casesSub}">${label} <span>${n}</span></button>`;
-      }).join('') + '</div>';
-    }
-    html += `<div class="view-head ${view.color || ''}"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
+    let html = `<div class="view-head ${view.color || ''}"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
     html += backupNotice();
     html += `<div class="toolbar" data-view="${key}">
       <input type="search" data-f="q" placeholder="Search name, phone, plan, notes…" value="${esc(f.q)}" aria-label="Search">
@@ -516,7 +506,7 @@
       daysFromToday(c.review) >= 0 && daysFromToday(c.review) <= 30).length;
     const reviewsOver = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review && daysFromToday(c.review) < 0).length;
     const checkInsDue = cases.filter(c => CLOSED_STATUSES.includes(c.status) && c.checkIn && daysFromToday(c.checkIn) <= 0).length;
-    const max = Math.max(1, ...STATUSES.map(count));
+    const max = Math.max(1, count(STATUS.NOTINT) + count(STATUS.DECL), ...STATUSES.map(count));
     const exampleCount = cases.filter(c => c.example).length;
 
     const p = state.profile;
@@ -555,7 +545,9 @@
     </div>`;
 
     html += `<section class="home-sec"><h3>Cases by stage</h3><ul class="home-list">` +
-      STATUSES.map(st => row(st, count(st), tabForStatus(st), st)).join('') +
+      STATUSES.filter(st => st !== STATUS.DECL).map(st => st === STATUS.NOTINT
+        ? row('Not Proceeding', count(STATUS.NOTINT) + count(STATUS.DECL), 'rejected', null)
+        : row(st, count(st), tabForStatus(st), st)).join('') +
       `<li data-go="master"><span class="lbl"><strong>Total cases</strong></span><span class="track"></span><span class="n">${cases.length}</span></li>` +
       `</ul></section>`;
 
@@ -753,10 +745,9 @@
     const r = resolveTab(tab);
     if (!r) return;
     currentTab = r[0];
-    if (r[1]) casesSub = r[1];
     const v = activeView();
     if (opts && ui[v]) Object.assign(ui[v], opts);
-    const h = currentTab === 'dashboard' ? 'home' : currentTab === 'cases' ? casesSub : currentTab;
+    const h = currentTab === 'dashboard' ? 'home' : currentTab;
     if (location.hash !== '#' + h) location.hash = h;
     render();
     window.scrollTo(0, 0);
@@ -791,8 +782,6 @@
       render();
       return;
     }
-    const sub = e.target.closest('[data-sub]');
-    if (sub) { go(sub.dataset.sub); return; }
     if (e.target.closest('[data-toggle-filters]')) { ui[activeView()].open = !ui[activeView()].open; render(); return; }
     if (e.target.closest('[data-clear]')) {
       Object.assign(ui[activeView()], { q: '', status: '', qtype: '', freq: '', from: '', to: '' });
@@ -966,15 +955,15 @@
       <p>Tap <strong>＋ New Case</strong>. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
       <h3>2. Change the status, and the case moves for you</h3>
       <ul>
-        <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → <strong>Cases › Quotes</strong></li>
-        <li><strong>Follow-Up / No Reply</strong>, and any open case with a next follow-up date → <strong>Follow-Up</strong></li>
-        <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → <strong>Cases › Closed</strong></li>
-        <li><strong>Signed Up – Pending Activation / Postponed / Deferred / In Force</strong> → <strong>Clients</strong></li>
+        <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → <strong>Quotes</strong></li>
+        <li><strong>Follow-Up / No Reply</strong>, and any open case with a next follow-up date → <strong>Follow-ups</strong></li>
+        <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → <strong>Declined</strong></li>
+        <li><strong>Signed Up – Pending Activation / Postponed / Deferred / In Force</strong> → <strong>Policies</strong></li>
       </ul>
-      <p><strong>Cases › All</strong> shows every case (the master list).</p>
+      <p>Tap <strong>Total cases</strong> on Home to see every case in one list (the master tracker).</p>
       <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Not Interested, Declined or Signed Up.</p>
       <h3>3. Daily routine</h3>
-      <p>Open <strong>Follow-Up</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
+      <p>Open <strong>Follow-ups</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
       <h3>4. Dashboard totals</h3>
       <p>In-force premiums are converted to a monthly equivalent before adding up: Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p>
       <h3>5. Keep your data safe</h3>
@@ -1214,10 +1203,10 @@
 
   window.addEventListener('hashchange', () => {
     const r = resolveTab(location.hash.replace('#', ''));
-    if (r && (r[0] !== currentTab || (r[1] && r[1] !== casesSub))) { currentTab = r[0]; if (r[1]) casesSub = r[1]; render(); }
+    if (r && r[0] !== currentTab) { currentTab = r[0]; render(); }
   });
 
   const initial = resolveTab(location.hash.replace('#', ''));
-  if (initial) { currentTab = initial[0]; if (initial[1]) casesSub = initial[1]; }
+  if (initial) currentTab = initial[0];
   render();
 })();
