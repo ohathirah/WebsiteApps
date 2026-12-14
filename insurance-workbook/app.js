@@ -555,7 +555,7 @@
     main.innerHTML = html;
   }
 
-  // ---------- Total ANP (annualised premium of in-force policies, by month) ----------
+  // ---------- Total ANP (annual premium of in-force policies, by month) ----------
   const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const PER_YEAR = { Monthly: 12, Quarterly: 4, 'Half-yearly': 2, Yearly: 1 };
   const anpOf = c => (Number(c.premium) || 0) * (PER_YEAR[c.freq] || 0);
@@ -592,7 +592,7 @@
     }
     html += `</div>
       <div class="anp-total"><span>Total ANP ${y}<small>${plural(yearN, 'policy', 'policies')} in force</small></span><b>${fmtRM(yearTotal)}</b></div>
-      <p class="home-note">ANP = premium × payments a year (Monthly × 12, Quarterly × 4, Half-yearly × 2, Yearly × 1), counted in the month the policy came into force.${undated ? ` ${plural(undated, 'in-force policy has', 'in-force policies have')} no effective or sign-up date, so ${undated === 1 ? 'it is' : 'they are'} not counted.` : ''}${missing ? ` ${missing} missing premium or frequency.` : ''}</p>
+      <p class="home-note">ANP = annual premium of each in-force policy (monthly premium × 12, quarterly × 4, half-yearly × 2, yearly × 1), counted in the month the policy came into force.${undated ? ` ${plural(undated, 'in-force policy has', 'in-force policies have')} no effective or sign-up date, so ${undated === 1 ? 'it is' : 'they are'} not counted.` : ''}${missing ? ` ${missing} missing premium or frequency.` : ''}</p>
     </section>`;
     return html;
   }
