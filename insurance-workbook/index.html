@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agent Planning Workbook</title>
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agent Workbook">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">AW</span>
+      <div>
+        <h1>Agent Planning Workbook</h1>
+        <p class="today" id="todayLabel"></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn ghost" id="menuBtn" aria-haspopup="true" aria-expanded="false">⋯ More</button>
+      <div class="menu" id="menu" hidden>
+        <button data-action="backup">Download backup (.json)</button>
+        <button data-action="restore">Restore from backup…</button>
+        <button data-action="csv-all">Export all cases (.csv for Excel)</button>
+        <button data-action="lists">Edit dropdown lists…</button>
+        <button data-action="remove-examples">Remove example cases</button>
+        <button data-action="help">How to use</button>
+      </div>
+      <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="dashboard">Dashboard</button>
+    <button role="tab" data-tab="master">Master Tracker</button>
+    <button role="tab" data-tab="quotes">Quotation Requests</button>
+    <button role="tab" data-tab="followups">Follow-Ups</button>
+    <button role="tab" data-tab="rejected">Rejected / Not Proceeding</button>
+    <button role="tab" data-tab="policies">Signed Up &amp; In Force</button>
+  </nav>
+
+  <main id="main"></main>
+
+  <button class="fab" id="addBtn" aria-label="Add new case">＋ New Case</button>
+
+  <dialog id="caseDialog" class="sheet">
+    <form id="caseForm" method="dialog" novalidate>
+      <div class="sheet-head">
+        <h2 id="formTitle">New case</h2>
+        <button type="button" class="btn ghost" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body" id="formBody"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn danger ghost" id="deleteBtn">Delete</button>
+        <button type="button" class="btn ghost" id="dupBtn" title="Start a new case for the same customer">+ Another case for this customer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary" id="saveBtn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="infoDialog" class="sheet narrow">
+    <div class="sheet-head">
+      <h2 id="infoTitle"></h2>
+      <button type="button" class="btn ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body" id="infoBody"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

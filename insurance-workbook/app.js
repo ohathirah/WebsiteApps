@@ -1,0 +1,918 @@
+/* Insurance Agent Planning Workbook
+ * One master list of cases, stored on this device (localStorage).
+ * Every other tab is a filtered view of that list, driven by Status.
+ */
+(function () {
+  'use strict';
+
+  // ---------- Constants ----------
+  const STORE_KEY = 'agentWorkbook.v1';
+
+  const STATUS = {
+    NEW: 'New Request',
+    PREP: 'Preparing Quotation',
+    SENT: 'Quotation Sent',
+    FU: 'Follow-Up',
+    REJ: 'Rejected / Not Proceeding',
+    PEND: 'Signed Up – Pending Activation',
+    FORCE: 'In Force',
+  };
+  const STATUSES = Object.values(STATUS);
+  const STATUS_CLASS = {
+    [STATUS.NEW]: 's-new', [STATUS.PREP]: 's-prep', [STATUS.SENT]: 's-sent', [STATUS.FU]: 's-fu',
+    [STATUS.REJ]: 's-rej', [STATUS.PEND]: 's-pend', [STATUS.FORCE]: 's-force',
+  };
+  const QUOTE_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT];
+  const OPEN_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT, STATUS.FU];
+  const POLICY_STATUSES = [STATUS.PEND, STATUS.FORCE];
+
+  const RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Other'];
+  const FREQUENCIES = ['Monthly', 'Quarterly', 'Half-yearly', 'Yearly'];
+  const PER_MONTH = { Monthly: 1, Quarterly: 1 / 3, 'Half-yearly': 1 / 6, Yearly: 1 / 12 };
+
+  const DEFAULT_LISTS = {
+    quoteTypes: ['Medical / Hospitalisation', 'Life', 'Critical Illness', 'Personal Accident', 'Savings / Investment',
+      'Education', 'Retirement', 'Family Takaful', 'Medical Takaful', 'Other'],
+    reasons: ['Too expensive', 'Already has coverage', 'Not the right time', 'Chose another agent / company',
+      'No response', 'Not eligible / declined by underwriting', 'Other'],
+    coverageTypes: ['Hospital & Surgical', 'Life / Death & TPD', 'Critical Illness', 'Personal Accident',
+      'Savings / Endowment', 'Investment-linked', 'Education', 'Retirement', 'Other'],
+  };
+
+  // ---------- Field definitions ----------
+  // type: text | tel | date | money | select | textarea | combo (text with suggestions)
+  const F = {
+    status: { label: 'Status', type: 'select', options: () => STATUSES },
+    customer: { label: 'Customer name', type: 'combo', list: 'customerList', required: true },
+    contact: { label: 'Contact number', type: 'tel' },
+    insured: { label: 'Quotation / policy is for', type: 'select', options: () => RELATIONSHIPS, blank: true },
+    insuredName: { label: 'Person insured (name)', type: 'text', help: 'Leave blank if same as customer.' },
+    qtype: { label: 'Quotation type', type: 'select', options: () => state.lists.quoteTypes, blank: true },
+    plan: { label: 'Plan name', type: 'text' },
+    coverage: { label: 'Coverage type', type: 'combo', list: 'coverageList' },
+    budget: { label: 'Budget', type: 'money' },
+    premium: { label: 'Premium / contribution', type: 'money', help: 'Quoted amount, or the actual amount once signed up.' },
+    freq: { label: 'Payment frequency', type: 'select', options: () => FREQUENCIES, blank: true },
+    dateRequested: { label: 'Date requested', type: 'date' },
+    dateSent: { label: 'Date quotation sent', type: 'date' },
+    lastContact: { label: 'Last contact date', type: 'date' },
+    nextFollowUp: { label: 'Next follow-up date', type: 'date' },
+    nextAction: { label: 'Next action', type: 'text', help: 'e.g. Call to explain benefits, send revised quote' },
+    dateDeclined: { label: 'Date declined', type: 'date' },
+    reason: { label: 'Reason', type: 'select', options: () => state.lists.reasons, blank: true },
+    checkIn: { label: 'Future check-in date (optional)', type: 'date', help: 'Only if they are open to being contacted again.' },
+    signUp: { label: 'Sign-up date', type: 'date' },
+    effective: { label: 'Policy effective date', type: 'date' },
+    review: { label: 'Next review date', type: 'date' },
+    notes: { label: 'Notes (keep brief)', type: 'textarea', full: true, max: 200 },
+  };
+
+  const GROUPS = [
+    { id: 'plan', title: 'Plan & premium', fields: ['qtype', 'plan', 'coverage', 'budget', 'premium', 'freq'],
+      relevant: () => true },
+    { id: 'quote', title: 'Quotation dates', fields: ['dateRequested', 'dateSent'],
+      relevant: s => QUOTE_STATUSES.includes(s) || s === STATUS.FU },
+    { id: 'fu', title: 'Follow-up', fields: ['lastContact', 'nextFollowUp', 'nextAction'],
+      relevant: s => OPEN_STATUSES.includes(s) },
+    { id: 'rej', title: 'Declined / not proceeding', fields: ['dateDeclined', 'reason', 'checkIn'],
+      relevant: s => s === STATUS.REJ },
+    { id: 'pol', title: 'Policy', fields: ['signUp', 'effective', 'review'],
+      relevant: s => POLICY_STATUSES.includes(s) },
+    { id: 'notes', title: 'Notes', fields: ['notes'], relevant: () => true },
+  ];
+
+  // ---------- Date & money helpers ----------
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayStr = () => ymd(new Date());
+  const addDays = (n, base) => { const d = base ? parseDate(base) : new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const addMonths = (n) => { const d = new Date(); d.setMonth(d.getMonth() + n); return ymd(d); };
+  function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtDate(s) {
+    if (!s) return '';
+    const d = parseDate(s);
+    return `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function daysFromToday(s) {
+    if (!s) return null;
+    return Math.round((parseDate(s) - parseDate(todayStr())) / 86400000);
+  }
+  const moneyFmt = new Intl.NumberFormat('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function fmtRM(v) {
+    if (v === '' || v == null || isNaN(v)) return '';
+    return 'RM ' + moneyFmt.format(Number(v));
+  }
+  function toNum(v) {
+    if (v === '' || v == null) return '';
+    const n = Number(String(v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? '' : Math.round(n * 100) / 100;
+  }
+  function monthlyEquivalent(c) {
+    const p = Number(c.premium);
+    if (!p || !PER_MONTH[c.freq]) return 0;
+    return p * PER_MONTH[c.freq];
+  }
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  // ---------- State & storage ----------
+  let state = load();
+
+  function blankState() {
+    return { version: 1, seq: 0, cases: [], lists: JSON.parse(JSON.stringify(DEFAULT_LISTS)), lastBackup: null, seeded: false };
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        const base = blankState();
+        return Object.assign(base, s, { lists: Object.assign(base.lists, s.lists || {}) });
+      }
+    } catch (e) { console.error(e); }
+    return blankState();
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+      alert('Could not save on this device: ' + e.message + '\nPlease download a backup now.');
+    }
+  }
+  function nextId() {
+    state.seq += 1;
+    return 'C-' + String(state.seq).padStart(4, '0');
+  }
+
+  function seedExamples() {
+    const t = todayStr();
+    const mk = (o) => Object.assign({
+      id: nextId(), status: STATUS.NEW, customer: '', contact: '', insured: '', insuredName: '', qtype: '', plan: '',
+      coverage: '', budget: '', premium: '', freq: '', dateRequested: '', dateSent: '', lastContact: '', nextFollowUp: '',
+      nextAction: '', dateDeclined: '', reason: '', checkIn: '', signUp: '', effective: '', review: '', notes: '',
+      example: true, created: Date.now(), updated: Date.now(),
+    }, o);
+    state.cases.push(
+      mk({ status: STATUS.SENT, customer: 'Example: Aisyah Tan', contact: '012-000 0001', insured: 'Child',
+        insuredName: 'Example: Adam Tan', qtype: 'Medical / Hospitalisation', plan: 'Example MedCare Junior',
+        budget: 200, premium: 180, freq: 'Monthly', dateRequested: addDays(-5), dateSent: addDays(-2),
+        lastContact: addDays(-2), nextFollowUp: t, nextAction: 'Call to walk through hospital benefits',
+        notes: 'FICTIONAL EXAMPLE. Prefers WhatsApp after 8pm.' }),
+      mk({ status: STATUS.FU, customer: 'Example: Ravi Kumar', contact: '013-000 0002', insured: 'Self',
+        qtype: 'Critical Illness', plan: 'Example CI Shield 36', budget: 150, premium: 135.5, freq: 'Monthly',
+        dateRequested: addDays(-14), dateSent: addDays(-10), lastContact: addDays(-6), nextFollowUp: addDays(-1),
+        nextAction: 'Send comparison of RM100k vs RM150k cover', notes: 'FICTIONAL EXAMPLE. Wants to discuss with wife.' }),
+      mk({ status: STATUS.REJ, customer: 'Example: Mei Ling Wong', contact: '016-000 0003', insured: 'Parent',
+        qtype: 'Medical / Hospitalisation', plan: 'Example Senior MedPlus', budget: 300, premium: 420, freq: 'Monthly',
+        dateRequested: addDays(-30), dateSent: addDays(-25), dateDeclined: addDays(-12), reason: 'Too expensive',
+        checkIn: addMonths(6), notes: 'FICTIONAL EXAMPLE. Open to a lower-cover option next year.' }),
+      mk({ status: STATUS.FORCE, customer: 'Example: Ahmad Faizal', contact: '019-000 0004', insured: 'Self',
+        qtype: 'Life', plan: 'Example LifeSecure 20', coverage: 'Life / Death & TPD', premium: 2400, freq: 'Yearly',
+        dateRequested: addDays(-75), dateSent: addDays(-70), signUp: addDays(-60), effective: addDays(-45),
+        review: addMonths(10), notes: 'FICTIONAL EXAMPLE. Annual payment by bank transfer.' }),
+    );
+    state.seeded = true;
+    save();
+  }
+  if (!state.seeded && state.cases.length === 0) seedExamples();
+
+  // ---------- Views (tabs) ----------
+  const isFollowUpCase = c => c.status === STATUS.FU || (OPEN_STATUSES.includes(c.status) && !!c.nextFollowUp);
+  const planOf = c => c.plan || c.qtype || '';
+  const insuredOf = c => {
+    if (c.insured === 'Self' || (!c.insured && !c.insuredName)) return c.insuredName || (c.insured ? 'Self' : '');
+    return [c.insured, c.insuredName].filter(Boolean).join(': ');
+  };
+
+  // column: key, label, kind (text|date|money|status|notes|freqmo), get (value), sortVal
+  const COLS = {
+    id: { label: 'Case ID', get: c => c.id },
+    status: { label: 'Status', kind: 'status', get: c => c.status, sortVal: c => STATUSES.indexOf(c.status) },
+    customer: { label: 'Customer', kind: 'customer', get: c => c.customer },
+    contact: { label: 'Contact', get: c => c.contact },
+    qtype: { label: 'Quotation type', get: c => c.qtype, wide: true },
+    insured: { label: 'For', get: insuredOf },
+    budget: { label: 'Budget', kind: 'money', get: c => c.budget },
+    premium: { label: 'Premium / contribution', kind: 'money', get: c => c.premium },
+    freq: { label: 'Frequency', get: c => c.freq },
+    monthly: { label: 'Monthly equiv.', kind: 'money', get: c => monthlyEquivalent(c) || '' },
+    dateRequested: { label: 'Requested', kind: 'date', get: c => c.dateRequested },
+    dateSent: { label: 'Sent', kind: 'date', get: c => c.dateSent },
+    planDiscussed: { label: 'Quotation / plan discussed', get: planOf, wide: true },
+    plan: { label: 'Plan name', get: c => c.plan, wide: true },
+    coverage: { label: 'Coverage type', get: c => c.coverage, wide: true },
+    lastContact: { label: 'Last contact', kind: 'date', get: c => c.lastContact },
+    nextFollowUp: { label: 'Next follow-up', kind: 'due', get: c => c.nextFollowUp },
+    nextAction: { label: 'Next action', get: c => c.nextAction, wide: true },
+    dateDeclined: { label: 'Date declined', kind: 'date', get: c => c.dateDeclined },
+    reason: { label: 'Reason', get: c => c.reason, wide: true },
+    checkIn: { label: 'Check-in date', kind: 'due', get: c => c.checkIn },
+    signUp: { label: 'Sign-up', kind: 'date', get: c => c.signUp },
+    effective: { label: 'Effective', kind: 'date', get: c => c.effective },
+    review: { label: 'Next review', kind: 'date', get: c => c.review },
+    notes: { label: 'Notes', kind: 'notes', get: c => c.notes },
+  };
+
+  const VIEWS = {
+    master: {
+      title: 'Master Tracker', blurb: 'Every case in one place. Change the Status here and the case moves to the matching tab.',
+      filter: () => true, statuses: STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
+      cols: ['id', 'status', 'customer', 'contact', 'insured', 'qtype', 'planDiscussed', 'premium', 'freq',
+        'nextFollowUp', 'notes'],
+      sort: { key: 'id', dir: -1 }, inlineStatus: true,
+    },
+    quotes: {
+      title: 'Quotation Requests', blurb: 'New Request, Preparing Quotation and Quotation Sent.',
+      filter: c => QUOTE_STATUSES.includes(c.status), statuses: QUOTE_STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
+      cols: ['id', 'status', 'dateRequested', 'customer', 'contact', 'qtype', 'insured', 'budget', 'premium', 'freq',
+        'dateSent', 'notes'],
+      sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
+    },
+    followups: {
+      title: 'Follow-Ups', blurb: 'Open cases with a next follow-up date, earliest first. Red = overdue, amber = due today.',
+      filter: isFollowUpCase, statuses: OPEN_STATUSES, dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
+      cols: ['id', 'nextFollowUp', 'customer', 'contact', 'planDiscussed', 'lastContact', 'nextAction', 'status', 'notes'],
+      sort: { key: 'nextFollowUp', dir: 1 }, rowClass: c => dueClass(c.nextFollowUp), inlineStatus: true,
+    },
+    rejected: {
+      title: 'Rejected / Not Proceeding', blurb: 'Customers who declined. Add a check-in date if they are open to hearing from you again.',
+      filter: c => c.status === STATUS.REJ, statuses: null, dateKey: 'dateDeclined', dateLabel: 'Declined',
+      cols: ['id', 'customer', 'planDiscussed', 'dateDeclined', 'reason', 'checkIn', 'notes'],
+      sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn),
+    },
+    policies: {
+      title: 'Signed Up & Policies In Force', blurb: 'Pending Activation and In Force policies.',
+      filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
+      cols: ['id', 'status', 'customer', 'insured', 'plan', 'coverage', 'premium', 'freq', 'monthly', 'signUp',
+        'effective', 'review', 'notes'],
+      sort: { key: 'status', dir: -1 }, inlineStatus: true,
+    },
+  };
+
+  function dueClass(date) {
+    const d = daysFromToday(date);
+    if (d == null) return '';
+    if (d < 0) return 'overdue';
+    if (d === 0) return 'due-today';
+    return '';
+  }
+
+  // Per-view UI state (not saved)
+  const ui = {};
+  Object.keys(VIEWS).forEach(k => {
+    ui[k] = { q: '', status: '', qtype: '', freq: '', from: '', to: '', sort: Object.assign({}, VIEWS[k].sort) };
+  });
+  let currentTab = 'dashboard';
+
+  // ---------- Rendering ----------
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const main = $('#main');
+
+  function render() {
+    $('#todayLabel').textContent = 'Today: ' + fmtDate(todayStr());
+    document.querySelectorAll('#tabs button').forEach(b => {
+      b.setAttribute('aria-selected', String(b.dataset.tab === currentTab));
+    });
+    updateTabBadges();
+    if (currentTab === 'dashboard') renderDashboard();
+    else renderView(currentTab);
+    updateCustomerList();
+  }
+
+  function updateTabBadges() {
+    const due = state.cases.filter(c => isFollowUpCase(c) && daysFromToday(c.nextFollowUp) != null && daysFromToday(c.nextFollowUp) <= 0).length;
+    const btn = $('#tabs button[data-tab="followups"]');
+    btn.innerHTML = 'Follow-Ups' + (due ? `<span class="pill" title="Overdue or due today">${due}</span>` : '');
+  }
+
+  function cellHtml(col, c, view) {
+    const v = col.get(c);
+    switch (col.kind) {
+      case 'status':
+        if (view.inlineStatus) {
+          return `<select class="status-select" data-status-for="${esc(c.id)}" aria-label="Status for ${esc(c.id)}">` +
+            STATUSES.map(s => `<option${s === c.status ? ' selected' : ''}>${esc(s)}</option>`).join('') + '</select>';
+        }
+        return `<span class="badge ${STATUS_CLASS[v] || ''}">${esc(v)}</span>`;
+      case 'customer':
+        return `<span class="cust-link" data-customer="${esc(v)}" title="Show all cases for this customer">${esc(v)}</span>` +
+          (c.example ? '<span class="badge example">EXAMPLE</span>' : '');
+      case 'money': return fmtRM(v);
+      case 'date': return fmtDate(v);
+      case 'due': {
+        if (!v) return '';
+        const d = daysFromToday(v);
+        let tag = '';
+        if (d < 0) tag = ` <span class="badge overdue">${-d}d overdue</span>`;
+        else if (d === 0) tag = ' <span class="badge today">Today</span>';
+        return fmtDate(v) + tag;
+      }
+      default: return esc(v);
+    }
+  }
+  function cellClass(col) {
+    return { money: 'num', date: 'date', due: 'date', notes: 'notes' }[col.kind] || (col.wide ? 'wide' : '');
+  }
+
+  function viewRows(key) {
+    const view = VIEWS[key], f = ui[key];
+    const q = f.q.trim().toLowerCase();
+    let rows = state.cases.filter(view.filter).filter(c => {
+      if (f.status && c.status !== f.status) return false;
+      if (f.qtype && c.qtype !== f.qtype) return false;
+      if (f.freq && c.freq !== f.freq) return false;
+      const dv = c[view.dateKey];
+      if (f.from && (!dv || dv < f.from)) return false;
+      if (f.to && (!dv || dv > f.to)) return false;
+      if (q) {
+        const hay = [c.id, c.customer, c.contact, c.plan, c.qtype, c.coverage, c.insuredName, c.nextAction, c.reason, c.notes, c.status]
+          .join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const col = COLS[f.sort.key];
+    const sv = col.sortVal || (c => {
+      const v = col.get(c);
+      return (v === '' || v == null) ? null : (typeof v === 'number' ? v : String(v).toLowerCase());
+    });
+    rows.sort((a, b) => {
+      const x = sv(a), y = sv(b);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;          // blanks always last
+      if (y == null) return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * f.sort.dir || (a.id < b.id ? -1 : 1);
+    });
+    return rows;
+  }
+
+  function renderView(key) {
+    const view = VIEWS[key], f = ui[key];
+    const rows = viewRows(key);
+    const total = state.cases.filter(view.filter).length;
+    const opt = (list, sel, label) => `<option value="">${label}</option>` +
+      list.map(s => `<option${s === sel ? ' selected' : ''}>${esc(s)}</option>`).join('');
+
+    const nActive = ['status','qtype','freq','from','to'].filter(k => f[k]).length;
+    let html = `<div class="view-head"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
+    html += backupNotice();
+    html += `<div class="toolbar" data-view="${key}">
+      <input type="search" data-f="q" placeholder="Search name, phone, plan, notes…" value="${esc(f.q)}" aria-label="Search">
+      <button class="btn small filter-toggle" data-toggle-filters aria-expanded="${!!f.open}">Filters${nActive ? ` (${nActive})` : ''}</button>
+      <div class="more-filters${f.open ? ' open' : ''}">
+      ${view.statuses ? `<select data-f="status" aria-label="Filter by status">${opt(view.statuses, f.status, 'All statuses')}</select>` : ''}
+      <select data-f="qtype" aria-label="Filter by quotation type">${opt(state.lists.quoteTypes, f.qtype, 'All types')}</select>
+      <select data-f="freq" aria-label="Filter by payment frequency">${opt(FREQUENCIES, f.freq, 'All frequencies')}</select>
+      <label class="inline">${esc(view.dateLabel)} from <input type="date" data-f="from" value="${esc(f.from)}"></label>
+      <label class="inline">to <input type="date" data-f="to" value="${esc(f.to)}"></label>
+      </div>
+      <button class="btn small ghost" data-clear>Clear filters</button>
+      <button class="btn small" data-csv>Export view (.csv)</button>
+      <span class="count">${rows.length} of ${total} case${total === 1 ? '' : 's'}</span>
+    </div>`;
+
+    html += '<div class="table-wrap"><table><thead><tr>' + view.cols.map(k => {
+      const arrow = f.sort.key === k ? (f.sort.dir === 1 ? '▲' : '▼') : '';
+      return `<th data-sort="${k}" aria-sort="${f.sort.key === k ? (f.sort.dir === 1 ? 'ascending' : 'descending') : 'none'}">${esc(COLS[k].label)} <span class="arrow">${arrow}</span></th>`;
+    }).join('') + '</tr></thead><tbody>';
+
+    if (!rows.length) {
+      html += `<tr><td colspan="${view.cols.length}" class="empty" style="position:static">${total ? 'No cases match these filters.' : 'No cases here yet.'}</td></tr>`;
+    } else {
+      html += rows.map(c => {
+        const rc = view.rowClass ? view.rowClass(c) : '';
+        return `<tr data-id="${esc(c.id)}" class="${rc}">` +
+          view.cols.map(k => `<td class="${cellClass(COLS[k])}">${cellHtml(COLS[k], c, view)}</td>`).join('') + '</tr>';
+      }).join('');
+    }
+    html += '</tbody></table></div>';
+
+    if (key === 'policies') {
+      const inForce = state.cases.filter(c => c.status === STATUS.FORCE);
+      const mo = inForce.reduce((s, c) => s + monthlyEquivalent(c), 0);
+      html += `<p class="sub" style="margin-top:8px">In-force total (monthly equivalent): <strong>${fmtRM(mo)}</strong> · Yearly equivalent: <strong>${fmtRM(mo * 12)}</strong></p>`;
+    }
+    main.innerHTML = html;
+  }
+
+  function backupNotice() {
+    const realCases = state.cases.filter(c => !c.example).length;
+    if (!realCases) return '';
+    const last = state.lastBackup ? Math.floor((Date.now() - state.lastBackup) / 86400000) : null;
+    if (last != null && last < 14) return '';
+    return `<div class="notice warn"><p>${last == null ? 'You have not downloaded a backup yet.' : `Last backup was ${last} days ago.`}
+      Your cases are saved only on this device, so download a backup regularly.</p>
+      <button class="btn small" data-action="backup">Download backup</button></div>`;
+  }
+
+  function renderDashboard() {
+    const cases = state.cases;
+    const count = s => cases.filter(c => c.status === s).length;
+    const fu = cases.filter(isFollowUpCase);
+    const overdue = fu.filter(c => c.nextFollowUp && daysFromToday(c.nextFollowUp) < 0).length;
+    const dueToday = fu.filter(c => c.nextFollowUp && daysFromToday(c.nextFollowUp) === 0).length;
+    const next7 = fu.filter(c => { const d = daysFromToday(c.nextFollowUp); return d != null && d > 0 && d <= 7; }).length;
+    const noDate = fu.filter(c => !c.nextFollowUp).length;
+    const inForce = cases.filter(c => c.status === STATUS.FORCE);
+    const monthly = inForce.reduce((s, c) => s + monthlyEquivalent(c), 0);
+    const missingAmt = inForce.filter(c => !monthlyEquivalent(c)).length;
+    const byFreq = FREQUENCIES.map(fq => {
+      const list = inForce.filter(c => c.freq === fq);
+      return { fq, n: list.length, raw: list.reduce((s, c) => s + Number(c.premium || 0), 0), mo: list.reduce((s, c) => s + monthlyEquivalent(c), 0) };
+    });
+    const pending = count(STATUS.PEND);
+    const reviews30 = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review &&
+      daysFromToday(c.review) >= 0 && daysFromToday(c.review) <= 30).length;
+    const reviewsOver = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review && daysFromToday(c.review) < 0).length;
+    const checkInsDue = cases.filter(c => c.status === STATUS.REJ && c.checkIn && daysFromToday(c.checkIn) <= 0).length;
+    const max = Math.max(1, ...STATUSES.map(count));
+    const exampleCount = cases.filter(c => c.example).length;
+
+    let html = '';
+    if (exampleCount) {
+      html += `<div class="notice"><p><strong>${exampleCount} fictional example case${exampleCount > 1 ? 's are' : ' is'} included</strong> (marked EXAMPLE) to show how each stage works. Remove them when you are ready to start.</p>
+        <button class="btn small" data-action="remove-examples">Remove examples</button></div>`;
+    }
+    html += backupNotice();
+    if (deferredInstall) {
+      html += `<div class="notice"><p>Install this workbook on your home screen for one-tap access.</p><button class="btn small primary" data-action="install">Install</button></div>`;
+    }
+
+    html += '<div class="grid">';
+    html += `<div class="card click red" data-go="followups" data-due="overdue"><h3>Follow-ups overdue</h3><div class="kpi" style="color:var(--red)">${overdue}</div><div class="sub">Tap to see them</div></div>`;
+    html += `<div class="card click amber" data-go="followups" data-due="today"><h3>Follow-ups due today</h3><div class="kpi" style="color:var(--amber)">${dueToday}</div><div class="sub">${next7} more in the next 7 days${noDate ? ` · ${noDate} with no date set` : ''}</div></div>`;
+    html += `<div class="card click green" data-go="policies" data-status="${esc(STATUS.FORCE)}"><h3>In-force premium / contribution</h3>
+      <div class="kpi">${fmtRM(monthly)} <small>/ month</small></div>
+      <div class="sub">${fmtRM(monthly * 12)} per year · ${inForce.length} polic${inForce.length === 1 ? 'y' : 'ies'} in force${missingAmt ? ` · ${missingAmt} missing amount or frequency` : ''}</div></div>`;
+    html += `<div class="card click" data-go="policies" data-status="${esc(STATUS.PEND)}"><h3>Pending activation</h3><div class="kpi">${pending}</div><div class="sub">Signed up, not yet in force</div></div>`;
+    html += `<div class="card click" data-go="policies"><h3>Policy reviews</h3><div class="kpi">${reviews30}</div><div class="sub">due in the next 30 days${reviewsOver ? ` · <strong style="color:var(--red)">${reviewsOver} past due</strong>` : ''}</div></div>`;
+    html += `<div class="card click" data-go="rejected"><h3>Check-ins due</h3><div class="kpi">${checkInsDue}</div><div class="sub">Declined customers ready to re-contact</div></div>`;
+
+    html += `<div class="card wide"><h3>Cases at each stage</h3><ul class="stage-list">` +
+      STATUSES.map(s => {
+        const n = count(s);
+        return `<li data-go="${QUOTE_STATUSES.includes(s) ? 'quotes' : s === STATUS.FU ? 'followups' : s === STATUS.REJ ? 'rejected' : 'policies'}" data-status="${esc(s)}">
+          <span class="badge ${STATUS_CLASS[s]}">${esc(s)}</span><span class="bar"><span style="width:${(n / max) * 100}%"></span></span><span class="n">${n}</span></li>`;
+      }).join('') +
+      `<li data-go="master"><strong>Total cases</strong><span class="bar" style="visibility:hidden"></span><span class="n">${cases.length}</span></li></ul></div>`;
+
+    html += `<div class="card wide"><h3>In-force premium by payment frequency</h3>
+      <table class="freq-table"><tbody>
+      <tr><td><strong>Frequency</strong></td><td><strong>Policies</strong></td><td><strong>Amount as entered</strong></td><td><strong>Monthly equivalent</strong></td></tr>` +
+      byFreq.map(r => `<tr><td>${r.fq}</td><td>${r.n}</td><td>${fmtRM(r.raw)}</td><td>${fmtRM(r.mo)}</td></tr>`).join('') +
+      `<tr><td><strong>Total</strong></td><td><strong>${inForce.length}</strong></td><td></td><td><strong>${fmtRM(monthly)}</strong></td></tr>
+      </tbody></table>
+      <p class="sub">Monthly equivalent = Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p></div>`;
+    html += '</div>';
+    main.innerHTML = html;
+  }
+
+  // ---------- Case form ----------
+  const dlg = $('#caseDialog');
+  const formBody = $('#formBody');
+  let editingId = null;
+
+  function fieldHtml(key, c) {
+    const f = F[key];
+    const v = c[key] == null ? '' : c[key];
+    const id = 'f_' + key;
+    let input;
+    switch (f.type) {
+      case 'select': {
+        const opts = f.options();
+        const extra = v && !opts.includes(v) ? [v] : [];
+        input = `<select id="${id}" name="${key}">${f.blank ? '<option value="">— Select —</option>' : ''}` +
+          opts.concat(extra).map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('') + '</select>';
+        break;
+      }
+      case 'money':
+        input = `<div class="money"><span>RM</span><input id="${id}" name="${key}" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${v === '' ? '' : esc(Number(v).toFixed(2))}"></div>`;
+        break;
+      case 'textarea':
+        input = `<textarea id="${id}" name="${key}" maxlength="${f.max}" rows="2">${esc(v)}</textarea>`;
+        break;
+      case 'combo':
+        input = `<input id="${id}" name="${key}" type="text" list="${f.list}" autocomplete="off" value="${esc(v)}">`;
+        break;
+      case 'tel':
+        input = `<input id="${id}" name="${key}" type="tel" inputmode="tel" autocomplete="off" value="${esc(v)}">`;
+        break;
+      default:
+        input = `<input id="${id}" name="${key}" type="${f.type}" autocomplete="off" value="${esc(v)}">`;
+    }
+    let help = f.help ? `<span class="help">${esc(f.help)}</span>` : '';
+    if (key === 'notes') help = `<span class="help warn">Brief notes only. Do not enter IC numbers, medical details, or card / bank details.</span>`;
+    return `<div class="field${f.full ? ' full' : ''}" data-field="${key}"><label for="${id}">${esc(f.label)}${f.required ? ' *' : ''}</label>${input}${help}</div>`;
+  }
+
+  function openForm(c, isNew) {
+    editingId = isNew ? null : c.id;
+    $('#formTitle').textContent = isNew ? 'New case' : `Edit ${c.id}`;
+    $('#deleteBtn').hidden = isNew;
+    $('#dupBtn').hidden = isNew;
+    let html = `<p class="idline">${isNew ? 'A Case ID will be assigned when you save.' : `Case ID <strong>${esc(c.id)}</strong>${c.example ? ' <span class="badge example">EXAMPLE – fictional</span>' : ''}`}</p>`;
+    html += `<datalist id="coverageList">${state.lists.coverageTypes.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
+    html += '<div class="status-row">' + ['status', 'customer', 'contact', 'insured', 'insuredName'].map(k => fieldHtml(k, c)).join('') + '</div>';
+    html += GROUPS.map(g => `<details class="group" data-group="${g.id}"><summary>${esc(g.title)}<span class="hint"></span></summary>
+      <div class="fields">${g.fields.map(k => fieldHtml(k, c)).join('')}</div></details>`).join('');
+    formBody.innerHTML = html;
+    syncGroups(true);
+    dlg.showModal();
+    if (isNew) setTimeout(() => $('#f_customer').focus(), 50);
+  }
+
+  function syncGroups(setOpen) {
+    const s = $('#f_status').value;
+    formBody.querySelectorAll('details.group').forEach(d => {
+      const g = GROUPS.find(x => x.id === d.dataset.group);
+      const rel = g.relevant(s);
+      d.classList.toggle('relevant', rel);
+      d.querySelector('.hint').textContent = rel && g.id !== 'notes' && g.id !== 'plan' ? 'for this status' : '';
+      if (setOpen) d.open = rel;
+      else if (rel) d.open = true;
+    });
+  }
+
+  // Fill a blank date when the status moves forward, so the day's work is quick.
+  function autoDatesForStatus(s) {
+    const t = todayStr();
+    const setIfBlank = (k) => { const el = $('#f_' + k); if (el && !el.value) el.value = t; };
+    if (s === STATUS.NEW) setIfBlank('dateRequested');
+    if (s === STATUS.SENT) setIfBlank('dateSent');
+    if (s === STATUS.REJ) setIfBlank('dateDeclined');
+    if (s === STATUS.PEND) setIfBlank('signUp');
+  }
+
+  function readForm() {
+    const data = {};
+    Object.keys(F).forEach(k => {
+      const el = formBody.querySelector(`[name="${k}"]`);
+      if (!el) return;
+      let v = el.value.trim();
+      if (F[k].type === 'money') v = toNum(v);
+      data[k] = v;
+    });
+    return data;
+  }
+
+  formBody.addEventListener('change', e => {
+    if (e.target.id === 'f_status') { autoDatesForStatus(e.target.value); syncGroups(true); }
+    if (e.target.id === 'f_customer') {
+      // Existing customer: copy contact number if blank
+      const name = e.target.value.trim().toLowerCase();
+      const prev = state.cases.find(c => c.customer.toLowerCase() === name && c.contact);
+      const contact = $('#f_contact');
+      if (prev && !contact.value) contact.value = prev.contact;
+    }
+    if (e.target.closest('.money')) {
+      const n = toNum(e.target.value);
+      e.target.value = n === '' ? '' : n.toFixed(2);
+    }
+  });
+
+  $('#caseForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const data = readForm();
+    const custField = formBody.querySelector('[data-field="customer"]');
+    if (!data.customer) {
+      custField.classList.add('invalid');
+      $('#f_customer').focus();
+      toast('Please enter the customer name');
+      return;
+    }
+    custField.classList.remove('invalid');
+    if (editingId) {
+      const c = state.cases.find(x => x.id === editingId);
+      Object.assign(c, data, { updated: Date.now() });
+      toast(`${c.id} saved`);
+    } else {
+      const c = Object.assign({ id: nextId(), example: false, created: Date.now(), updated: Date.now() }, blankCase(), data);
+      state.cases.push(c);
+      toast(`${c.id} added`);
+    }
+    save();
+    dlg.close();
+    render();
+  });
+
+  function blankCase() {
+    const c = {};
+    Object.keys(F).forEach(k => { c[k] = ''; });
+    c.status = STATUS.NEW;
+    return c;
+  }
+
+  $('#deleteBtn').addEventListener('click', () => {
+    const c = state.cases.find(x => x.id === editingId);
+    if (!c) return;
+    if (!confirm(`Delete ${c.id} (${c.customer})? This cannot be undone.`)) return;
+    state.cases = state.cases.filter(x => x.id !== editingId);
+    save(); dlg.close(); render();
+    toast(`${c.id} deleted`);
+  });
+
+  $('#dupBtn').addEventListener('click', () => {
+    const cur = readForm();
+    const c = blankCase();
+    c.customer = cur.customer; c.contact = cur.contact; c.dateRequested = todayStr();
+    dlg.close();
+    openForm(c, true);
+  });
+
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  // ---------- Events ----------
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    go(b.dataset.tab);
+  });
+
+  function go(tab, opts) {
+    currentTab = tab;
+    if (opts && ui[tab]) Object.assign(ui[tab], opts);
+    location.hash = tab;
+    render();
+    window.scrollTo(0, 0);
+    const b = $(`#tabs button[data-tab="${tab}"]`);
+    if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
+  $('#addBtn').addEventListener('click', () => {
+    const c = blankCase();
+    c.dateRequested = todayStr();
+    openForm(c, true);
+  });
+
+  main.addEventListener('click', e => {
+    const act = e.target.closest('[data-action]');
+    if (act) { doAction(act.dataset.action); return; }
+
+    const card = e.target.closest('[data-go]');
+    if (card) {
+      const tab = card.dataset.go;
+      const opts = { q: '', status: '', qtype: '', freq: '', from: '', to: '' };
+      if (card.dataset.status && VIEWS[tab].statuses && VIEWS[tab].statuses.includes(card.dataset.status)) opts.status = card.dataset.status;
+      if (card.dataset.due === 'overdue') { opts.to = addDays(-1); }
+      if (card.dataset.due === 'today') { opts.from = todayStr(); opts.to = todayStr(); }
+      go(tab, opts);
+      return;
+    }
+
+    const th = e.target.closest('th[data-sort]');
+    if (th) {
+      const s = ui[currentTab].sort;
+      if (s.key === th.dataset.sort) s.dir *= -1; else { s.key = th.dataset.sort; s.dir = 1; }
+      render();
+      return;
+    }
+    if (e.target.closest('[data-toggle-filters]')) { ui[currentTab].open = !ui[currentTab].open; render(); return; }
+    if (e.target.closest('[data-clear]')) {
+      Object.assign(ui[currentTab], { q: '', status: '', qtype: '', freq: '', from: '', to: '' });
+      render(); return;
+    }
+    if (e.target.closest('[data-csv]')) {
+      downloadCSV(viewRows(currentTab), `${currentTab}-${todayStr()}.csv`); return;
+    }
+    if (e.target.closest('select.status-select')) return;
+    const cust = e.target.closest('[data-customer]');
+    if (cust && currentTab !== 'master') {
+      go('master', { q: cust.dataset.customer, status: '', qtype: '', freq: '', from: '', to: '' });
+      return;
+    }
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) {
+      const c = state.cases.find(x => x.id === tr.dataset.id);
+      if (c) openForm(Object.assign({}, c), false);
+    }
+  });
+
+  main.addEventListener('change', e => {
+    const sel = e.target.closest('select.status-select');
+    if (sel) {
+      const c = state.cases.find(x => x.id === sel.dataset.statusFor);
+      if (!c) return;
+      const s = sel.value;
+      c.status = s;
+      const t = todayStr();
+      if (s === STATUS.SENT && !c.dateSent) c.dateSent = t;
+      if (s === STATUS.REJ && !c.dateDeclined) c.dateDeclined = t;
+      if (s === STATUS.PEND && !c.signUp) c.signUp = t;
+      c.updated = Date.now();
+      save();
+      const dest = QUOTE_STATUSES.includes(s) ? 'Quotation Requests' : s === STATUS.FU ? 'Follow-Ups'
+        : s === STATUS.REJ ? 'Rejected / Not Proceeding' : 'Signed Up & In Force';
+      toast(`${c.id} → ${s} (now in ${dest})`);
+      render();
+      return;
+    }
+    handleFilter(e);
+  });
+  main.addEventListener('input', e => { if (e.target.matches('input[type="search"]')) handleFilter(e); });
+
+  function handleFilter(e) {
+    const el = e.target.closest('[data-f]');
+    if (!el) return;
+    ui[currentTab][el.dataset.f] = el.value;
+    const pos = el.selectionStart;
+    render();
+    const again = main.querySelector(`[data-f="${el.dataset.f}"]`);
+    if (again && el.type === 'search') { again.focus(); try { again.setSelectionRange(pos, pos); } catch (_) { /* ignore */ } }
+  }
+
+  // Menu
+  const menu = $('#menu'), menuBtn = $('#menuBtn');
+  menuBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+    menuBtn.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  document.addEventListener('click', e => {
+    if (!menu.hidden && !e.target.closest('#menu')) { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('[data-action]');
+    if (!b) return;
+    menu.hidden = true;
+    doAction(b.dataset.action);
+  });
+
+  function doAction(a) {
+    if (a === 'backup') return downloadBackup();
+    if (a === 'restore') return $('#restoreInput').click();
+    if (a === 'csv-all') return downloadCSV(state.cases.slice().sort((x, y) => (x.id < y.id ? -1 : 1)), `all-cases-${todayStr()}.csv`);
+    if (a === 'remove-examples') {
+      const n = state.cases.filter(c => c.example).length;
+      if (!n) { toast('There are no example cases'); return; }
+      if (!confirm(`Remove the ${n} fictional example case${n > 1 ? 's' : ''}? Your own cases are not affected.`)) return;
+      state.cases = state.cases.filter(c => !c.example);
+      save(); render(); toast('Examples removed');
+      return;
+    }
+    if (a === 'lists') return openListEditor();
+    if (a === 'help') return openHelp();
+    if (a === 'install' && deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.finally(() => { deferredInstall = null; render(); });
+    }
+  }
+
+  // ---------- Backup / restore / CSV ----------
+  function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function downloadBackup() {
+    state.lastBackup = Date.now();
+    save();
+    download(`agent-workbook-backup-${todayStr()}.json`, JSON.stringify(state, null, 2), 'application/json');
+    toast('Backup downloaded. Keep it somewhere safe.');
+    render();
+  }
+  $('#restoreInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const s = JSON.parse(reader.result);
+        if (!s || !Array.isArray(s.cases)) throw new Error('This file is not a workbook backup.');
+        if (!confirm(`Restore ${s.cases.length} case(s) from this backup? This replaces everything currently on this device.`)) return;
+        const base = blankState();
+        state = Object.assign(base, s, { lists: Object.assign(base.lists, s.lists || {}), seeded: true });
+        const maxSeq = state.cases.reduce((m, c) => Math.max(m, parseInt(String(c.id).replace(/\D/g, ''), 10) || 0), 0);
+        state.seq = Math.max(state.seq || 0, maxSeq);
+        save(); render();
+        toast('Backup restored');
+      } catch (err) { alert('Could not restore: ' + err.message); }
+    };
+    reader.readAsText(file);
+  });
+
+  const CSV_FIELDS = [['id', 'Case ID'], ['status', 'Status'], ['customer', 'Customer name'], ['contact', 'Contact number'],
+    ['insured', 'For (relationship)'], ['insuredName', 'Person insured'], ['qtype', 'Quotation type'], ['plan', 'Plan name'],
+    ['coverage', 'Coverage type'], ['budget', 'Budget (RM)'], ['premium', 'Premium / contribution (RM)'], ['freq', 'Payment frequency'],
+    ['_monthly', 'Monthly equivalent (RM)'], ['dateRequested', 'Date requested'], ['dateSent', 'Date sent'], ['lastContact', 'Last contact'],
+    ['nextFollowUp', 'Next follow-up'], ['nextAction', 'Next action'], ['dateDeclined', 'Date declined'], ['reason', 'Reason'],
+    ['checkIn', 'Future check-in'], ['signUp', 'Sign-up date'], ['effective', 'Effective date'], ['review', 'Next review'],
+    ['notes', 'Notes'], ['_example', 'Example?']];
+  function downloadCSV(rows, name) {
+    const q = v => {
+      let s = String(v == null ? '' : v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;              // stop spreadsheets treating text as formulas
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [CSV_FIELDS.map(f => q(f[1])).join(',')];
+    rows.forEach(c => {
+      lines.push(CSV_FIELDS.map(([k]) => {
+        if (k === '_monthly') { const m = monthlyEquivalent(c); return m ? m.toFixed(2) : ''; }
+        if (k === '_example') return c.example ? 'Yes' : '';
+        if (k === 'budget' || k === 'premium') return c[k] === '' ? '' : Number(c[k]).toFixed(2);
+        return q(c[k]);
+      }).join(','));
+    });
+    download(name, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+    toast(`Exported ${rows.length} case${rows.length === 1 ? '' : 's'}`);
+  }
+
+  // ---------- Dropdown list editor & help ----------
+  const info = $('#infoDialog');
+  function openListEditor() {
+    $('#infoTitle').textContent = 'Edit dropdown lists';
+    $('#infoBody').innerHTML = `<div class="list-editor">
+      <p class="sub">One item per line. Statuses, relationships and payment frequencies are fixed so the tabs and dashboard keep working.</p>
+      <h3>Quotation types</h3><textarea id="le_quoteTypes">${esc(state.lists.quoteTypes.join('\n'))}</textarea>
+      <h3>Reasons for declining</h3><textarea id="le_reasons">${esc(state.lists.reasons.join('\n'))}</textarea>
+      <h3>Coverage type suggestions</h3><textarea id="le_coverageTypes">${esc(state.lists.coverageTypes.join('\n'))}</textarea>
+      <p style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost" id="le_reset">Reset to defaults</button>
+        <button class="btn primary" id="le_save">Save lists</button></p></div>`;
+    info.showModal();
+    $('#le_save').onclick = () => {
+      ['quoteTypes', 'reasons', 'coverageTypes'].forEach(k => {
+        const items = $('#le_' + k).value.split('\n').map(s => s.trim()).filter(Boolean);
+        state.lists[k] = Array.from(new Set(items));
+      });
+      save(); info.close(); render(); toast('Lists saved');
+    };
+    $('#le_reset').onclick = () => {
+      Object.keys(DEFAULT_LISTS).forEach(k => { $('#le_' + k).value = DEFAULT_LISTS[k].join('\n'); });
+    };
+  }
+
+  function openHelp() {
+    $('#infoTitle').textContent = 'How to use this workbook';
+    $('#infoBody').innerHTML = `<div class="help-text">
+      <h3>1. Add each case once</h3>
+      <p>Tap <strong>＋ New Case</strong>. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
+      <h3>2. Change the status, and the case moves for you</h3>
+      <ul>
+        <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → Quotation Requests</li>
+        <li>Any open case with a <strong>next follow-up date</strong>, and every <strong>Follow-Up</strong> case → Follow-Ups</li>
+        <li><strong>Rejected / Not Proceeding</strong> → Rejected tab</li>
+        <li><strong>Signed Up – Pending Activation / In Force</strong> → Signed Up &amp; In Force</li>
+      </ul>
+      <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Rejected or Signed Up.</p>
+      <h3>3. Daily routine</h3>
+      <p>Open <strong>Follow-Ups</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
+      <h3>4. Dashboard totals</h3>
+      <p>In-force premiums are converted to a monthly equivalent before adding up: Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p>
+      <h3>5. Keep your data safe</h3>
+      <p>Cases are saved only in this browser on this device. Nothing is sent online. Use <strong>⋯ More → Download backup</strong> regularly, and <strong>Restore from backup</strong> on a new phone. Clearing the browser’s website data deletes the cases.</p>
+      <p>Keep notes brief. Do not record full IC numbers, medical details or payment card / bank information.</p>
+      <h3>6. Add to home screen</h3>
+      <p><strong>iPhone (Safari):</strong> Share → Add to Home Screen. <strong>Android (Chrome):</strong> ⋮ menu → Add to Home screen / Install app.</p>
+    </div>`;
+    info.showModal();
+  }
+
+  // ---------- Misc ----------
+  function updateCustomerList() {
+    let dl = $('#customerList');
+    if (!dl) { dl = document.createElement('datalist'); dl.id = 'customerList'; document.body.appendChild(dl); }
+    const names = Array.from(new Set(state.cases.map(c => c.customer).filter(Boolean))).sort();
+    dl.innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (currentTab === 'dashboard') render(); });
+
+  // Keep "today" correct if the app stays open past midnight or is reopened from the home screen.
+  let lastDay = todayStr();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && todayStr() !== lastDay) { lastDay = todayStr(); render(); }
+  });
+  // Pick up changes made in another tab.
+  window.addEventListener('storage', e => { if (e.key === STORE_KEY) { state = load(); render(); } });
+
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.replace('#', '');
+    if ((h === 'dashboard' || VIEWS[h]) && h !== currentTab) { currentTab = h; render(); }
+  });
+
+  const initial = location.hash.replace('#', '');
+  if (initial === 'dashboard' || VIEWS[initial]) currentTab = initial;
+  render();
+})();
