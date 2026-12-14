@@ -205,11 +205,37 @@ body.on-home .app-header { display: none; }
 }
 .home-head h2 { margin: 0; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
 .home-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
-.home-flower { width: 60px; height: 60px; border: 0; background: none; padding: 0; cursor: pointer; flex: none; }
-.home-flower svg, .home-flower .spin { width: 100%; height: 100%; display: block; }
+.home-flower {
+  position: relative; width: 64px; height: 64px; border: 0; background: none; padding: 0; cursor: pointer; flex: none;
+  filter: drop-shadow(0 4px 6px rgba(143,184,207,.25));
+}
+.home-flower .spin, .home-flower .spin svg { width: 100%; height: 100%; display: block; }
 .home-flower .spin { animation: flower-spin 14s linear infinite; }
+/* Falling water drop: drops onto the red centre, then a ripple spreads out */
+.home-flower .drop {
+  position: absolute; left: 50%; top: 50%; width: 12px; height: 17px; margin: -8px 0 0 -6px;
+  opacity: 0; animation: drop-fall 4.5s cubic-bezier(.55,0,.85,.4) infinite; pointer-events: none;
+}
+.home-flower .ripple {
+  position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border-radius: 50%; border: 2px solid rgba(191,222,236,.95); opacity: 0; transform: scale(.2);
+  animation: drop-ripple 4.5s ease-out infinite; pointer-events: none;
+}
+.home-flower .ripple.r2 { animation-delay: .18s; border-width: 1.5px; }
+@keyframes drop-fall {
+  0% { transform: translateY(-46px) scale(.9); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translateY(0) scale(1, 1.1); opacity: 1; }
+  34% { transform: translateY(1px) scale(1.4, .5); opacity: .8; }
+  40%, 100% { transform: translateY(1px) scale(1.8, .2); opacity: 0; }
+}
+@keyframes drop-ripple {
+  0%, 31% { transform: scale(.2); opacity: 0; }
+  34% { opacity: 1; }
+  60%, 100% { transform: scale(1.5); opacity: 0; }
+}
 @keyframes flower-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .home-flower .spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .home-flower .spin, .home-flower .drop, .home-flower .ripple { animation: none; } }
 .sec-flower { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -2px; }
 .sec-flower svg { width: 100%; height: 100%; display: block; }
 .home-hero {
