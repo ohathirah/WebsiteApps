@@ -9,13 +9,9 @@
   const STORE_KEY = 'agentWorkbook.v1';
 
   const STATUS = {
-    NEW: 'New Request',
-    PREP: 'Preparing Quotation',
     SENT: 'Quotation Sent',
     FU: 'Follow-Up',
-    NOREPLY: 'No Reply',
     NOTINT: 'Not Interested',
-    PEND: 'Signed Up – Pending Activation',
     POSTP: 'Postponed',
     DEFER: 'Deferred',
     FORCE: 'In Force',
@@ -23,21 +19,26 @@
   };
   const STATUSES = Object.values(STATUS);
   const STATUS_CLASS = {
-    [STATUS.NEW]: 's-new', [STATUS.PREP]: 's-prep', [STATUS.SENT]: 's-sent', [STATUS.FU]: 's-fu',
-    [STATUS.NOREPLY]: 's-norep', [STATUS.NOTINT]: 's-notint', [STATUS.PEND]: 's-pend', [STATUS.POSTP]: 's-postp',
+    [STATUS.SENT]: 's-sent', [STATUS.FU]: 's-fu', [STATUS.NOTINT]: 's-notint', [STATUS.POSTP]: 's-postp',
     [STATUS.DEFER]: 's-defer', [STATUS.FORCE]: 's-force', [STATUS.DECL]: 's-decl',
   };
-  const QUOTE_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT];
-  const FU_STATUSES = [STATUS.FU, STATUS.NOREPLY];
-  const OPEN_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT, STATUS.FU, STATUS.NOREPLY];
+  const QUOTE_STATUSES = [STATUS.SENT];
+  const FU_STATUSES = [STATUS.FU];
+  const OPEN_STATUSES = [STATUS.SENT, STATUS.FU];
   const CLOSED_STATUSES = [STATUS.NOTINT, STATUS.DECL];
-  // Postponed / Deferred = underwriting decision still pending, so they sit with signed-up policies.
-  const POLICY_STATUSES = [STATUS.PEND, STATUS.POSTP, STATUS.DEFER, STATUS.FORCE];
+  // Postponed / Deferred = underwriting decision still pending, so they sit with policies.
+  const POLICY_STATUSES = [STATUS.POSTP, STATUS.DEFER, STATUS.FORCE];
   const tabForStatus = s => QUOTE_STATUSES.includes(s) ? 'quotes' : FU_STATUSES.includes(s) ? 'followups'
     : CLOSED_STATUSES.includes(s) ? 'rejected' : 'policies';
   const TAB_NAMES = { quotes: 'Quotes', followups: 'Follow-ups', rejected: 'Declined', policies: 'Policies' };
   // Statuses used by older versions of the app, mapped to the current ones.
-  const OLD_STATUS = { 'Rejected / Not Proceeding': STATUS.NOTINT };
+  const OLD_STATUS = {
+    'Rejected / Not Proceeding': STATUS.NOTINT,
+    'New Request': STATUS.SENT,
+    'Preparing Quotation': STATUS.SENT,
+    'No Reply': STATUS.FU,
+    'Signed Up – Pending Activation': STATUS.FORCE,
+  };
 
   const RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Other'];
   const FREQUENCIES = ['Monthly', 'Quarterly', 'Half-yearly', 'Yearly'];
@@ -178,7 +179,7 @@
   function seedExamples() {
     const t = todayStr();
     const mk = (o) => Object.assign({
-      id: nextId(), status: STATUS.NEW, customer: '', contact: '', insured: '', insuredName: '', qtype: '', plan: '',
+      id: nextId(), status: STATUS.SENT, customer: '', contact: '', insured: '', insuredName: '', qtype: '', plan: '',
       coverage: '', budget: '', premium: '', freq: '', dateRequested: '', dateSent: '', lastContact: '', nextFollowUp: '',
       nextAction: '', dateDeclined: '', reason: '', checkIn: '', signUp: '', effective: '', review: '', notes: '',
       example: true, created: Date.now(), updated: Date.now(),
@@ -276,14 +277,14 @@
       sort: { key: 'id', dir: -1 }, inlineStatus: true,
     },
     quotes: {
-      color: 'c-pink', title: 'Quotes', blurb: 'New Request, Preparing Quotation and Quotation Sent.',
-      filter: c => QUOTE_STATUSES.includes(c.status), statuses: QUOTE_STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
+      color: 'c-pink', title: 'Quotes', blurb: 'Quotations you have sent.',
+      filter: c => QUOTE_STATUSES.includes(c.status), statuses: null, dateKey: 'dateRequested', dateLabel: 'Requested',
       cols: ['id', 'status', 'dateRequested', 'customer', 'contact', 'qtype', 'insured', 'budget', 'premium', 'freq',
         'dateSent', 'notes'],
       sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
     },
     followups: {
-      color: 'c-yellow', title: 'Follow-ups', blurb: 'Follow-Up and No Reply cases, plus any open case with a follow-up date. Earliest first. Red = overdue, amber = due today.',
+      color: 'c-yellow', title: 'Follow-ups', blurb: 'Follow-Up cases, plus any sent quotation with a follow-up date. Earliest first. Red = overdue, amber = due today.',
       filter: isFollowUpCase, statuses: OPEN_STATUSES, dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
       cols: ['id', 'nextFollowUp', 'customer', 'contact', 'planDiscussed', 'lastContact', 'nextAction', 'status', 'notes'],
       sort: { key: 'nextFollowUp', dir: 1 }, rowClass: c => dueClass(c.nextFollowUp), inlineStatus: true,
@@ -295,7 +296,7 @@
       sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn), inlineStatus: true,
     },
     policies: {
-      color: 'c-red', title: 'Policies', blurb: 'Pending Activation, Postponed and Deferred (waiting on underwriting), and In Force policies.',
+      color: 'c-red', title: 'Policies', blurb: 'Postponed and Deferred (waiting on underwriting), and In Force policies.',
       filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
       cols: ['id', 'status', 'customer', 'insured', 'plan', 'coverage', 'premium', 'freq', 'monthly', 'signUp',
         'effective', 'review', 'notes'],
@@ -500,7 +501,6 @@
       const list = inForce.filter(c => c.freq === fq);
       return { fq, n: list.length, raw: list.reduce((s, c) => s + Number(c.premium || 0), 0), mo: list.reduce((s, c) => s + monthlyEquivalent(c), 0) };
     });
-    const pending = count(STATUS.PEND);
     const uw = count(STATUS.POSTP) + count(STATUS.DEFER);
     const reviews30 = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review &&
       daysFromToday(c.review) >= 0 && daysFromToday(c.review) <= 30).length;
@@ -548,7 +548,7 @@
     html += `<section class="home-sec"><h3>${bullet}Coming up</h3><ul class="home-list plain">
       <li data-go="followups"><span class="lbl">Follow-ups in the next 7 days</span><span class="n">${next7}</span></li>
       ${noDate ? `<li data-go="followups"><span class="lbl">Follow-ups with no date set</span><span class="n">${noDate}</span></li>` : ''}
-      <li data-go="policies" data-status="${esc(STATUS.PEND)}"><span class="lbl">Pending activation${uw ? ` (+${uw} postponed / deferred)` : ''}</span><span class="n">${pending}</span></li>
+      <li data-go="policies"><span class="lbl">Postponed / deferred (waiting on underwriting)</span><span class="n">${uw}</span></li>
       <li data-go="policies"><span class="lbl">Policy reviews in the next 30 days${reviewsOver ? ` · ${reviewsOver} past due` : ''}</span><span class="n">${reviews30}</span></li>
       <li data-go="rejected"><span class="lbl">Closed cases ready to check in again</span><span class="n">${checkInsDue}</span></li>
     </ul></section>`;
@@ -644,10 +644,9 @@
   function autoDatesForStatus(s) {
     const t = todayStr();
     const setIfBlank = (k) => { const el = $('#f_' + k); if (el && !el.value) el.value = t; };
-    if (s === STATUS.NEW) setIfBlank('dateRequested');
     if (s === STATUS.SENT) setIfBlank('dateSent');
     if (CLOSED_STATUSES.includes(s)) setIfBlank('dateDeclined');
-    if (s === STATUS.PEND) setIfBlank('signUp');
+    if (s === STATUS.FORCE) setIfBlank('signUp');
   }
 
   function readForm() {
@@ -705,7 +704,7 @@
   function blankCase() {
     const c = {};
     Object.keys(F).forEach(k => { c[k] = ''; });
-    c.status = STATUS.NEW;
+    c.status = STATUS.SENT;
     return c;
   }
 
@@ -807,7 +806,7 @@
       const t = todayStr();
       if (s === STATUS.SENT && !c.dateSent) c.dateSent = t;
       if (CLOSED_STATUSES.includes(s) && !c.dateDeclined) c.dateDeclined = t;
-      if (s === STATUS.PEND && !c.signUp) c.signUp = t;
+      if (s === STATUS.FORCE && !c.signUp) c.signUp = t;
       c.updated = Date.now();
       save();
       const dest = TAB_NAMES[tabForStatus(s)];
@@ -949,13 +948,13 @@
       <p>Tap the round <strong>＋</strong> button. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
       <h3>2. Change the status, and the case moves for you</h3>
       <ul>
-        <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → <strong>Quotes</strong></li>
-        <li><strong>Follow-Up / No Reply</strong>, and any open case with a next follow-up date → <strong>Follow-ups</strong></li>
+        <li><strong>Quotation Sent</strong> → <strong>Quotes</strong></li>
+        <li><strong>Follow-Up</strong>, and any sent quotation with a next follow-up date → <strong>Follow-ups</strong></li>
         <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → <strong>Declined</strong></li>
-        <li><strong>Signed Up – Pending Activation / Postponed / Deferred / In Force</strong> → <strong>Policies</strong></li>
+        <li><strong>Postponed / Deferred / In Force</strong> → <strong>Policies</strong></li>
       </ul>
       <p>Tap <strong>Total cases</strong> on Home to see every case in one list (the master tracker).</p>
-      <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Not Interested, Declined or Signed Up.</p>
+      <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Not Interested, Declined or In Force.</p>
       <h3>3. Daily routine</h3>
       <p>Open <strong>Follow-ups</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
       <h3>4. Dashboard totals</h3>
