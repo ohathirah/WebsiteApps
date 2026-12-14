@@ -3,52 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Agent Planning Workbook</title>
-  <meta name="theme-color" content="#1f3a5f">
+  <title>Athirah's Diary</title>
+  <meta name="theme-color" content="#f8eedc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Agent Workbook">
+  <meta name="apple-mobile-web-app-title" content="Athirah's Diary">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/dm-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="app-header">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">AW</span>
+      <span class="avatar" id="headerAvatar" aria-hidden="true"></span>
       <div>
-        <h1>Agent Planning Workbook</h1>
+        <h1 id="appTitle">Athirah's Diary</h1>
         <p class="today" id="todayLabel"></p>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="btn ghost" id="menuBtn" aria-haspopup="true" aria-expanded="false">⋯ More</button>
-      <div class="menu" id="menu" hidden>
-        <button data-action="backup">Download backup (.json)</button>
-        <button data-action="restore">Restore from backup…</button>
-        <button data-action="csv-all">Export all cases (.csv for Excel)</button>
-        <button data-action="lists">Edit dropdown lists…</button>
-        <button data-action="remove-examples">Remove example cases</button>
-        <button data-action="help">How to use</button>
-      </div>
-      <input type="file" id="restoreInput" accept="application/json,.json" hidden>
-    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+    <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+    <input type="file" id="photoInput" accept="image/*" hidden>
   </header>
 
   <nav class="tabs" role="tablist" id="tabs">
     <button role="tab" data-tab="dashboard">Dashboard</button>
-    <button role="tab" data-tab="master">Master Tracker</button>
     <button role="tab" data-tab="quotes">Quotation Requests</button>
     <button role="tab" data-tab="followups">Follow-Ups</button>
-    <button role="tab" data-tab="rejected">Rejected / Not Proceeding</button>
+    <button role="tab" data-tab="rejected">Not Proceeding</button>
     <button role="tab" data-tab="policies">Signed Up &amp; In Force</button>
+    <button role="tab" data-tab="copy">Copywriting</button>
+    <button role="tab" data-tab="master">Master Tracker</button>
   </nav>
 
   <main id="main"></main>
 
-  <button class="fab" id="addBtn" aria-label="Add new case">＋ New Case</button>
+  <button class="fab" id="addBtn">＋ New Case</button>
 
   <dialog id="caseDialog" class="sheet">
     <form id="caseForm" method="dialog" novalidate>

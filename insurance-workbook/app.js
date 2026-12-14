@@ -1,4 +1,4 @@
-/* Insurance Agent Planning Workbook
+/* Athirah's Diary – insurance agent planning workbook
  * One master list of cases, stored on this device (localStorage).
  * Every other tab is a filtered view of that list, driven by Status.
  */
@@ -13,18 +13,31 @@
     PREP: 'Preparing Quotation',
     SENT: 'Quotation Sent',
     FU: 'Follow-Up',
-    REJ: 'Rejected / Not Proceeding',
+    NOREPLY: 'No Reply',
+    NOTINT: 'Not Interested',
     PEND: 'Signed Up – Pending Activation',
+    POSTP: 'Postponed',
+    DEFER: 'Deferred',
     FORCE: 'In Force',
+    DECL: 'Declined',
   };
   const STATUSES = Object.values(STATUS);
   const STATUS_CLASS = {
     [STATUS.NEW]: 's-new', [STATUS.PREP]: 's-prep', [STATUS.SENT]: 's-sent', [STATUS.FU]: 's-fu',
-    [STATUS.REJ]: 's-rej', [STATUS.PEND]: 's-pend', [STATUS.FORCE]: 's-force',
+    [STATUS.NOREPLY]: 's-norep', [STATUS.NOTINT]: 's-notint', [STATUS.PEND]: 's-pend', [STATUS.POSTP]: 's-postp',
+    [STATUS.DEFER]: 's-defer', [STATUS.FORCE]: 's-force', [STATUS.DECL]: 's-decl',
   };
   const QUOTE_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT];
-  const OPEN_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT, STATUS.FU];
-  const POLICY_STATUSES = [STATUS.PEND, STATUS.FORCE];
+  const FU_STATUSES = [STATUS.FU, STATUS.NOREPLY];
+  const OPEN_STATUSES = [STATUS.NEW, STATUS.PREP, STATUS.SENT, STATUS.FU, STATUS.NOREPLY];
+  const CLOSED_STATUSES = [STATUS.NOTINT, STATUS.DECL];
+  // Postponed / Deferred = underwriting decision still pending, so they sit with signed-up policies.
+  const POLICY_STATUSES = [STATUS.PEND, STATUS.POSTP, STATUS.DEFER, STATUS.FORCE];
+  const tabForStatus = s => QUOTE_STATUSES.includes(s) ? 'quotes' : FU_STATUSES.includes(s) ? 'followups'
+    : CLOSED_STATUSES.includes(s) ? 'rejected' : 'policies';
+  const TAB_NAMES = { quotes: 'Quotation Requests', followups: 'Follow-Ups', rejected: 'Not Proceeding', policies: 'Signed Up & In Force' };
+  // Statuses used by older versions of the app, mapped to the current ones.
+  const OLD_STATUS = { 'Rejected / Not Proceeding': STATUS.NOTINT };
 
   const RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Other'];
   const FREQUENCIES = ['Monthly', 'Quarterly', 'Half-yearly', 'Yearly'];
@@ -34,9 +47,10 @@
     quoteTypes: ['Medical / Hospitalisation', 'Life', 'Critical Illness', 'Personal Accident', 'Savings / Investment',
       'Education', 'Retirement', 'Family Takaful', 'Medical Takaful', 'Other'],
     reasons: ['Too expensive', 'Already has coverage', 'Not the right time', 'Chose another agent / company',
-      'No response', 'Not eligible / declined by underwriting', 'Other'],
+      'No response', 'Declined by underwriting', 'Other'],
     coverageTypes: ['Hospital & Surgical', 'Life / Death & TPD', 'Critical Illness', 'Personal Accident',
       'Savings / Endowment', 'Investment-linked', 'Education', 'Retirement', 'Other'],
+    copyCats: ['WhatsApp Follow-Up', 'Greeting / Festive', 'Social Media Post', 'Promotion', 'Reminder', 'Other'],
   };
 
   // ---------- Field definitions ----------
@@ -58,7 +72,7 @@
     lastContact: { label: 'Last contact date', type: 'date' },
     nextFollowUp: { label: 'Next follow-up date', type: 'date' },
     nextAction: { label: 'Next action', type: 'text', help: 'e.g. Call to explain benefits, send revised quote' },
-    dateDeclined: { label: 'Date declined', type: 'date' },
+    dateDeclined: { label: 'Date closed', type: 'date', help: 'When they said not interested, or the application was declined.' },
     reason: { label: 'Reason', type: 'select', options: () => state.lists.reasons, blank: true },
     checkIn: { label: 'Future check-in date (optional)', type: 'date', help: 'Only if they are open to being contacted again.' },
     signUp: { label: 'Sign-up date', type: 'date' },
@@ -71,11 +85,11 @@
     { id: 'plan', title: 'Plan & premium', fields: ['qtype', 'plan', 'coverage', 'budget', 'premium', 'freq'],
       relevant: () => true },
     { id: 'quote', title: 'Quotation dates', fields: ['dateRequested', 'dateSent'],
-      relevant: s => QUOTE_STATUSES.includes(s) || s === STATUS.FU },
+      relevant: s => OPEN_STATUSES.includes(s) },
     { id: 'fu', title: 'Follow-up', fields: ['lastContact', 'nextFollowUp', 'nextAction'],
       relevant: s => OPEN_STATUSES.includes(s) },
-    { id: 'rej', title: 'Declined / not proceeding', fields: ['dateDeclined', 'reason', 'checkIn'],
-      relevant: s => s === STATUS.REJ },
+    { id: 'rej', title: 'Not proceeding', fields: ['dateDeclined', 'reason', 'checkIn'],
+      relevant: s => CLOSED_STATUSES.includes(s) },
     { id: 'pol', title: 'Policy', fields: ['signUp', 'effective', 'review'],
       relevant: s => POLICY_STATUSES.includes(s) },
     { id: 'notes', title: 'Notes', fields: ['notes'], relevant: () => true },
@@ -121,15 +135,30 @@
   let state = load();
 
   function blankState() {
-    return { version: 1, seq: 0, cases: [], lists: JSON.parse(JSON.stringify(DEFAULT_LISTS)), lastBackup: null, seeded: false };
+    return { version: 2, seq: 0, cases: [], copies: [], copySeq: 0, copySeeded: false,
+      profile: { name: 'Athirah', phone: '', dob: '', company: '', email: '', photo: '' },
+      lists: JSON.parse(JSON.stringify(DEFAULT_LISTS)), lastBackup: null, seeded: false };
+  }
+  // Bring data saved by an older version (or an older backup) up to date.
+  function upgrade(s) {
+    const base = blankState();
+    const out = Object.assign(base, s, {
+      lists: Object.assign(base.lists, s.lists || {}),
+      profile: Object.assign(base.profile, s.profile || {}),
+      copies: Array.isArray(s.copies) ? s.copies : [],
+    });
+    out.cases.forEach(c => {
+      if (OLD_STATUS[c.status]) c.status = OLD_STATUS[c.status];
+      if (c.reason === 'Not eligible / declined by underwriting') c.reason = 'Declined by underwriting';
+    });
+    out.version = 2;
+    return out;
   }
   function load() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
-        const s = JSON.parse(raw);
-        const base = blankState();
-        return Object.assign(base, s, { lists: Object.assign(base.lists, s.lists || {}) });
+        return upgrade(JSON.parse(raw));
       }
     } catch (e) { console.error(e); }
     return blankState();
@@ -164,7 +193,7 @@
         qtype: 'Critical Illness', plan: 'Example CI Shield 36', budget: 150, premium: 135.5, freq: 'Monthly',
         dateRequested: addDays(-14), dateSent: addDays(-10), lastContact: addDays(-6), nextFollowUp: addDays(-1),
         nextAction: 'Send comparison of RM100k vs RM150k cover', notes: 'FICTIONAL EXAMPLE. Wants to discuss with wife.' }),
-      mk({ status: STATUS.REJ, customer: 'Example: Mei Ling Wong', contact: '016-000 0003', insured: 'Parent',
+      mk({ status: STATUS.NOTINT, customer: 'Example: Mei Ling Wong', contact: '016-000 0003', insured: 'Parent',
         qtype: 'Medical / Hospitalisation', plan: 'Example Senior MedPlus', budget: 300, premium: 420, freq: 'Monthly',
         dateRequested: addDays(-30), dateSent: addDays(-25), dateDeclined: addDays(-12), reason: 'Too expensive',
         checkIn: addMonths(6), notes: 'FICTIONAL EXAMPLE. Open to a lower-cover option next year.' }),
@@ -178,8 +207,31 @@
   }
   if (!state.seeded && state.cases.length === 0) seedExamples();
 
+  function seedCopies() {
+    const mk = o => Object.assign({ id: 'T-' + (++state.copySeq), fav: false, note: '', example: true, updated: Date.now() }, o);
+    state.copies.push(
+      mk({ title: 'Example: Follow-up after sending quotation', category: 'WhatsApp Follow-Up', fav: true,
+        text: 'Hi {name}, hope you are well! Just checking if you had a chance to look at the quotation I sent. ' +
+          'Happy to explain anything or adjust it to your budget. When is a good time for a quick call?',
+        note: '2–3 days after sending a quotation.' }),
+      mk({ title: 'Example: Gentle nudge (no reply)', category: 'WhatsApp Follow-Up',
+        text: 'Hi {name}, sorry to disturb. I know things get busy, so no rush at all. ' +
+          'Just let me know if you would still like to go ahead, or if now is not the right time. Thank you!',
+        note: 'When the customer has not replied for a week.' }),
+      mk({ title: 'Example: Festive greeting', category: 'Greeting / Festive',
+        text: 'Hi {name}, wishing you and your family a joyful celebration filled with love and good health. Take care always!' }),
+      mk({ title: 'Example: Instagram post – why medical cover matters', category: 'Social Media Post',
+        text: 'One hospital stay can cost more than a year of savings. 🏥\n\nA medical plan helps you focus on getting better, ' +
+          'not on the bill. DM me for a free, no-obligation quotation that fits your budget. 🌸',
+        note: 'Pair with a bright, simple photo.' }),
+    );
+    state.copySeeded = true;
+    save();
+  }
+  if (!state.copySeeded && state.copies.length === 0) seedCopies();
+
   // ---------- Views (tabs) ----------
-  const isFollowUpCase = c => c.status === STATUS.FU || (OPEN_STATUSES.includes(c.status) && !!c.nextFollowUp);
+  const isFollowUpCase = c => FU_STATUSES.includes(c.status) || (OPEN_STATUSES.includes(c.status) && !!c.nextFollowUp);
   const planOf = c => c.plan || c.qtype || '';
   const insuredOf = c => {
     if (c.insured === 'Self' || (!c.insured && !c.insuredName)) return c.insuredName || (c.insured ? 'Self' : '');
@@ -206,7 +258,7 @@
     lastContact: { label: 'Last contact', kind: 'date', get: c => c.lastContact },
     nextFollowUp: { label: 'Next follow-up', kind: 'due', get: c => c.nextFollowUp },
     nextAction: { label: 'Next action', get: c => c.nextAction, wide: true },
-    dateDeclined: { label: 'Date declined', kind: 'date', get: c => c.dateDeclined },
+    dateDeclined: { label: 'Date closed', kind: 'date', get: c => c.dateDeclined },
     reason: { label: 'Reason', get: c => c.reason, wide: true },
     checkIn: { label: 'Check-in date', kind: 'due', get: c => c.checkIn },
     signUp: { label: 'Sign-up', kind: 'date', get: c => c.signUp },
@@ -217,33 +269,33 @@
 
   const VIEWS = {
     master: {
-      title: 'Master Tracker', blurb: 'Every case in one place. Change the Status here and the case moves to the matching tab.',
+      color: 'c-yellow', title: 'Master Tracker', blurb: 'Every case in one place. Change the Status here and the case moves to the matching tab.',
       filter: () => true, statuses: STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
       cols: ['id', 'status', 'customer', 'contact', 'insured', 'qtype', 'planDiscussed', 'premium', 'freq',
         'nextFollowUp', 'notes'],
       sort: { key: 'id', dir: -1 }, inlineStatus: true,
     },
     quotes: {
-      title: 'Quotation Requests', blurb: 'New Request, Preparing Quotation and Quotation Sent.',
+      color: 'c-pink', title: 'Quotation Requests', blurb: 'New Request, Preparing Quotation and Quotation Sent.',
       filter: c => QUOTE_STATUSES.includes(c.status), statuses: QUOTE_STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
       cols: ['id', 'status', 'dateRequested', 'customer', 'contact', 'qtype', 'insured', 'budget', 'premium', 'freq',
         'dateSent', 'notes'],
       sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
     },
     followups: {
-      title: 'Follow-Ups', blurb: 'Open cases with a next follow-up date, earliest first. Red = overdue, amber = due today.',
+      color: 'c-yellow', title: 'Follow-Ups', blurb: 'Follow-Up and No Reply cases, plus any open case with a follow-up date. Earliest first. Red = overdue, amber = due today.',
       filter: isFollowUpCase, statuses: OPEN_STATUSES, dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
       cols: ['id', 'nextFollowUp', 'customer', 'contact', 'planDiscussed', 'lastContact', 'nextAction', 'status', 'notes'],
       sort: { key: 'nextFollowUp', dir: 1 }, rowClass: c => dueClass(c.nextFollowUp), inlineStatus: true,
     },
     rejected: {
-      title: 'Rejected / Not Proceeding', blurb: 'Customers who declined. Add a check-in date if they are open to hearing from you again.',
-      filter: c => c.status === STATUS.REJ, statuses: null, dateKey: 'dateDeclined', dateLabel: 'Declined',
-      cols: ['id', 'customer', 'planDiscussed', 'dateDeclined', 'reason', 'checkIn', 'notes'],
-      sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn),
+      color: 'c-blue', title: 'Not Proceeding', blurb: 'Not Interested (customer said no) and Declined (application not accepted). Add a check-in date if they are open to hearing from you again.',
+      filter: c => CLOSED_STATUSES.includes(c.status), statuses: CLOSED_STATUSES, dateKey: 'dateDeclined', dateLabel: 'Closed',
+      cols: ['id', 'status', 'customer', 'planDiscussed', 'dateDeclined', 'reason', 'checkIn', 'notes'],
+      sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn), inlineStatus: true,
     },
     policies: {
-      title: 'Signed Up & Policies In Force', blurb: 'Pending Activation and In Force policies.',
+      color: 'c-red', title: 'Signed Up & Policies In Force', blurb: 'Pending Activation, Postponed and Deferred (waiting on underwriting), and In Force policies.',
       filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
       cols: ['id', 'status', 'customer', 'insured', 'plan', 'coverage', 'premium', 'freq', 'monthly', 'signUp',
         'effective', 'review', 'notes'],
@@ -262,7 +314,7 @@
   // Per-view UI state (not saved)
   const ui = {};
   Object.keys(VIEWS).forEach(k => {
-    ui[k] = { q: '', status: '', qtype: '', freq: '', from: '', to: '', sort: Object.assign({}, VIEWS[k].sort) };
+    ui[k] = { open: false, q: '', status: '', qtype: '', freq: '', from: '', to: '', sort: Object.assign({}, VIEWS[k].sort) };
   });
   let currentTab = 'dashboard';
 
@@ -270,13 +322,25 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const main = $('#main');
 
+  const firstName = () => (state.profile.name || 'Athirah').trim().split(/\s+/)[0];
+  const diaryTitle = () => `${firstName()}'s Diary`;
+  function avatarHtml() {
+    const p = state.profile;
+    return p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(firstName().charAt(0).toUpperCase() || '✿');
+  }
+
   function render() {
     $('#todayLabel').textContent = 'Today: ' + fmtDate(todayStr());
+    $('#appTitle').textContent = diaryTitle();
+    document.title = diaryTitle();
+    $('#headerAvatar').innerHTML = avatarHtml();
+    $('#addBtn').textContent = currentTab === 'copy' ? '＋ New Template' : '＋ New Case';
     document.querySelectorAll('#tabs button').forEach(b => {
       b.setAttribute('aria-selected', String(b.dataset.tab === currentTab));
     });
     updateTabBadges();
     if (currentTab === 'dashboard') renderDashboard();
+    else if (currentTab === 'copy') renderCopy();
     else renderView(currentTab);
     updateCustomerList();
   }
@@ -356,7 +420,7 @@
       list.map(s => `<option${s === sel ? ' selected' : ''}>${esc(s)}</option>`).join('');
 
     const nActive = ['status','qtype','freq','from','to'].filter(k => f[k]).length;
-    let html = `<div class="view-head"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
+    let html = `<div class="view-head ${view.color || ''}"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
     html += backupNotice();
     html += `<div class="toolbar" data-view="${key}">
       <input type="search" data-f="q" placeholder="Search name, phone, plan, notes…" value="${esc(f.q)}" aria-label="Search">
@@ -423,14 +487,22 @@
       return { fq, n: list.length, raw: list.reduce((s, c) => s + Number(c.premium || 0), 0), mo: list.reduce((s, c) => s + monthlyEquivalent(c), 0) };
     });
     const pending = count(STATUS.PEND);
+    const uw = count(STATUS.POSTP) + count(STATUS.DEFER);
     const reviews30 = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review &&
       daysFromToday(c.review) >= 0 && daysFromToday(c.review) <= 30).length;
     const reviewsOver = cases.filter(c => POLICY_STATUSES.includes(c.status) && c.review && daysFromToday(c.review) < 0).length;
-    const checkInsDue = cases.filter(c => c.status === STATUS.REJ && c.checkIn && daysFromToday(c.checkIn) <= 0).length;
+    const checkInsDue = cases.filter(c => CLOSED_STATUSES.includes(c.status) && c.checkIn && daysFromToday(c.checkIn) <= 0).length;
     const max = Math.max(1, ...STATUSES.map(count));
     const exampleCount = cases.filter(c => c.example).length;
 
-    let html = '';
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+    const p = state.profile;
+    const isBday = p.dob && p.dob.slice(5) === todayStr().slice(5);
+    let html = `<div class="hero"><span class="avatar">${avatarHtml()}</span>
+      <div><h2>${esc(greet)}, ${esc(firstName())}</h2><p>${esc(fmtDate(todayStr()))}${p.company ? ' · ' + esc(p.company) : ''}</p></div>
+      <button class="btn small" data-action="settings">Edit profile</button></div>`;
+    if (isBday) html += `<div class="notice bday"><p>🌸 <strong>Happy birthday, ${esc(firstName())}!</strong> Wishing you a wonderful year ahead.</p></div>`;
     if (exampleCount) {
       html += `<div class="notice"><p><strong>${exampleCount} fictional example case${exampleCount > 1 ? 's are' : ' is'} included</strong> (marked EXAMPLE) to show how each stage works. Remove them when you are ready to start.</p>
         <button class="btn small" data-action="remove-examples">Remove examples</button></div>`;
@@ -441,24 +513,24 @@
     }
 
     html += '<div class="grid">';
-    html += `<div class="card click red" data-go="followups" data-due="overdue"><h3>Follow-ups overdue</h3><div class="kpi" style="color:var(--red)">${overdue}</div><div class="sub">Tap to see them</div></div>`;
-    html += `<div class="card click amber" data-go="followups" data-due="today"><h3>Follow-ups due today</h3><div class="kpi" style="color:var(--amber)">${dueToday}</div><div class="sub">${next7} more in the next 7 days${noDate ? ` · ${noDate} with no date set` : ''}</div></div>`;
-    html += `<div class="card click green" data-go="policies" data-status="${esc(STATUS.FORCE)}"><h3>In-force premium / contribution</h3>
+    html += `<div class="card click k-red" data-go="followups" data-due="overdue"><h3>Follow-ups overdue</h3><div class="kpi">${overdue}</div><div class="sub">Tap to see them</div></div>`;
+    html += `<div class="card click k-yellow" data-go="followups" data-due="today"><h3>Follow-ups due today</h3><div class="kpi">${dueToday}</div><div class="sub">${next7} more in the next 7 days${noDate ? ` · ${noDate} with no date set` : ''}</div></div>`;
+    html += `<div class="card click k-blue" data-go="policies" data-status="${esc(STATUS.FORCE)}"><h3>In-force premium / contribution</h3>
       <div class="kpi">${fmtRM(monthly)} <small>/ month</small></div>
       <div class="sub">${fmtRM(monthly * 12)} per year · ${inForce.length} polic${inForce.length === 1 ? 'y' : 'ies'} in force${missingAmt ? ` · ${missingAmt} missing amount or frequency` : ''}</div></div>`;
-    html += `<div class="card click" data-go="policies" data-status="${esc(STATUS.PEND)}"><h3>Pending activation</h3><div class="kpi">${pending}</div><div class="sub">Signed up, not yet in force</div></div>`;
+    html += `<div class="card click k-pink" data-go="policies" data-status="${esc(STATUS.PEND)}"><h3>Pending activation</h3><div class="kpi">${pending}</div><div class="sub">Signed up, not yet in force${uw ? ` · ${uw} postponed / deferred` : ''}</div></div>`;
     html += `<div class="card click" data-go="policies"><h3>Policy reviews</h3><div class="kpi">${reviews30}</div><div class="sub">due in the next 30 days${reviewsOver ? ` · <strong style="color:var(--red)">${reviewsOver} past due</strong>` : ''}</div></div>`;
-    html += `<div class="card click" data-go="rejected"><h3>Check-ins due</h3><div class="kpi">${checkInsDue}</div><div class="sub">Declined customers ready to re-contact</div></div>`;
+    html += `<div class="card click" data-go="rejected"><h3>Check-ins due</h3><div class="kpi">${checkInsDue}</div><div class="sub">Not proceeding, ready to re-contact</div></div>`;
 
-    html += `<div class="card wide"><h3>Cases at each stage</h3><ul class="stage-list">` +
+    html += `<div class="card wide"><h3 class="sec-title">Cases at each stage</h3><ul class="stage-list">` +
       STATUSES.map(s => {
         const n = count(s);
-        return `<li data-go="${QUOTE_STATUSES.includes(s) ? 'quotes' : s === STATUS.FU ? 'followups' : s === STATUS.REJ ? 'rejected' : 'policies'}" data-status="${esc(s)}">
+        return `<li data-go="${tabForStatus(s)}" data-status="${esc(s)}">
           <span class="badge ${STATUS_CLASS[s]}">${esc(s)}</span><span class="bar"><span style="width:${(n / max) * 100}%"></span></span><span class="n">${n}</span></li>`;
       }).join('') +
       `<li data-go="master"><strong>Total cases</strong><span class="bar" style="visibility:hidden"></span><span class="n">${cases.length}</span></li></ul></div>`;
 
-    html += `<div class="card wide"><h3>In-force premium by payment frequency</h3>
+    html += `<div class="card wide"><h3 class="sec-title">In-force premium by frequency</h3>
       <table class="freq-table"><tbody>
       <tr><td><strong>Frequency</strong></td><td><strong>Policies</strong></td><td><strong>Amount as entered</strong></td><td><strong>Monthly equivalent</strong></td></tr>` +
       byFreq.map(r => `<tr><td>${r.fq}</td><td>${r.n}</td><td>${fmtRM(r.raw)}</td><td>${fmtRM(r.mo)}</td></tr>`).join('') +
@@ -541,7 +613,7 @@
     const setIfBlank = (k) => { const el = $('#f_' + k); if (el && !el.value) el.value = t; };
     if (s === STATUS.NEW) setIfBlank('dateRequested');
     if (s === STATUS.SENT) setIfBlank('dateSent');
-    if (s === STATUS.REJ) setIfBlank('dateDeclined');
+    if (CLOSED_STATUSES.includes(s)) setIfBlank('dateDeclined');
     if (s === STATUS.PEND) setIfBlank('signUp');
   }
 
@@ -641,6 +713,7 @@
   }
 
   $('#addBtn').addEventListener('click', () => {
+    if (currentTab === 'copy') { openCopyEditor(null); return; }
     const c = blankCase();
     c.dateRequested = todayStr();
     openForm(c, true);
@@ -698,12 +771,11 @@
       c.status = s;
       const t = todayStr();
       if (s === STATUS.SENT && !c.dateSent) c.dateSent = t;
-      if (s === STATUS.REJ && !c.dateDeclined) c.dateDeclined = t;
+      if (CLOSED_STATUSES.includes(s) && !c.dateDeclined) c.dateDeclined = t;
       if (s === STATUS.PEND && !c.signUp) c.signUp = t;
       c.updated = Date.now();
       save();
-      const dest = QUOTE_STATUSES.includes(s) ? 'Quotation Requests' : s === STATUS.FU ? 'Follow-Ups'
-        : s === STATUS.REJ ? 'Rejected / Not Proceeding' : 'Signed Up & In Force';
+      const dest = TAB_NAMES[tabForStatus(s)];
       toast(`${c.id} → ${s} (now in ${dest})`);
       render();
       return;
@@ -722,36 +794,23 @@
     if (again && el.type === 'search') { again.focus(); try { again.setSelectionRange(pos, pos); } catch (_) { /* ignore */ } }
   }
 
-  // Menu
-  const menu = $('#menu'), menuBtn = $('#menuBtn');
-  menuBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    menu.hidden = !menu.hidden;
-    menuBtn.setAttribute('aria-expanded', String(!menu.hidden));
-  });
-  document.addEventListener('click', e => {
-    if (!menu.hidden && !e.target.closest('#menu')) { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
-  });
-  menu.addEventListener('click', e => {
-    const b = e.target.closest('[data-action]');
-    if (!b) return;
-    menu.hidden = true;
-    doAction(b.dataset.action);
-  });
+  $('#settingsBtn').addEventListener('click', openSettings);
 
   function doAction(a) {
     if (a === 'backup') return downloadBackup();
     if (a === 'restore') return $('#restoreInput').click();
     if (a === 'csv-all') return downloadCSV(state.cases.slice().sort((x, y) => (x.id < y.id ? -1 : 1)), `all-cases-${todayStr()}.csv`);
     if (a === 'remove-examples') {
-      const n = state.cases.filter(c => c.example).length;
-      if (!n) { toast('There are no example cases'); return; }
-      if (!confirm(`Remove the ${n} fictional example case${n > 1 ? 's' : ''}? Your own cases are not affected.`)) return;
+      const n = state.cases.filter(c => c.example).length + state.copies.filter(c => c.example).length;
+      if (!n) { toast('There are no examples left'); return; }
+      if (!confirm('Remove all fictional example cases and templates? Your own cases and templates are not affected.')) return;
       state.cases = state.cases.filter(c => !c.example);
+      state.copies = state.copies.filter(c => !c.example);
       save(); render(); toast('Examples removed');
       return;
     }
     if (a === 'lists') return openListEditor();
+    if (a === 'settings') return openSettings();
     if (a === 'help') return openHelp();
     if (a === 'install' && deferredInstall) {
       deferredInstall.prompt();
@@ -786,8 +845,7 @@
         const s = JSON.parse(reader.result);
         if (!s || !Array.isArray(s.cases)) throw new Error('This file is not a workbook backup.');
         if (!confirm(`Restore ${s.cases.length} case(s) from this backup? This replaces everything currently on this device.`)) return;
-        const base = blankState();
-        state = Object.assign(base, s, { lists: Object.assign(base.lists, s.lists || {}), seeded: true });
+        state = upgrade(Object.assign({}, s, { seeded: true, copySeeded: true }));
         const maxSeq = state.cases.reduce((m, c) => Math.max(m, parseInt(String(c.id).replace(/\D/g, ''), 10) || 0), 0);
         state.seq = Math.max(state.seq || 0, maxSeq);
         save(); render();
@@ -830,14 +888,15 @@
     $('#infoBody').innerHTML = `<div class="list-editor">
       <p class="sub">One item per line. Statuses, relationships and payment frequencies are fixed so the tabs and dashboard keep working.</p>
       <h3>Quotation types</h3><textarea id="le_quoteTypes">${esc(state.lists.quoteTypes.join('\n'))}</textarea>
-      <h3>Reasons for declining</h3><textarea id="le_reasons">${esc(state.lists.reasons.join('\n'))}</textarea>
+      <h3>Reasons for not proceeding</h3><textarea id="le_reasons">${esc(state.lists.reasons.join('\n'))}</textarea>
       <h3>Coverage type suggestions</h3><textarea id="le_coverageTypes">${esc(state.lists.coverageTypes.join('\n'))}</textarea>
+      <h3>Copywriting categories</h3><textarea id="le_copyCats">${esc(state.lists.copyCats.join('\n'))}</textarea>
       <p style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
         <button class="btn ghost" id="le_reset">Reset to defaults</button>
         <button class="btn primary" id="le_save">Save lists</button></p></div>`;
     info.showModal();
     $('#le_save').onclick = () => {
-      ['quoteTypes', 'reasons', 'coverageTypes'].forEach(k => {
+      ['quoteTypes', 'reasons', 'coverageTypes', 'copyCats'].forEach(k => {
         const items = $('#le_' + k).value.split('\n').map(s => s.trim()).filter(Boolean);
         state.lists[k] = Array.from(new Set(items));
       });
@@ -849,29 +908,222 @@
   }
 
   function openHelp() {
-    $('#infoTitle').textContent = 'How to use this workbook';
+    $('#infoTitle').textContent = 'How to use';
     $('#infoBody').innerHTML = `<div class="help-text">
       <h3>1. Add each case once</h3>
       <p>Tap <strong>＋ New Case</strong>. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
       <h3>2. Change the status, and the case moves for you</h3>
       <ul>
         <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → Quotation Requests</li>
-        <li>Any open case with a <strong>next follow-up date</strong>, and every <strong>Follow-Up</strong> case → Follow-Ups</li>
-        <li><strong>Rejected / Not Proceeding</strong> → Rejected tab</li>
-        <li><strong>Signed Up – Pending Activation / In Force</strong> → Signed Up &amp; In Force</li>
+        <li><strong>Follow-Up / No Reply</strong>, and any open case with a next follow-up date → Follow-Ups</li>
+        <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → Not Proceeding</li>
+        <li><strong>Signed Up – Pending Activation / Postponed / Deferred / In Force</strong> → Signed Up &amp; In Force</li>
       </ul>
-      <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Rejected or Signed Up.</p>
+      <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Not Interested, Declined or Signed Up.</p>
       <h3>3. Daily routine</h3>
       <p>Open <strong>Follow-Ups</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
       <h3>4. Dashboard totals</h3>
       <p>In-force premiums are converted to a monthly equivalent before adding up: Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p>
       <h3>5. Keep your data safe</h3>
-      <p>Cases are saved only in this browser on this device. Nothing is sent online. Use <strong>⋯ More → Download backup</strong> regularly, and <strong>Restore from backup</strong> on a new phone. Clearing the browser’s website data deletes the cases.</p>
+      <p>Cases are saved only in this browser on this device. Nothing is sent online. Use <strong>⚙️ Settings → Download backup</strong> regularly, and <strong>Restore from backup</strong> on a new phone. Clearing the browser’s website data deletes the cases.</p>
       <p>Keep notes brief. Do not record full IC numbers, medical details or payment card / bank information.</p>
-      <h3>6. Add to home screen</h3>
+      <h3>6. Copywriting</h3>
+      <p>Save messages and posts you use often. Type <code>{name}</code> where the customer's name goes; when you tap <strong>Copy</strong> you can pick the customer and it fills in for you. Then paste into WhatsApp, Instagram or Facebook.</p>
+      <h3>7. Add to home screen</h3>
       <p><strong>iPhone (Safari):</strong> Share → Add to Home Screen. <strong>Android (Chrome):</strong> ⋮ menu → Add to Home screen / Install app.</p>
     </div>`;
     info.showModal();
+  }
+
+
+  // ---------- Settings & profile ----------
+  function openSettings() {
+    const p = state.profile;
+    const fld = (k, label, type, extra) => `<div class="field"><label for="p_${k}">${label}</label>
+      <input id="p_${k}" type="${type}" value="${esc(p[k])}" autocomplete="off" ${extra || ''}></div>`;
+    $('#infoTitle').textContent = 'Settings';
+    $('#infoBody').innerHTML = `
+      <div class="settings-sec"><h3>My profile</h3>
+        <div class="photo-row"><span class="avatar" id="p_avatar">${avatarHtml()}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn small" id="p_photo">${p.photo ? 'Change photo' : 'Add photo'}</button>
+            ${p.photo ? '<button class="btn small ghost danger" id="p_photoDel">Remove photo</button>' : ''}
+          </div></div>
+        <div class="fields">
+          ${fld('name', 'Name', 'text')}
+          ${fld('phone', 'Phone number', 'tel', 'inputmode="tel"')}
+          ${fld('dob', 'Date of birth', 'date')}
+          ${fld('company', 'Company / agency (optional)', 'text')}
+          ${fld('email', 'Email (optional)', 'email')}
+        </div>
+        <p style="display:flex;justify-content:flex-end;margin:12px 0 0"><button class="btn primary" id="p_save">Save profile</button></p>
+        <p class="privacy">Your photo and details stay on this phone only. They are included in your backup file.</p>
+      </div>
+      <div class="settings-sec"><h3>My data</h3>
+        <div class="btn-list">
+          <button class="btn" data-set="backup">⬇️  Download backup (.json)</button>
+          <button class="btn" data-set="restore">⬆️  Restore from backup…</button>
+          <button class="btn" data-set="csv-all">📊  Export all cases for Excel (.csv)</button>
+          <button class="btn" data-set="lists">📝  Edit dropdown lists</button>
+          <button class="btn" data-set="remove-examples">🧹  Remove example cases &amp; templates</button>
+          <button class="btn" data-set="help">❓  How to use</button>
+        </div>
+        <p class="privacy">${state.lastBackup ? 'Last backup: ' + esc(fmtDate(ymd(new Date(state.lastBackup)))) : 'No backup downloaded yet.'}</p>
+      </div>`;
+    if (!info.open) info.showModal();
+    $('#p_photo').onclick = () => $('#photoInput').click();
+    if ($('#p_photoDel')) $('#p_photoDel').onclick = () => {
+      state.profile.photo = ''; save(); render();
+      $('#p_avatar').innerHTML = avatarHtml(); $('#p_photoDel').remove(); $('#p_photo').textContent = 'Add photo';
+    };
+    $('#p_save').onclick = () => {
+      ['name', 'phone', 'dob', 'company', 'email'].forEach(k => { state.profile[k] = $('#p_' + k).value.trim(); });
+      if (!state.profile.name) state.profile.name = 'Athirah';
+      save(); info.close(); render(); toast('Profile saved');
+    };
+    $('#infoBody').querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+      const a = b.dataset.set;
+      if (a === 'lists' || a === 'help') { info.close(); doAction(a); return; }
+      if (a === 'remove-examples') { info.close(); }
+      doAction(a);
+      if (a === 'backup' && info.open) openSettings();
+    }));
+  }
+
+  // Shrink the photo so it stays small on the device.
+  $('#photoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const size = 320, cv = document.createElement('canvas');
+      cv.width = cv.height = size;
+      const side = Math.min(img.width, img.height);
+      cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      state.profile.photo = cv.toDataURL('image/jpeg', 0.85);
+      save(); render();
+      // Update the picture only, so details typed but not yet saved are kept.
+      if ($('#p_avatar')) { $('#p_avatar').innerHTML = avatarHtml(); $('#p_photo').textContent = 'Change photo'; }
+      toast('Photo updated');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); alert('Sorry, that picture could not be opened. Please try a JPG or PNG.'); };
+    img.src = url;
+  });
+
+  // ---------- Copywriting ----------
+  const copyUi = { q: '', cat: '' };
+  function renderCopy() {
+    const q = copyUi.q.trim().toLowerCase();
+    const list = state.copies.filter(t => (!copyUi.cat || t.category === copyUi.cat) &&
+      (!q || [t.title, t.text, t.note, t.category].join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => (b.fav - a.fav) || (b.updated - a.updated));
+    const cats = state.lists.copyCats;
+    let html = `<div class="view-head c-pink"><h2>Copywriting</h2><p>Your saved messages and posts. Tap Copy, then paste into WhatsApp, Instagram or Facebook. Use {name} for the customer's name.</p></div>`;
+    html += `<div class="toolbar">
+      <input type="search" data-cf="q" placeholder="Search templates…" value="${esc(copyUi.q)}" aria-label="Search templates">
+      <select data-cf="cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option${c === copyUi.cat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <span class="count">${list.length} of ${state.copies.length}</span></div>`;
+    if (!list.length) {
+      html += `<div class="card empty">${state.copies.length ? 'No templates match.' : 'No templates yet. Tap ＋ New Template to add your first one.'}</div>`;
+    } else {
+      html += '<div class="copy-grid">' + list.map(t => `<article class="copy-card" data-copy-id="${esc(t.id)}">
+        <div class="top"><h3>${esc(t.title)}</h3>
+          <button class="star${t.fav ? ' on' : ''}" data-fav aria-label="${t.fav ? 'Unpin' : 'Pin to top'}" title="${t.fav ? 'Unpin' : 'Pin to top'}">★</button></div>
+        <div><span class="badge">${esc(t.category || 'Other')}</span>${t.example ? '<span class="badge example">EXAMPLE</span>' : ''}</div>
+        <p class="text">${esc(t.text)}</p>
+        ${t.note ? `<p class="when">When to use: ${esc(t.note)}</p>` : ''}
+        <div class="actions"><button class="btn primary small" data-copy>Copy</button><button class="btn small" data-edit>Edit</button></div>
+      </article>`).join('') + '</div>';
+    }
+    main.innerHTML = html;
+  }
+
+  main.addEventListener('input', e => {
+    const el = e.target.closest('[data-cf]');
+    if (!el) return;
+    copyUi[el.dataset.cf] = el.value;
+    const pos = el.selectionStart;
+    renderCopy();
+    const again = main.querySelector(`[data-cf="${el.dataset.cf}"]`);
+    if (again && el.type === 'search') { again.focus(); try { again.setSelectionRange(pos, pos); } catch (_) { /* ignore */ } }
+  });
+  main.addEventListener('click', e => {
+    const card = e.target.closest('[data-copy-id]');
+    if (!card) return;
+    const t = state.copies.find(x => x.id === card.dataset.copyId);
+    if (!t) return;
+    if (e.target.closest('[data-fav]')) { t.fav = !t.fav; save(); renderCopy(); return; }
+    if (e.target.closest('[data-edit]')) { openCopyEditor(t); return; }
+    if (e.target.closest('[data-copy]')) {
+      if (t.text.includes('{name}')) openNamePicker(t); else copyText(t.text);
+    }
+  });
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (__) { /* ignore */ }
+      ta.remove();
+    }
+    toast('Copied! Paste it into your chat or post.');
+  }
+
+  function openNamePicker(t) {
+    $('#infoTitle').textContent = 'Who is it for?';
+    $('#infoBody').innerHTML = `<div class="field"><label for="np_name">Customer name</label>
+        <input id="np_name" type="text" list="customerList" autocomplete="off" placeholder="Type or pick a name"></div>
+      <p class="privacy">Only the first name is used, e.g. “Hi Aisyah”. Leave blank to keep {name} in the text.</p>
+      <p style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn primary" id="np_copy">Copy message</button></p>`;
+    info.showModal();
+    setTimeout(() => $('#np_name').focus(), 50);
+    const go = () => {
+      const full = $('#np_name').value.trim().replace(/^Example:\s*/i, '');
+      const first = full.split(/\s+/)[0];
+      copyText(first ? t.text.split('{name}').join(first) : t.text);
+      info.close();
+    };
+    $('#np_copy').onclick = go;
+    $('#np_name').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  }
+
+  function openCopyEditor(t) {
+    const isNew = !t;
+    const cur = t || { title: '', category: state.lists.copyCats[0] || '', text: '', note: '' };
+    const cats = state.lists.copyCats.includes(cur.category) || !cur.category ? state.lists.copyCats : state.lists.copyCats.concat(cur.category);
+    $('#infoTitle').textContent = isNew ? 'New template' : 'Edit template';
+    $('#infoBody').innerHTML = `<div class="fields" style="padding:0">
+        <div class="field full"><label for="ce_title">Title *</label><input id="ce_title" type="text" value="${esc(cur.title)}" autocomplete="off" placeholder="e.g. Follow-up after quotation"></div>
+        <div class="field full"><label for="ce_cat">Category</label><select id="ce_cat">${cats.map(c => `<option${c === cur.category ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+        <div class="field full"><label for="ce_text">Message / caption *</label><textarea id="ce_text" rows="7">${esc(cur.text)}</textarea>
+          <span class="help">Type {name} where the customer's name should go.</span></div>
+        <div class="field full"><label for="ce_note">When to use (optional)</label><input id="ce_note" type="text" value="${esc(cur.note)}" autocomplete="off"></div>
+      </div>
+      <p style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        ${isNew ? '' : '<button class="btn danger ghost" id="ce_del">Delete</button>'}
+        <span style="flex:1"></span>
+        <button class="btn primary" id="ce_save">Save</button></p>`;
+    info.showModal();
+    $('#ce_save').onclick = () => {
+      const title = $('#ce_title').value.trim(), text = $('#ce_text').value.trim();
+      if (!title || !text) { toast('Please add a title and the message'); return; }
+      const data = { title, text, category: $('#ce_cat').value, note: $('#ce_note').value.trim(), updated: Date.now() };
+      if (isNew) state.copies.push(Object.assign({ id: 'T-' + (++state.copySeq), fav: false, example: false }, data));
+      else Object.assign(t, data);
+      save(); info.close(); if (currentTab === 'copy') renderCopy(); toast('Template saved');
+    };
+    if ($('#ce_del')) $('#ce_del').onclick = () => {
+      if (!confirm(`Delete the template “${t.title}”?`)) return;
+      state.copies = state.copies.filter(x => x.id !== t.id);
+      save(); info.close(); renderCopy(); toast('Template deleted');
+    };
   }
 
   // ---------- Misc ----------
@@ -909,10 +1161,10 @@
 
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace('#', '');
-    if ((h === 'dashboard' || VIEWS[h]) && h !== currentTab) { currentTab = h; render(); }
+    if ((h === 'dashboard' || h === 'copy' || VIEWS[h]) && h !== currentTab) { currentTab = h; render(); }
   });
 
   const initial = location.hash.replace('#', '');
-  if (initial === 'dashboard' || VIEWS[initial]) currentTab = initial;
+  if (initial === 'dashboard' || initial === 'copy' || VIEWS[initial]) currentTab = initial;
   render();
 })();

@@ -1,12 +1,12 @@
 {
-  "name": "Agent Planning Workbook",
-  "short_name": "Agent Workbook",
-  "description": "Track quotation requests, follow-ups, rejected cases and policies in force.",
+  "name": "Athirah's Diary",
+  "short_name": "Athirah's Diary",
+  "description": "Quotations, follow-ups, policies and copywriting in one place.",
   "start_url": "./index.html#dashboard",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#1f3a5f",
+  "background_color": "#f8eedc",
+  "theme_color": "#f8eedc",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
