@@ -556,7 +556,7 @@
   }
 
   // ---------- Total ANP (annualised premium of in-force policies, by month) ----------
-  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const PER_YEAR = { Monthly: 12, Quarterly: 4, 'Half-yearly': 2, Yearly: 1 };
   const anpOf = c => (Number(c.premium) || 0) * (PER_YEAR[c.freq] || 0);
   // A policy counts in the month it came into force: effective date, else sign-up date.
