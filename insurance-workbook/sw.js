@@ -1,7 +1,7 @@
 // Offline support: serve the app shell from cache, refresh it in the background.
-const CACHE = 'athirahs-diary-v22';
+const CACHE = 'athirahs-diary-v23';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'icons/flower.svg', 'icons/flower-192.png', 'icons/flower-512.png', 'icons/flower-180.png',
   'fonts/inter-tight.woff2', 'fonts/newsreader.woff2'];
 
 self.addEventListener('install', e => {
