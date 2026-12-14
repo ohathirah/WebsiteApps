@@ -203,15 +203,19 @@ body.on-home .app-header { display: none; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 4px 14px; border-bottom: 2px solid var(--ink); margin-bottom: 18px;
 }
-.home-head h2 { margin: 0; font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
+.home-head h2 { margin: 0; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
 .home-head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .home-flower { width: 60px; height: 60px; border: 0; background: none; padding: 0; cursor: pointer; flex: none; }
-.home-flower svg { width: 100%; height: 100%; display: block; }
+.home-flower svg, .home-flower .spin { width: 100%; height: 100%; display: block; }
+.home-flower .spin { animation: flower-spin 14s linear infinite; }
+@keyframes flower-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .home-flower .spin { animation: none; } }
+.sec-flower { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -2px; }
+.sec-flower svg { width: 100%; height: 100%; display: block; }
 .home-hero {
   position: relative; overflow: hidden; isolation: isolate; background: var(--pink); border-radius: 28px;
-  padding: 22px 20px; margin-bottom: 14px; cursor: pointer; min-height: 132px;
+  padding: 22px 20px; margin-bottom: 14px; cursor: pointer;
 }
-.home-hero .deco { position: absolute; right: -36px; top: 50%; width: 190px; height: 190px; transform: translateY(-50%); }
 .home-hero p { position: relative; margin: 0; }
 .home-hero .lbl { font-size: 14.5px; color: var(--ink); opacity: .85; }
 .home-hero .big { font-size: 46px; line-height: 1.05; font-weight: 700; letter-spacing: -0.05em; color: var(--red); margin: 2px 0; font-variant-numeric: tabular-nums; }
@@ -225,9 +229,6 @@ body.on-home .app-header { display: none; }
 .home-tile.t-yellow .big { color: var(--red); }
 .home-tile.t-blue { background: var(--blue); }
 .home-tile.t-blue .big { color: var(--ink); }
-.home-tile .deco-circle { position: absolute; right: -22px; top: -34px; width: 104px; height: 104px; border-radius: 50%; background: #f7e7bd; }
-.home-tile .deco-flower { position: absolute; right: 12px; top: 10px; width: 40px; height: 40px; }
-.home-tile .deco-flower svg { width: 100%; height: 100%; }
 .home-hero:active, .home-tile:active { transform: scale(.985); }
 .home-sec { margin-bottom: 22px; }
 .home-sec h3 {

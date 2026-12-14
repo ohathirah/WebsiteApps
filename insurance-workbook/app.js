@@ -517,41 +517,35 @@
       <span class="track">${n ? `<span style="width:${Math.max(8, (n / max) * 100)}%"></span>` : ''}</span>
       <span class="n">${extra != null ? extra : n}</span></li>`;
 
+    const bullet = `<span class="sec-flower">${flowerSvg('#c9473b', '#f2d488')}</span>`;
     let html = `<section class="home-head">
-      <div><h2>Today</h2><p>Your cases at a glance</p></div>
-      <button class="home-flower" data-action="settings" aria-label="Settings and profile" title="Settings and profile">${flowerSvg('#f2d488', '#c9473b')}</button>
+      <div><h2>${esc(diaryTitle())}</h2><p>Your cases at a glance</p></div>
+      <button class="home-flower" data-action="settings" aria-label="Settings and profile" title="Settings and profile"><span class="spin">${flowerSvg('#f2d488', '#c9473b')}</span></button>
     </section>`;
     if (isBday) html += `<div class="notice bday"><p>🌸 <strong>Happy birthday, ${esc(firstName())}!</strong> Wishing you a wonderful year ahead.</p></div>`;
 
     html += `<div class="home-hero" data-go="policies" data-status="${esc(STATUS.FORCE)}">
-      <svg class="deco" viewBox="0 0 200 200" aria-hidden="true">
-        <g fill="#f6ebdc">${[0, 72, 144, 216, 288].map(r => `<circle cx="100" cy="48" r="52" transform="rotate(${r} 100 100)"/>`).join('')}<circle cx="100" cy="100" r="60"/></g>
-        <circle cx="112" cy="118" r="34" fill="#f2d488"/><circle cx="124" cy="104" r="5" fill="#fff8ea"/>
-        <circle cx="118" cy="50" r="13" fill="#f2d488"/><circle cx="80" cy="56" r="6" fill="#afcada"/>
-      </svg>
       <p class="lbl">In-force premium, monthly equivalent</p>
       <p class="big">${fmtRM(monthly)}</p>
       <p class="sub">${plural(inForce.length, 'policy', 'policies')} in force · ${fmtRM(monthly * 12)} a year${missingAmt ? ` · ${missingAmt} missing amount` : ''}</p>
     </div>
     <div class="home-pair">
       <div class="home-tile t-yellow" data-go="followups" data-due="overdue">
-        <span class="deco-circle" aria-hidden="true"></span>
         <p class="big">${overdue}</p><p class="lbl">Follow-ups overdue</p>
       </div>
       <div class="home-tile t-blue" data-go="followups" data-due="today">
-        <span class="deco-flower" aria-hidden="true">${flowerSvg('#ffffff', '#f2d488')}</span>
         <p class="big">${dueToday}</p><p class="lbl">Follow-ups due today</p>
       </div>
     </div>`;
 
-    html += `<section class="home-sec"><h3>Cases by stage</h3><ul class="home-list">` +
+    html += `<section class="home-sec"><h3>${bullet}Cases by stage</h3><ul class="home-list">` +
       STATUSES.filter(st => st !== STATUS.DECL).map(st => st === STATUS.NOTINT
         ? row('Not Proceeding', count(STATUS.NOTINT) + count(STATUS.DECL), 'rejected', null)
         : row(st, count(st), tabForStatus(st), st)).join('') +
       `<li data-go="master"><span class="lbl"><strong>Total cases</strong></span><span class="track"></span><span class="n">${cases.length}</span></li>` +
       `</ul></section>`;
 
-    html += `<section class="home-sec"><h3>Coming up</h3><ul class="home-list plain">
+    html += `<section class="home-sec"><h3>${bullet}Coming up</h3><ul class="home-list plain">
       <li data-go="followups"><span class="lbl">Follow-ups in the next 7 days</span><span class="n">${next7}</span></li>
       ${noDate ? `<li data-go="followups"><span class="lbl">Follow-ups with no date set</span><span class="n">${noDate}</span></li>` : ''}
       <li data-go="policies" data-status="${esc(STATUS.PEND)}"><span class="lbl">Pending activation${uw ? ` (+${uw} postponed / deferred)` : ''}</span><span class="n">${pending}</span></li>
@@ -559,7 +553,7 @@
       <li data-go="rejected"><span class="lbl">Closed cases ready to check in again</span><span class="n">${checkInsDue}</span></li>
     </ul></section>`;
 
-    html += `<section class="home-sec"><h3>Premium by frequency</h3><ul class="home-list plain">` +
+    html += `<section class="home-sec"><h3>${bullet}Premium by frequency</h3><ul class="home-list plain">` +
       byFreq.map(r => `<li data-go="policies"><span class="lbl">${r.fq} <small>${plural(r.n, 'policy', 'policies')} · ${fmtRM(r.raw)}</small></span><span class="n">${fmtRM(r.mo)}</span></li>`).join('') +
       `<li data-go="policies"><span class="lbl"><strong>Total per month</strong></span><span class="n">${fmtRM(monthly)}</span></li></ul>
       <p class="home-note">Monthly equivalent = Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p></section>`;
@@ -952,7 +946,7 @@
     $('#infoTitle').textContent = 'How to use';
     $('#infoBody').innerHTML = `<div class="help-text">
       <h3>1. Add each case once</h3>
-      <p>Tap <strong>＋ New Case</strong>. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
+      <p>Tap the round <strong>＋</strong> button. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
       <h3>2. Change the status, and the case moves for you</h3>
       <ul>
         <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → <strong>Quotes</strong></li>
