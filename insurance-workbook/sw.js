@@ -1,8 +1,8 @@
 // Offline support: serve the app shell from cache, refresh it in the background.
-const CACHE = 'athirahs-diary-v2';
+const CACHE = 'athirahs-diary-v3';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'fonts/dm-serif-italic.woff2', 'fonts/dm-serif.woff2', 'fonts/dm-sans.woff2'];
+  'fonts/inter-tight.woff2', 'fonts/newsreader.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

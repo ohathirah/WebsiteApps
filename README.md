@@ -6,6 +6,6 @@
 
 - You enter each case once in the Master Tracker, and the other tabs filter it by status.
 - The Copywriting tab saves reusable WhatsApp messages and social posts. Settings holds your profile and photo.
-- Fonts: DM Serif Display and DM Sans, under the SIL Open Font License (see `insurance-workbook/fonts/`).
+- Fonts: Inter Tight and Newsreader, under the SIL Open Font License (see `insurance-workbook/fonts/`).
 - All data stays in the browser on the device. Use **More → Download backup** regularly.
 - To run it locally: `cd insurance-workbook && python3 -m http.server`, then open http://localhost:8000.

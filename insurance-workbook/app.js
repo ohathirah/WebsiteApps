@@ -35,7 +35,7 @@
   const POLICY_STATUSES = [STATUS.PEND, STATUS.POSTP, STATUS.DEFER, STATUS.FORCE];
   const tabForStatus = s => QUOTE_STATUSES.includes(s) ? 'quotes' : FU_STATUSES.includes(s) ? 'followups'
     : CLOSED_STATUSES.includes(s) ? 'rejected' : 'policies';
-  const TAB_NAMES = { quotes: 'Quotation Requests', followups: 'Follow-Ups', rejected: 'Not Proceeding', policies: 'Signed Up & In Force' };
+  const TAB_NAMES = { quotes: 'Cases › Quotes', followups: 'Follow-Up', rejected: 'Cases › Closed', policies: 'Clients' };
   // Statuses used by older versions of the app, mapped to the current ones.
   const OLD_STATUS = { 'Rejected / Not Proceeding': STATUS.NOTINT };
 
@@ -269,33 +269,33 @@
 
   const VIEWS = {
     master: {
-      color: 'c-yellow', title: 'Master Tracker', blurb: 'Every case in one place. Change the Status here and the case moves to the matching tab.',
+      color: 'c-yellow', title: 'All cases', blurb: 'Every case in one place. Change the status and the case moves to the right list.',
       filter: () => true, statuses: STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
       cols: ['id', 'status', 'customer', 'contact', 'insured', 'qtype', 'planDiscussed', 'premium', 'freq',
         'nextFollowUp', 'notes'],
       sort: { key: 'id', dir: -1 }, inlineStatus: true,
     },
     quotes: {
-      color: 'c-pink', title: 'Quotation Requests', blurb: 'New Request, Preparing Quotation and Quotation Sent.',
+      color: 'c-pink', title: 'Quotes', blurb: 'New Request, Preparing Quotation and Quotation Sent.',
       filter: c => QUOTE_STATUSES.includes(c.status), statuses: QUOTE_STATUSES, dateKey: 'dateRequested', dateLabel: 'Requested',
       cols: ['id', 'status', 'dateRequested', 'customer', 'contact', 'qtype', 'insured', 'budget', 'premium', 'freq',
         'dateSent', 'notes'],
       sort: { key: 'dateRequested', dir: 1 }, inlineStatus: true,
     },
     followups: {
-      color: 'c-yellow', title: 'Follow-Ups', blurb: 'Follow-Up and No Reply cases, plus any open case with a follow-up date. Earliest first. Red = overdue, amber = due today.',
+      color: 'c-yellow', title: 'Follow-Up', blurb: 'Follow-Up and No Reply cases, plus any open case with a follow-up date. Earliest first. Red = overdue, amber = due today.',
       filter: isFollowUpCase, statuses: OPEN_STATUSES, dateKey: 'nextFollowUp', dateLabel: 'Follow-up',
       cols: ['id', 'nextFollowUp', 'customer', 'contact', 'planDiscussed', 'lastContact', 'nextAction', 'status', 'notes'],
       sort: { key: 'nextFollowUp', dir: 1 }, rowClass: c => dueClass(c.nextFollowUp), inlineStatus: true,
     },
     rejected: {
-      color: 'c-blue', title: 'Not Proceeding', blurb: 'Not Interested (customer said no) and Declined (application not accepted). Add a check-in date if they are open to hearing from you again.',
+      color: 'c-blue', title: 'Closed', blurb: 'Not Interested (customer said no) and Declined (application not accepted). Add a check-in date if they are open to hearing from you again.',
       filter: c => CLOSED_STATUSES.includes(c.status), statuses: CLOSED_STATUSES, dateKey: 'dateDeclined', dateLabel: 'Closed',
       cols: ['id', 'status', 'customer', 'planDiscussed', 'dateDeclined', 'reason', 'checkIn', 'notes'],
       sort: { key: 'dateDeclined', dir: -1 }, rowClass: c => dueClass(c.checkIn), inlineStatus: true,
     },
     policies: {
-      color: 'c-red', title: 'Signed Up & Policies In Force', blurb: 'Pending Activation, Postponed and Deferred (waiting on underwriting), and In Force policies.',
+      color: 'c-red', title: 'Clients', blurb: 'Pending Activation, Postponed and Deferred (waiting on underwriting), and In Force policies.',
       filter: c => POLICY_STATUSES.includes(c.status), statuses: POLICY_STATUSES, dateKey: 'signUp', dateLabel: 'Sign-up',
       cols: ['id', 'status', 'customer', 'insured', 'plan', 'coverage', 'premium', 'freq', 'monthly', 'signUp',
         'effective', 'review', 'notes'],
@@ -317,6 +317,18 @@
     ui[k] = { open: false, q: '', status: '', qtype: '', freq: '', from: '', to: '', sort: Object.assign({}, VIEWS[k].sort) };
   });
   let currentTab = 'dashboard';
+  // The Cases section holds three lists, picked with chips at the top.
+  const CASE_SUBS = [['master', 'All'], ['quotes', 'Quotes'], ['rejected', 'Closed']];
+  let casesSub = 'master';
+  const activeView = () => currentTab === 'cases' ? casesSub : currentTab;
+  const NAV_TABS = ['dashboard', 'cases', 'followups', 'policies', 'copy'];
+  // Accept a section or list name (also old links) and return [section, list].
+  function resolveTab(t) {
+    if (t === 'home') return ['dashboard', null];
+    if (CASE_SUBS.some(([k]) => k === t)) return ['cases', t];
+    if (NAV_TABS.includes(t)) return [t, null];
+    return null;
+  }
 
   // ---------- Rendering ----------
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -341,14 +353,16 @@
     updateTabBadges();
     if (currentTab === 'dashboard') renderDashboard();
     else if (currentTab === 'copy') renderCopy();
-    else renderView(currentTab);
+    else renderView(activeView());
     updateCustomerList();
   }
 
   function updateTabBadges() {
     const due = state.cases.filter(c => isFollowUpCase(c) && daysFromToday(c.nextFollowUp) != null && daysFromToday(c.nextFollowUp) <= 0).length;
-    const btn = $('#tabs button[data-tab="followups"]');
-    btn.innerHTML = 'Follow-Ups' + (due ? `<span class="pill" title="Overdue or due today">${due}</span>` : '');
+    const pill = $('#tabs button[data-tab="followups"] .pill');
+    pill.hidden = !due;
+    pill.textContent = due;
+    pill.title = 'Overdue or due today';
   }
 
   function cellHtml(col, c, view) {
@@ -420,7 +434,14 @@
       list.map(s => `<option${s === sel ? ' selected' : ''}>${esc(s)}</option>`).join('');
 
     const nActive = ['status','qtype','freq','from','to'].filter(k => f[k]).length;
-    let html = `<div class="view-head ${view.color || ''}"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
+    let html = '';
+    if (currentTab === 'cases') {
+      html += '<div class="chips" role="tablist">' + CASE_SUBS.map(([k, label]) => {
+        const n = state.cases.filter(VIEWS[k].filter).length;
+        return `<button role="tab" data-sub="${k}" aria-selected="${k === casesSub}">${label} <span>${n}</span></button>`;
+      }).join('') + '</div>';
+    }
+    html += `<div class="view-head ${view.color || ''}"><h2>${esc(view.title)}</h2><p>${esc(view.blurb)}</p></div>`;
     html += backupNotice();
     html += `<div class="toolbar" data-view="${key}">
       <input type="search" data-f="q" placeholder="Search name, phone, plan, notes…" value="${esc(f.q)}" aria-label="Search">
@@ -495,13 +516,9 @@
     const max = Math.max(1, ...STATUSES.map(count));
     const exampleCount = cases.filter(c => c.example).length;
 
-    const hr = new Date().getHours();
-    const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
     const p = state.profile;
     const isBday = p.dob && p.dob.slice(5) === todayStr().slice(5);
-    let html = `<div class="hero"><span class="avatar">${avatarHtml()}</span>
-      <div><h2>${esc(greet)}, ${esc(firstName())}</h2><p>${esc(fmtDate(todayStr()))}${p.company ? ' · ' + esc(p.company) : ''}</p></div>
-      <button class="btn small" data-action="settings">Edit profile</button></div>`;
+    let html = '';
     if (isBday) html += `<div class="notice bday"><p>🌸 <strong>Happy birthday, ${esc(firstName())}!</strong> Wishing you a wonderful year ahead.</p></div>`;
     if (exampleCount) {
       html += `<div class="notice"><p><strong>${exampleCount} fictional example case${exampleCount > 1 ? 's are' : ' is'} included</strong> (marked EXAMPLE) to show how each stage works. Remove them when you are ready to start.</p>
@@ -703,13 +720,16 @@
   });
 
   function go(tab, opts) {
-    currentTab = tab;
-    if (opts && ui[tab]) Object.assign(ui[tab], opts);
-    location.hash = tab;
+    const r = resolveTab(tab);
+    if (!r) return;
+    currentTab = r[0];
+    if (r[1]) casesSub = r[1];
+    const v = activeView();
+    if (opts && ui[v]) Object.assign(ui[v], opts);
+    const h = currentTab === 'dashboard' ? 'home' : currentTab === 'cases' ? casesSub : currentTab;
+    if (location.hash !== '#' + h) location.hash = h;
     render();
     window.scrollTo(0, 0);
-    const b = $(`#tabs button[data-tab="${tab}"]`);
-    if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
   $('#addBtn').addEventListener('click', () => {
@@ -736,22 +756,24 @@
 
     const th = e.target.closest('th[data-sort]');
     if (th) {
-      const s = ui[currentTab].sort;
+      const s = ui[activeView()].sort;
       if (s.key === th.dataset.sort) s.dir *= -1; else { s.key = th.dataset.sort; s.dir = 1; }
       render();
       return;
     }
-    if (e.target.closest('[data-toggle-filters]')) { ui[currentTab].open = !ui[currentTab].open; render(); return; }
+    const sub = e.target.closest('[data-sub]');
+    if (sub) { go(sub.dataset.sub); return; }
+    if (e.target.closest('[data-toggle-filters]')) { ui[activeView()].open = !ui[activeView()].open; render(); return; }
     if (e.target.closest('[data-clear]')) {
-      Object.assign(ui[currentTab], { q: '', status: '', qtype: '', freq: '', from: '', to: '' });
+      Object.assign(ui[activeView()], { q: '', status: '', qtype: '', freq: '', from: '', to: '' });
       render(); return;
     }
     if (e.target.closest('[data-csv]')) {
-      downloadCSV(viewRows(currentTab), `${currentTab}-${todayStr()}.csv`); return;
+      downloadCSV(viewRows(activeView()), `${activeView()}-${todayStr()}.csv`); return;
     }
     if (e.target.closest('select.status-select')) return;
     const cust = e.target.closest('[data-customer]');
-    if (cust && currentTab !== 'master') {
+    if (cust && activeView() !== 'master') {
       go('master', { q: cust.dataset.customer, status: '', qtype: '', freq: '', from: '', to: '' });
       return;
     }
@@ -787,7 +809,7 @@
   function handleFilter(e) {
     const el = e.target.closest('[data-f]');
     if (!el) return;
-    ui[currentTab][el.dataset.f] = el.value;
+    ui[activeView()][el.dataset.f] = el.value;
     const pos = el.selectionStart;
     render();
     const again = main.querySelector(`[data-f="${el.dataset.f}"]`);
@@ -914,20 +936,21 @@
       <p>Tap <strong>＋ New Case</strong>. Each quotation or policy gets its own Case ID (C-0001, C-0002…), so one customer can have several cases. Use <em>“+ Another case for this customer”</em> to start a new one with the name and number already filled in.</p>
       <h3>2. Change the status, and the case moves for you</h3>
       <ul>
-        <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → Quotation Requests</li>
-        <li><strong>Follow-Up / No Reply</strong>, and any open case with a next follow-up date → Follow-Ups</li>
-        <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → Not Proceeding</li>
-        <li><strong>Signed Up – Pending Activation / Postponed / Deferred / In Force</strong> → Signed Up &amp; In Force</li>
+        <li><strong>New Request / Preparing Quotation / Quotation Sent</strong> → <strong>Cases › Quotes</strong></li>
+        <li><strong>Follow-Up / No Reply</strong>, and any open case with a next follow-up date → <strong>Follow-Up</strong></li>
+        <li><strong>Not Interested</strong> (customer said no) and <strong>Declined</strong> (application not accepted) → <strong>Cases › Closed</strong></li>
+        <li><strong>Signed Up – Pending Activation / Postponed / Deferred / In Force</strong> → <strong>Clients</strong></li>
       </ul>
+      <p><strong>Cases › All</strong> shows every case (the master list).</p>
       <p>You can change the status straight from the table, or open the case. Blank dates are filled with today when a case moves to Quotation Sent, Not Interested, Declined or Signed Up.</p>
       <h3>3. Daily routine</h3>
-      <p>Open <strong>Follow-Ups</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
+      <p>Open <strong>Follow-Up</strong>: red rows are overdue, amber rows are due today. After each call, update the last contact date, the next follow-up date and the next action.</p>
       <h3>4. Dashboard totals</h3>
       <p>In-force premiums are converted to a monthly equivalent before adding up: Monthly × 1, Quarterly ÷ 3, Half-yearly ÷ 6, Yearly ÷ 12.</p>
       <h3>5. Keep your data safe</h3>
       <p>Cases are saved only in this browser on this device. Nothing is sent online. Use <strong>⚙️ Settings → Download backup</strong> regularly, and <strong>Restore from backup</strong> on a new phone. Clearing the browser’s website data deletes the cases.</p>
       <p>Keep notes brief. Do not record full IC numbers, medical details or payment card / bank information.</p>
-      <h3>6. Copywriting</h3>
+      <h3>6. Copy (copywriting)</h3>
       <p>Save messages and posts you use often. Type <code>{name}</code> where the customer's name goes; when you tap <strong>Copy</strong> you can pick the customer and it fills in for you. Then paste into WhatsApp, Instagram or Facebook.</p>
       <h3>7. Add to home screen</h3>
       <p><strong>iPhone (Safari):</strong> Share → Add to Home Screen. <strong>Android (Chrome):</strong> ⋮ menu → Add to Home screen / Install app.</p>
@@ -1160,11 +1183,11 @@
   }
 
   window.addEventListener('hashchange', () => {
-    const h = location.hash.replace('#', '');
-    if ((h === 'dashboard' || h === 'copy' || VIEWS[h]) && h !== currentTab) { currentTab = h; render(); }
+    const r = resolveTab(location.hash.replace('#', ''));
+    if (r && (r[0] !== currentTab || (r[1] && r[1] !== casesSub))) { currentTab = r[0]; if (r[1]) casesSub = r[1]; render(); }
   });
 
-  const initial = location.hash.replace('#', '');
-  if (initial === 'dashboard' || initial === 'copy' || VIEWS[initial]) currentTab = initial;
+  const initial = resolveTab(location.hash.replace('#', ''));
+  if (initial) { currentTab = initial[0]; if (initial[1]) casesSub = initial[1]; }
   render();
 })();

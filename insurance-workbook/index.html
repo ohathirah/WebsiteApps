@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="preload" href="fonts/dm-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -31,15 +31,6 @@
     <input type="file" id="photoInput" accept="image/*" hidden>
   </header>
 
-  <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="dashboard">Dashboard</button>
-    <button role="tab" data-tab="quotes">Quotation Requests</button>
-    <button role="tab" data-tab="followups">Follow-Ups</button>
-    <button role="tab" data-tab="rejected">Not Proceeding</button>
-    <button role="tab" data-tab="policies">Signed Up &amp; In Force</button>
-    <button role="tab" data-tab="copy">Copywriting</button>
-    <button role="tab" data-tab="master">Master Tracker</button>
-  </nav>
 
   <main id="main"></main>
 
@@ -69,6 +60,14 @@
     </div>
     <div class="sheet-body" id="infoBody"></div>
   </dialog>
+
+  <nav class="bottom-nav" id="tabs" aria-label="Sections">
+    <button data-tab="dashboard"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button>
+    <button data-tab="cases"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Cases</span></button>
+    <button data-tab="followups"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Follow-Up</span><b class="pill" hidden></b></button>
+    <button data-tab="policies"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Clients</span></button>
+    <button data-tab="copy"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Copy</span></button>
+  </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
