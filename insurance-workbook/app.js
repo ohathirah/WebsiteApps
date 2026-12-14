@@ -1,4 +1,4 @@
-/* Athirah's Diary – insurance agent planning workbook
+/* Athirah's Journal – insurance agent planning workbook
  * One master list of cases, stored on this device (localStorage).
  * Every other tab is a filtered view of that list, driven by Status.
  */
@@ -339,7 +339,7 @@
 
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const firstName = () => (state.profile.name || 'Athirah').trim().split(/\s+/)[0];
-  const diaryTitle = () => `${firstName()}'s Diary`;
+  const diaryTitle = () => `${firstName()}'s Journal`;
   function avatarHtml() {
     const p = state.profile;
     return p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(firstName().charAt(0).toUpperCase() || '✿');

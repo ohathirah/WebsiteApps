@@ -1,6 +1,6 @@
 {
-  "name": "Athirah's Diary",
-  "short_name": "Athirah's Diary",
+  "name": "Athirah's Journal",
+  "short_name": "Athirah's Journal",
   "description": "Quotations, follow-ups, policies and copywriting in one place.",
   "start_url": "./index.html#dashboard",
   "scope": "./",

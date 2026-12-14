@@ -1,6 +1,6 @@
 # WebsiteApps
 
-## Athirah's Diary (insurance agent planning workbook)
+## Athirah's Journal (insurance agent planning workbook)
 
 `insurance-workbook/` is a web app that works offline and can be added to a phone's home screen. It tracks quotation requests, follow-ups, rejected cases and policies in force. Amounts are in RM.
 
