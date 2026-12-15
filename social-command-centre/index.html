@@ -123,6 +123,8 @@ dialog form{padding:18px}
 dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 .br{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 3.2em;gap:10px;align-items:center;padding:6px 0}
 .br.few{opacity:.6}
+.aud td input{min-height:38px;font-size:15px;padding:4px 8px;min-width:120px}
+.aud td:first-child{min-width:170px}
 .bt{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
 .bt i{display:block;height:100%;background:var(--red);border-radius:4px}
 .br b{text-align:end;font:600 15px "Inter Tight"}
@@ -153,7 +155,7 @@ dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margi
     <a href="#calendar">Calendar &amp; tracker</a>
     <a href="#week-one">Week 1 ready</a>
     <a href="#inbox">Inbox</a>
-    <a href="#analysis">Analysis</a>
+    <a href="#analysis">Report</a>
     <a href="#review">Performance</a>
     <a href="#setup">Setup</a>
   </nav>
@@ -169,7 +171,7 @@ const KEY='scc.v1';
 const PL={TT:['TikTok','#111'],IG:['Instagram','#c13584'],FB:['Facebook','#1877f2'],YT:['YouTube','#e8251a']};
 const ST=['Idea','Drafting','Ready for Review','Approved','Scheduled','Published'];
 const PIL={
-  F:{n:'Faham Takaful 60 saat',c:'#1f5fd1',mix:'35%',role:'Educate. Myth-busting and plain-language answers to the questions people already type into search and comments.',ex:['Muda & sihat, perlu ke?','Takaful vs insurans','Kenapa caruman naik?','Medical card: 6 soalan'],why:'Earns the comment keyword. Most of your leads should come from here.'},
+  F:{n:'Faham Takaful 60 saat',c:'#1f5fd1',mix:'35%',role:'Educate. Myth-busting and plain-language answers to the questions people already type into search and comments.',ex:['Muda & sihat, perlu ke?','Takaful vs insurans','Kenapa caruman naik?','Medical card: 6 soalan'],why:'Answers what people search for, so it brings steady views and new followers.'},
   K:{n:'Kisah & Senario',c:'#e8251a',mix:'20%',role:'Make the risk feel real. Short, clearly labelled made-up scenarios about income, hospital stays and family. Never real client stories without written consent.',ex:['6 bulan tanpa gaji','Ayah 32 tahun, 2 anak','Masuk wad 5 hari'],why:'Highest emotional pull. It drives shares and turns viewers into enquiries.'},
   D:{n:'Duit & Keluarga',c:'#b7791f',mix:'25%',role:'Practical money tips for young families: budgeting, emergency funds, year-end checklists. Useful even to people not ready to buy.',ex:['5 semakan sebelum 2027','Bajet 50/30/20','Kos tersembunyi sekolah'],why:'Gets saves and shares, which bring in new people. Carousels live here.'},
   A:{n:'Kenali Saya',c:'#2f7a4f',mix:'20%',role:'Trust and community. Behind the scenes, Q&A, polls, answering comments on camera.',ex:['Sehari sebagai perancang','Tanya saya','Jawab komen “scam ke?”'],why:'People buy from someone they know. Builds the warm audience who reply to Stories.'}
@@ -180,7 +182,7 @@ const ALL=['TT','IG','FB','YT'];
 
 const P=(id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch)=>({id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch,links:'',notes:''});
 const DEF={
- settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Leads',target:20,metric:'qualified enquiries by DM or WhatsApp',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2026-12-21',links:{TT:'',IG:'',FB:'',YT:'',WA:''},recent:''},
+ settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Followers',target:1000,metric:'new followers across all 4 platforms',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2026-12-21',links:{TT:'',IG:'',FB:'',YT:'',WA:''},recent:''},
  tasks:[
   {id:'t1',date:'2026-12-15',title:'Check the assumptions on the Setup page and correct anything wrong',mins:10,done:false},
   {id:'t2',date:'2026-12-16',title:'Read the Week 1 drafts and note any changes',mins:20,done:false},
@@ -235,12 +237,13 @@ const DEF={
   {id:'m5',date:'2026-12-12',pl:'YT',type:'Comment',who:'@MamaAqil',msg:'Buat video pasal hibah please',action:'Reply',status:'Drafted',sens:false,fu:'',reply:'Noted! Video hibah dalam perancangan bulan depan — subscribe supaya tak terlepas 🙂'},
   {id:'m6',date:'2026-12-11',pl:'FB',type:'Comment',who:'Hafiz Rahman',msg:'Dah ada dari company, perlu lagi ke?',action:'Follow-up',status:'Sent',sens:false,fu:'2026-12-18',reply:'Bagus dah ada! Perlindungan majikan biasanya tamat bila berhenti kerja, dan hadnya mungkin tak cukup untuk keluarga. Nak saya bantu semak apa yang ada sekarang?'}
  ],
- reviews:[{},{},{},{},{}].map((m,i)=>({m:{},repeat:'',adjust:'',exp:['Test the CTA: “Komen SEMAK” on Tuesday vs “DM PLAN” on Thursday. Compare how many leads each brings.','Post the same Short at 12:30pm on TikTok and 8:30pm on Instagram. Compare 3-hour views.','Boost the best post of weeks 1–3 with RM150 for 5 days (Klang Valley, ages 25–40) and count the DMs it brings.','Try a reply-to-comment video against a plain talking head on the same topic.','Pin the best-performing Short on every profile and track profile visits.'][i]}))
+ reviews:[{},{},{},{},{}].map((m,i)=>({m:{},repeat:'',adjust:'',exp:['Test the CTA: “Komen SEMAK” on Tuesday vs “DM PLAN” on Thursday. Compare how many comments each gets.','Post the same Short at 12:30pm on TikTok and 8:30pm on Instagram. Compare 3-hour views.','Boost the best post of weeks 1–3 with RM150 for 5 days (Klang Valley, ages 25–40) and compare reach and new followers with unboosted posts.','Try a reply-to-comment video against a plain talking head on the same topic.','Pin the best-performing Short on every profile and track profile visits.'][i]}))
 };
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.posts)S=structuredClone(DEF);
+if(S.settings.goal==='Leads'){S.settings.goal=DEF.settings.goal;S.settings.target=DEF.settings.target;S.settings.metric=DEF.settings.metric}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -259,7 +262,10 @@ const sortP=a=>a.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time
 const V=document.getElementById('view');
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){openText('Copy this text',t)}};
-const leads=()=>S.reviews.reduce((a,r)=>a+(+r.m.leads||0),0);
+const leads=()=>S.reviews.reduce((a,r)=>a+(+r.m.foll||0),0);
+const VIEWK=['tt_views','ig_reach','fb_reach','yt_views'];
+const wViews=r=>VIEWK.reduce((a,k)=>a+(+r.m[k]||0),0);
+const totViews=()=>S.reviews.reduce((a,r)=>a+wViews(r),0);
 const hasData=k=>S.reviews.some(r=>r.m[k]!==undefined&&r.m[k]!=='');
 
 function clock(){
@@ -287,7 +293,7 @@ function dash(){
   });
   const L=leads(),T=+S.settings.target||1,pct=Math.min(100,L/T*100),dp=Math.max(0,Math.min(100,dn/30*100));
   const pre=dn<1;
-  const appts=S.reviews.reduce((a,r)=>a+(+r.m.appts||0),0);
+  const tvw=totViews();
   const pub=S.posts.filter(p=>p.status==='Published').length;
   V.innerHTML=`
   <div class="dash">
@@ -298,11 +304,11 @@ function dash(){
       <div class="sub">${pre?`Day 1 is ${fd(S.settings.start)}. You have ${1-dn} day${1-dn===1?'':'s'} of setup first.`:dn>30?'The 30 days are over. Run your final review.':`Day ${dn} of 30 · ${Math.round(dp)}% of the time used`}</div>
       <div class="bar"><i style="width:${pre?0:dp}%;background:#fff"></i></div>
       <div class="grid g3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-        <div class="kpi"><b>${appts}</b><span class="sub">appointments</span></div>
+        <div class="kpi"><b>${tvw>=1e4?Math.round(tvw/1e3)+'K':tvw.toLocaleString()}</b><span class="sub">views and reach</span></div>
         <div class="kpi"><b>${pub}<small style="font-size:.5em;color:#b8c0c7">/${S.posts.length}</small></b><span class="sub">posts published</span></div>
         <div class="kpi"><b>${S.inbox.filter(m=>!['Sent','Closed'].includes(m.status)).length}</b><span class="sub">open messages</span></div>
       </div>
-      <p class="sub" style="margin:0">${L===0?'No leads logged yet. Enter weekly numbers on Performance.':''} I draft content and replies. Nothing here posts, schedules or sends, so you approve and publish each one yourself.</p>
+      <p class="sub" style="margin:0">${L===0?'No followers logged yet. Enter weekly numbers on Performance.':''} I draft content and replies. Nothing here posts, schedules or sends, so you approve and publish each one yourself.</p>
     </section>
     <div class="strips">
       <section class="panel strip ${tasks.length?'alert':''}"><h3>Today <span class="count">${tasks.length+tp.length}</span></h3>
@@ -329,14 +335,14 @@ function dash(){
 function strategy(){
   const roles=[
     ['TT','Reach new people','Your discovery engine for 22–35s who don’t know you yet. 3 Shorts a week: myth-busting and scenarios. Hook in 2 seconds, captions on, no hard selling. CTA: comment the keyword SEMAK.','Views, average watch time, keyword comments'],
-    ['IG','Build trust and convert','Where warm followers become leads. Reels for reach, a carousel every Monday for saves, Stories with polls and questions to start DMs. Most leads should end in DM, then WhatsApp.','Saves, shares, DMs, profile visits'],
-    ['FB','Reach parents and decision-makers','Your 30–45 audience and their parents. Longer, conversational text posts, Reels cross-posted, a weekly community question. Messenger enquiries are often your warmest leads.','Comments, shares, Messenger leads'],
-    ['YT','Search and depth','People search YouTube before they buy. Shorts reuse every vertical video. Two long-form guides this month answer the questions people search for, and you send leads to them before a call.','Shorts views, long-form watch time, description link clicks']
+    ['IG','Build a loyal audience','Where casual viewers become regular followers. Reels for reach, a carousel every Monday for saves, Stories with polls and questions to keep people engaged.','Reach, saves, shares, profile visits, follows'],
+    ['FB','Reach parents and decision-makers','Your 30–45 audience and their parents. Longer, conversational text posts, Reels cross-posted, a weekly community question. Shares here travel through family groups.','Reach, comments, shares'],
+    ['YT','Search and depth','People search YouTube for answers. Shorts reuse every vertical video. Two long-form guides this month answer the questions people search for and build watch time.','Shorts views, long-form watch time, subscribers']
   ];
   const rhythm=[['Mon','Carousel 12:30pm','IG + FB · Duit & Keluarga or Faham'],['Tue','Short 8:30pm','All 4 · Faham Takaful'],['Wed','Community 9pm','FB post + IG Stories'],['Thu','Short 8:30pm','All 4 · Kisah & Senario'],['Fri','Rest','Inbox only'],['Sat','Short 10am','All 4 · Kenali Saya. Long-form every other week'],['Sun','Review 20 min','Plan and batch next week']];
   V.innerHTML=`
   <h2>Content strategy</h2>
-  <p class="lede">One goal for the month: <b>${esc(S.settings.target)} ${esc(S.settings.metric)}</b>. Every post either reaches new people or moves them toward the comment keyword <b>SEMAK</b>, which you answer with a free checklist and the offer of a 15-minute review.</p>
+  <p class="lede">One goal for the month: <b>${esc(S.settings.target)} ${esc(S.settings.metric)}</b>. Every post either reaches new people or gives viewers a reason to follow, save, share or comment.</p>
   <h3>Four content pillars</h3>
   <div class="grid g4" style="margin-bottom:22px">
     ${Object.entries(PIL).map(([k,p])=>`<section class="panel pill" style="--c:${p.c}"><h3>${esc(p.n)}</h3><p class="note">${p.mix} of posts</p><p>${p.role}</p><p><b>Why it helps the goal:</b> ${p.why}</p><p class="note">Examples: ${p.ex.join(' · ')}</p></section>`).join('')}
@@ -359,7 +365,7 @@ function strategy(){
   <div class="grid g2" style="margin-bottom:22px">
     <section class="panel"><h3>Long-form YouTube worth making</h3>
       <p><b>1 · Panduan lengkap takaful untuk keluarga muda 2027</b> (10–12 min, publish Sat 2 Jan). Evergreen and searched for. Cut 2–3 Shorts from it.</p>
-      <p><b>2 · Medical card vs hibah: mana dulu untuk gaji RM3k–5k?</b> (10–12 min, Sat 16 Jan). A real decision people put off. Send leads here before a call.</p>
+      <p><b>2 · Medical card vs hibah: mana dulu untuk gaji RM3k–5k?</b> (10–12 min, Sat 16 Jan). A real decision people put off, and a strong search topic.</p>
       <p><b>Next month:</b> Cara baca sijil takaful anda, langkah demi langkah. Film it as a screen recording, which needs less camera time.</p>
       <p class="note">Each one takes about 2 hours to film and 1.5 hours to edit. That’s why there are only two this month.</p>
     </section>
@@ -421,7 +427,7 @@ const W1={
  p3:{script:['Facebook post: “Soalan untuk semua 👇 Apa SATU azam kewangan anda untuk 2027?”','A) Kumpul duit kecemasan · B) Langsaikan hutang · C) Mula melabur · D) Lindungi keluarga','Instagram Story 1: poll sticker “Dah ada duit kecemasan?” Ya / Belum','Instagram Story 2: quiz sticker “Azam kewangan 2027?” A–D','Instagram Story 3: question sticker “Tanya saya apa-apa pasal takaful”'],
   cap:{FB:'Soalan untuk semua 👇\nApa SATU azam kewangan anda untuk 2027?\n\nA) Kumpul duit kecemasan\nB) Langsaikan hutang\nC) Mula melabur\nD) Lindungi keluarga\n\nTulis huruf je di komen. Jawapan paling ramai pilih, saya buat video khas minggu depan.',
    IG:'Stories only, no feed caption. Story 1 text: “Jujur je 👀” plus a poll sticker. Story 3: “Soalan anda = video saya minggu depan.”'},
-  vis:'Facebook: a plain text post on a coloured background, so no design is needed. Instagram Stories: 3 frames from one Canva template, with your selfie in frame 1. Answer every Story reply by DM within 24 hours, because these are your warmest leads.'},
+  vis:'Facebook: a plain text post on a coloured background, so no design is needed. Instagram Stories: 3 frames from one Canva template, with your selfie in frame 1. Answer every Story reply by DM within 24 hours, because these are your most engaged viewers.'},
  p4:{script:['0–3s (on-screen text): Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','3–15s: Ni senario yang saya selalu guna dengan klien. Contoh: Amir, 30 tahun, gaji masuk hujung bulan, isteri jaga anak di rumah.','15–25s: Kemalangan. Tak boleh kerja 6 bulan. Gaji berhenti — tapi sewa, ansuran kereta, susu anak tak berhenti.','25–35s: Ada 3 lapisan yang boleh bantu: duit kecemasan, perlindungan pendapatan atau hilang upaya, dan sokongan keluarga. Kebanyakan orang cuma ada yang ketiga.','35–42s: Nak tahu lapisan mana anda belum ada? Komen SEMAK.','Label on screen the whole time: “Senario rekaan untuk tujuan pendidikan.”'],
   cap:{TT:'Kalau esok anda tak boleh kerja 6 bulan… 🤔\nKomen SEMAK untuk tahu lapisan mana anda belum ada.\n#takaful #kewanganmalaysia #suamiisteri #keluarga',
    IG:'Gaji berhenti. Sewa, ansuran kereta dan susu anak — tak berhenti.\n\nIni senario rekaan yang saya guna untuk tunjuk 3 lapisan perlindungan:\n1. Duit kecemasan\n2. Perlindungan pendapatan / hilang upaya\n3. Sokongan keluarga\n\nKebanyakan orang cuma ada yang ketiga. Anda?\nKomen SEMAK — saya bantu semak.\n\n#takaful #perancangankewangan #keluargamuda',
@@ -502,21 +508,21 @@ function inbox(){
 const msgFields=[['date','Received','date'],['pl','Platform','select',ALL],['type','Type','select',['Comment','DM','Mention','Review']],['who','From'],['msg','Message','textarea'],['action','Action','select',['Reply','Follow-up','Escalate','No reply']],['reply','Draft reply','textarea'],['status','Status','select',MS],['sens','Sensitive, so I review it myself','checkbox'],['fu','Follow-up date','date']];
 
 /* ---------- REVIEW ---------- */
-const MET=[['leads','Leads: qualified DM or WhatsApp enquiries',1],['appts','Appointments booked'],['sales','New policies or sales'],['kw','Keyword comments (SEMAK or PLAN)'],['posts','Posts published (5 planned)'],['foll','Followers gained, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['fb_reach','Facebook reach'],['fb_eng','Facebook comments + shares'],['yt_views','YouTube Shorts views'],['yt_wt','YouTube long-form watch time (hours)'],['hours','Hours you spent']];
+const MET=[['foll','Followers gained, all platforms',1],['posts','Posts published (5 planned)'],['comments','Comments, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['fb_reach','Facebook reach'],['fb_eng','Facebook comments + shares'],['yt_views','YouTube Shorts views'],['yt_wt','YouTube long-form watch time (hours)'],['hours','Hours you spent']];
 function review(){
   const wks=S.reviews.map((r,i)=>{const s=iso(add(pd(S.settings.start),i*7));const e=iso(add(pd(S.settings.start),Math.min(i*7+6,29)));return [s,e]});
-  const T=+S.settings.target||0,per=Math.ceil(T/4),L=leads();
+  const T=+S.settings.target||0,per=Math.ceil(T/4),L=leads(),TV=totViews(),bw=S.reviews.map(wViews);
   V.innerHTML=`
   <h2>Performance review</h2>
-  <p class="lede">Each Sunday, copy last week’s numbers from TikTok Studio, Meta Business Suite and YouTube Studio into this scorecard. Leave a box empty if you don’t have the number, and it shows as no data. The leads row is the one that matters.</p>
+  <p class="lede">Each Sunday, copy last week’s numbers from TikTok Studio, Meta Business Suite and YouTube Studio into this scorecard. Leave a box empty if you don’t have the number, and it shows as no data. The followers row is the goal.</p>
   <div class="grid g3" style="margin-bottom:18px">
-    <section class="panel kpi"><span class="note">Leads so far</span><b>${L} / ${esc(T)}</b><div class="bar"><i style="width:${T?Math.min(100,L/T*100):0}%"></i></div><span class="note">Weekly pace needed: about ${per}</span></section>
-    <section class="panel kpi"><span class="note">Lead to appointment</span><b>${hasData('leads')&&hasData('appts')&&L?Math.round(S.reviews.reduce((a,r)=>a+(+r.m.appts||0),0)/L*100)+'%':'No data'}</b><span class="note">Aim for about 30–40%</span></section>
-    <section class="panel kpi"><span class="note">Best lead week</span><b>${hasData('leads')?'Week '+(S.reviews.map(r=>+r.m.leads||0).reduce((b,v,i,a)=>v>a[b]?i:b,0)+1):'No data'}</b><span class="note">Repeat what that week did</span></section>
+    <section class="panel kpi"><span class="note">Followers gained so far</span><b>${L.toLocaleString()} / ${esc(T)}</b><div class="bar"><i style="width:${T?Math.min(100,L/T*100):0}%"></i></div><span class="note">Weekly pace needed: about ${per}</span></section>
+    <section class="panel kpi"><span class="note">Views and reach, all platforms</span><b>${TV?TV.toLocaleString():'No data'}</b><span class="note">${TV&&L?(L/TV*1000).toFixed(1)+' followers per 1,000 views':'TikTok, YouTube views + Instagram, Facebook reach'}</span></section>
+    <section class="panel kpi"><span class="note">Best week for views</span><b>${TV?'Week '+(bw.reduce((b,v,i,a)=>v>a[b]?i:b,0)+1):'No data'}</b><span class="note">Repeat what that week did</span></section>
   </div>
   <section class="panel scroll" style="margin-bottom:22px;padding:8px 12px">
   <table class="score"><thead><tr><th>Metric</th>${wks.map((w,i)=>`<th>Week ${i+1}<br><span class="nd">${fd(w[0])}–${fd(w[1]).slice(4)}</span></th>`).join('')}<th>Total</th></tr></thead><tbody>
-  ${MET.map(m=>`<tr class="${m[2]?'goal':''}"><td>${m[0]}${m[2]?` <span class="nd">(target ${per}/week)</span>`:''}</td>${S.reviews.map((r,i)=>`<td><input inputmode="decimal" data-met="${i}|${m[0]}" value="${esc(r.m[m[0]]??'')}" placeholder="No data" aria-label="${m[1]} week ${i+1}"></td>`).join('')}<td><b>${hasData(m[0])?(m[0]==='tt_watch'?(S.reviews.filter(r=>r.m[m[0]]!==undefined&&r.m[m[0]]!=='').reduce((a,r,_,x)=>a+(+r.m[m[0]])/x.length,0)).toFixed(1)+' avg':S.reviews.reduce((a,r)=>a+(+r.m[m[0]]||0),0).toLocaleString()):'<span class="nd">No data</span>'}</b></td></tr>`).join('')}
+  ${MET.map(m=>`<tr class="${m[2]?'goal':''}"><td>${m[1]}${m[2]?` <span class="nd">(target ${per}/week)</span>`:''}</td>${S.reviews.map((r,i)=>`<td><input inputmode="decimal" data-met="${i}|${m[0]}" value="${esc(r.m[m[0]]??'')}" placeholder="No data" aria-label="${m[1]} week ${i+1}"></td>`).join('')}<td><b>${hasData(m[0])?(m[0]==='tt_watch'?(S.reviews.filter(r=>r.m[m[0]]!==undefined&&r.m[m[0]]!=='').reduce((a,r,_,x)=>a+(+r.m[m[0]])/x.length,0)).toFixed(1)+' avg':S.reviews.reduce((a,r)=>a+(+r.m[m[0]]||0),0).toLocaleString()):'<span class="nd">No data</span>'}</b></td></tr>`).join('')}
   </tbody></table></section>
   <h3>Weekly decisions</h3>
   <div class="grid g3" style="margin-bottom:22px">
@@ -543,7 +549,7 @@ function setup(){
   <div class="grid g2" style="margin-bottom:22px">
     <section class="panel"><h3>Brief</h3>
       ${f('brand','Brand or business name')}${f('what','What you do',1)}${f('audience','Audience',1)}
-      <label>Main goal for 30 days<select data-set="goal">${['Awareness','Followers','Leads','Sales','Community'].map(g=>`<option ${s.goal===g?'selected':''}>${g}</option>`).join('')}</select></label>
+      <label>Main goal for 30 days<select data-set="goal">${['Followers','Views','Engagement','Community'].map(g=>`<option ${s.goal===g?'selected':''}>${g}</option>`).join('')}</select></label>
       <div class="grid g2" style="gap:10px"><label>Target number<input data-set="target" inputmode="numeric" value="${esc(s.target)}"></label>${f('metric','Counted as')}</div>
       ${f('tone','Language and tone',1)}
       <div class="grid g2" style="gap:10px">${f('time','Time available')}${f('budget','Budget')}</div>
@@ -699,7 +705,7 @@ function insights(R){
   const lo=R.filter(r=>r.watch&&r.dur&&r.dur<=180&&r.watch/r.dur<.4).sort((a,b)=>a.watch/a.dur-b.watch/b.dur);
   if(lo.length)out.push(['Adjust',`${lo.length} video${lo.length>1?'s':''} hold viewers for under 40% of their length, the worst being “${lo[0].title}” (${pc(lo[0].watch/lo[0].dur)}). Drop the intro and show the point in the first 2 seconds.`]);
   const C=R.filter(r=>r.views>=500&&r.com!=null).sort((a,b)=>b.com/b.views-a.com/a.views)[0];
-  if(C)out.push(['Try',`“${C.title}” on ${PL[C.pl][0]} sparked the most conversation (${(C.com/C.views*1000).toFixed(0)} comments per 1,000 views). This is where leads start: post a question like it every week and move the replies into DMs.`]);
+  if(C)out.push(['Try',`“${C.title}” on ${PL[C.pl][0]} sparked the most conversation (${(C.com/C.views*1000).toFixed(0)} comments per 1,000 views). Post a question like it every week, and reply to every comment to keep the conversation going.`]);
   const F=grp(R,r=>r.pl).filter(g=>g.n>=2).sort((a,b)=>b.fol-a.fol)[0];
   if(F&&F.fol)out.push(['Try',`${PL[F.k][0]} gives you the most followers per view (${F.fol.toFixed(1)} per 1,000 views). Put your follow call to action there.`]);
   const B=R.filter(r=>r.idx>=2).sort((a,b)=>b.idx-a.idx);
@@ -711,8 +717,12 @@ function barList(title,note,list,lab){
   return `<section class="panel"><h3>${title}</h3><p class="note">${note}</p>${list.length?list.sort((a,b)=>b.idx-a.idx).map(g=>`<div class="br ${g.n<2?'few':''}"><span class="bl">${esc(lab?lab(g.k):g.k)}<span class="note"> · ${g.n} post${g.n>1?'s':''}</span></span><span class="bt"><i style="width:${g.idx/mx*100}%;${g.idx>=1?'':'background:var(--mute)'}"></i></span><b>${xf(g.idx)}</b></div>`).join(''):'<p class="empty">Not enough data.</p>'}</section>`;
 }
 let IM=null;
+const AUD=[['fol','Followers now'],['fol30','Followers 30 days ago'],['viewers','Unique viewers or reach, last 30 days'],['pv','Profile views, last 30 days'],['age','Top age group'],['gender','Gender split'],['loc','Top location'],['active','Most active time (MYT)']];
+function trend(R){const g={};R.forEach(r=>{const w=mondayOf(r.date);g[w]=(g[w]||0)+r.views});const k=Object.keys(g).sort();if(!k.length)return '<p class="empty">No posts yet.</p>';const mx=Math.max(...k.map(x=>g[x]));
+  return k.map(w=>`<div class="br"><span class="bl">Week of ${fd(w).slice(4)}</span><span class="bt"><i style="width:${g[w]/mx*100}%;background:var(--ink)"></i></span><b>${kf(g[w])}</b></div>`).join('')}
 function analysis(){
   if(!S.an)S.an={sample:false,rows:[]};
+  if(!S.an.aud)S.an.aud={};
   const R=anRows();
   const P=grp(R,r=>r.pil).filter(g=>g.n>=2&&PIL[g.k]).sort((a,b)=>b.idx-a.idx);
   const head=R.length<3?'Import your posts to see what works':P.length?`${pilName(P[0].k)} posts get ${xf(P[0].idx)} your usual views`:'Your content at a glance';
@@ -722,7 +732,7 @@ function analysis(){
   const pls=grp(R,r=>r.pl);
   V.innerHTML=`
   ${S.an.sample?`<div class="banner"><b>Sample data.</b> These 26 posts are made up to show how the analysis works. They are not your results. Import your own exports below, or send me your account links and exports in the chat, and the sample is cleared on your first import.</div>`:''}
-  <p class="note" style="margin:0">Content analysis${R.length?' · '+R.length+' posts':''}</p>
+  <p class="note" style="margin:0">Social media report${R.length?' · '+R.length+' posts':''}</p>
   <h2>${esc(head)}</h2>
   <p class="lede">Every platform has a different scale, so each post is compared with your typical (median) post on the same platform. 1.0× is normal for you, and 2.0× is double.</p>
   <div class="tools">
@@ -740,6 +750,15 @@ function analysis(){
   <section class="panel" style="margin-bottom:18px"><h3>What the numbers say</h3>
     ${ins.length?['Repeat','Adjust','Try'].map(t=>ins.filter(i=>i[0]===t).map(i=>`<div class="row"><span class="tag t-${t}">${t==='Try'?'Try next':t}</span><span class="t">${esc(i[1])}</span></div>`).join('')).join(''):'<p class="empty">Import at least 6 posts to get findings.</p>'}
   </section>
+  <div class="grid g2" style="margin-bottom:18px">
+    <section class="panel"><h3>Views by week posted</h3><p class="note">Total views of the posts published each week (Monday start)</p>${trend(R)}</section>
+    <section class="panel"><h3>Views by platform</h3><p class="note">Total views of all posts in this period</p>${(()=>{const g=grp(R,r=>r.pl).map(x=>({...x,t:R.filter(r=>r.pl===x.k).reduce((a,r)=>a+r.views,0)}));const mx=Math.max(1,...g.map(x=>x.t));return g.sort((a,b)=>b.t-a.t).map(x=>`<div class="br"><span class="bl">${PL[x.k][0]}<span class="note"> · ${x.n} posts</span></span><span class="bt"><i style="width:${x.t/mx*100}%;background:${PL[x.k][1]}"></i></span><b>${kf(x.t)}</b></div>`).join('')||'<p class="empty">No posts yet.</p>'})()}</section>
+  </div>
+  <section class="panel scroll" style="margin-bottom:18px;padding:8px 12px"><h3 style="margin:8px 0">Your audience</h3>
+    <p class="note">From each app’s account insights: TikTok Studio → Analytics → Followers and Viewers, Instagram and Facebook → Meta Business Suite → Insights → Audience, YouTube Studio → Analytics → Audience. Type in what you see. Empty boxes show as no data.</p>
+    <table class="aud"><thead><tr><th></th>${ALL.map(k=>`<th><span class="chip" style="background:${PL[k][1]}">${PL[k][0]}</span></th>`).join('')}</tr></thead><tbody>
+    ${AUD.map(([f,l])=>`<tr><td>${l}</td>${ALL.map(k=>`<td><input data-aud="${k}|${f}" value="${esc((S.an.aud[k]||{})[f]??'')}" placeholder="No data" aria-label="${PL[k][0]} ${l}"></td>`).join('')}</tr>`).join('')}
+    </tbody></table></section>
   <section class="panel scroll" style="margin-bottom:18px;padding:8px 12px"><h3 style="margin:8px 0">Top 10 posts</h3>
     <table><thead><tr><th>Post</th><th>Pillar · format</th><th>Views</th><th>vs usual</th><th>Engagement</th><th>Saves</th><th>Shares</th><th>Watched</th></tr></thead><tbody>
     ${top.map(r=>`<tr><td><span class="chip" style="background:${PL[r.pl][1]}">${r.pl}</span> <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</b><br><span class="note">${fd(r.date)}${r.time?' · '+esc(r.time):''}</span></td><td>${esc(pilName(r.pil))}<br><span class="note">${esc(r.fmt)}${r.dur?' · '+r.dur+'s':''}</span></td><td>${kf(r.views)}</td><td><b style="color:${r.idx>=2?'var(--red)':'inherit'}">${xf(r.idx)}</b></td><td>${pc(r.er)}</td><td>${r.sav==null?'<span class="nd">n/a</span>':pc(r.sav/r.views)}</td><td>${r.shr==null?'<span class="nd">n/a</span>':pc(r.shr/r.views)}</td><td>${r.watch&&r.dur?pc(Math.min(1,r.watch/r.dur)):'<span class="nd">n/a</span>'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No posts yet.</td></tr>'}
@@ -750,7 +769,7 @@ function analysis(){
     ${barList('Time posted (MYT)','When the post went live',grp(R,r=>slot(r.time)))}
     ${barList('Video length','Short videos only',grp(R.filter(r=>r.fmt==='Short video'),r=>lenB(r.dur)))}
     ${barList('Day of week','Mon to Sun',grp(R,r=>DOW[pd(r.date).getDay()]))}
-    <section class="panel"><h3>Saves, shares and comments by pillar</h3><p class="note">Out of every 100 views. Saves are useful content, shares spread it, comments start leads.</p>
+    <section class="panel"><h3>Saves, shares and comments by pillar</h3><p class="note">Out of every 100 views. Saves are useful content, shares spread it, comments build community.</p>
       <table><thead><tr><th>Pillar</th><th>Saves</th><th>Shares</th><th>Comments</th></tr></thead><tbody>
       ${grp(R,r=>r.pil).map(g=>`<tr><td>${esc(pilName(g.k))}</td><td>${pc(g.save)}</td><td>${pc(g.share)}</td><td>${pc(g.com)}</td></tr>`).join('')}
       </tbody></table></section>
@@ -828,12 +847,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='anadd'){const o={id:'a'+Date.now(),date:today(),time:'20:30',pl:'TT',fmt:'Short video',pil:'U',title:'',dur:null,views:null,likes:null,com:null,shr:null,sav:null,watch:null,fol:null,link:''};openForm('Add one post',AN_FIELDS,o,x=>{fixNums(x);if(S.an.sample){S.an.rows=[];S.an.sample=false}S.an.rows.push(x)})}
   else if(b.dataset.aedit){const o=S.an.rows.find(x=>x.id===b.dataset.aedit);openForm('Edit post',AN_FIELDS,o,fixNums,()=>{S.an.rows=S.an.rows.filter(x=>x!==o)})}
   else if(b.id==='anclr'){if(b.dataset.sure){S.an.rows=[];S.an.sample=false;save();analysis()}else{b.dataset.sure=1;b.textContent='Press again to delete all posts'}}
-  else if(b.id==='ancl'){const R=anRows();copy('Analyse my social media content\n\n'+JSON.stringify({sample:S.an.sample,findings:insights(R).map(i=>i[0]+': '+i[1]),posts:R.map(({date,time,pl,fmt,pil,title,dur,views,likes,com,shr,sav,watch,fol,idx})=>({date,time,pl,fmt,pillar:pilName(pil),title,dur,views,likes,com,shr,sav,watch,fol,vs_usual:+idx.toFixed(2)}))},null,1))}
+  else if(b.id==='ancl'){const R=anRows();copy('Report on my social media\n\n'+JSON.stringify({sample:S.an.sample,findings:insights(R).map(i=>i[0]+': '+i[1]),audience:S.an.aud,posts:R.map(({date,time,pl,fmt,pil,title,dur,views,likes,com,shr,sav,watch,fol,idx})=>({date,time,pl,fmt,pillar:pilName(pil),title,dur,views,likes,com,shr,sav,watch,fol,vs_usual:+idx.toFixed(2)}))},null,1))}
 });
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='afp'){AF.pl=x.value;analysis()}else if(x.id==='afd'){AF.days=x.value;analysis()}
   else if(x.id==='imp'&&IM){IM.pl=x.value;document.getElementById('immap').innerHTML=mapUI()}
   else if(x.id==='imdmy'&&IM)IM.dmy=x.value;
+  else if(x.dataset.aud){const[k,f]=x.dataset.aud.split('|');S.an.aud=S.an.aud||{};(S.an.aud[k]=S.an.aud[k]||{})[f]=x.value.trim();save();toast('Saved')}
   else if(x.dataset.map&&IM){IM.map[x.dataset.map]=x.value===''?null:+x.value}
   else if(x.id==='imf'&&x.files[0]){x.files[0].text().then(loadTable).catch(()=>toast('Couldn’t read that file. Save it as CSV and try again'))}
 });
