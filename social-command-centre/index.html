@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social media command centre</title>
+<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram, Facebook and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a comment and DM inbox with reply templates, and a weekly performance scorecard. It looks like a control room: steel panels, black header, red alerts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#20252a);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#5a636b,#9aa4ad);--line:light-dark(#c3cad0,#343b42);--soft:light-dark(#eef1f3,#2a3036);--red:#e8251a;--head:#0d0f11;--blue:light-dark(#1f5fd1,#6ea0ff);--green:light-dark(#2f7a4f,#5fc08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+h3{font-size:20px;margin-bottom:10px}
+h4{font-size:16px;margin:14px 0 6px}
+p{margin:0 0 10px}
+a{color:var(--blue)}
+header{background:var(--head);color:#fff}
+.top{max-width:1240px;margin:auto;padding:18px 16px 0;display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.top h1{font-size:clamp(24px,4vw,34px)}
+.top .who{color:#b8c0c7;font-size:14px;margin:4px 0 0}
+.top .clock{margin-inline-start:auto;text-align:end;font-size:14px;color:#b8c0c7}
+.top .clock b{display:block;color:#fff;font:600 22px "Inter Tight",sans-serif}
+nav{max-width:1240px;margin:auto;padding:10px 16px 0;display:flex;gap:4px}
+nav a{flex:none;color:#cfd5da;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:500;font-size:15px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:22px 16px 60px}
+.lede{color:var(--mute);max-width:70ch;margin-bottom:18px}
+.panel{background:var(--panel);border-radius:12px;padding:18px;border:1px solid var(--line)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.dash{display:grid;gap:14px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
+.readout{background:var(--head);color:#fff;border-color:#000;display:flex;flex-direction:column;gap:14px}
+.readout .big{font:700 clamp(56px,9vw,96px)/1 "Inter Tight",sans-serif}
+.readout .big small{font-size:.35em;color:#b8c0c7;font-weight:500}
+.readout .sub{color:#b8c0c7;font-size:14px}
+.bar{height:12px;background:#ffffff22;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
+.panel .bar{background:var(--soft)}
+.readout .bar{background:#ffffff26}
+.readout{align-self:start}
+.strips{display:grid;gap:14px}
+.strip h3{display:flex;align-items:center;gap:8px;font-size:17px}
+.count{font:600 13px Inter;background:var(--soft);border-radius:10px;padding:1px 8px}
+.alert .count{background:var(--red);color:#fff}
+.row{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.row .t{flex:1 1 220px}
+.row .meta{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;font:600 13px Inter;padding:2px 8px;border-radius:6px;color:#fff;white-space:nowrap}
+.chips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.st{font:600 13px Inter;padding:2px 8px;border-radius:6px;white-space:nowrap;border:1px solid currentColor}
+.s0{color:var(--mute)}.s1{color:#b7791f}.s2{color:var(--red)}.s3{color:var(--blue)}.s4{color:var(--ink)}.s5{color:var(--green)}
+button,.btn{font:600 15px Inter;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--head);color:#fff;border-color:var(--head)}
+:root:not([data-theme=light]) button.pri{background:light-dark(var(--head),#eef1f3);color:light-dark(#fff,#0d0f11)}
+button.red{background:var(--red);color:#fff;border-color:var(--red)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+input,select,textarea{font:16px Inter;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:10px}
+label>input,label>select,label>textarea{margin-top:4px}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.check input{width:22px;min-height:22px;height:22px;accent-color:var(--red)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.tools label{margin:0;flex:1 1 150px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font:600 13px Inter;color:var(--mute);padding:8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td select{min-height:36px;padding:4px 6px;font-size:14px;width:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.cal .dh{font:600 13px Inter;color:var(--mute);text-align:center}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:86px;padding:6px;cursor:pointer;text-align:start;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px}
+.day.off{opacity:.35;cursor:default}
+.day.now{outline:3px solid var(--red)}
+.day .n{font:600 14px "Inter Tight"}
+.day .p{font-size:13px;line-height:1.2;padding:2px 4px;border-radius:4px;background:var(--soft);border-inline-start:4px solid var(--c)}
+@media(max-width:600px){.day{min-height:60px;padding:4px}.day .p{font-size:0;padding:0;height:6px}}
+.pill{border-inline-start:6px solid var(--c);}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,3fr);gap:14px;align-items:center}
+@media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}.flow .arrow{transform:rotate(90deg);justify-self:center}}
+.arrow{font:700 32px "Inter Tight";color:var(--red)}
+.idea{background:var(--head);color:#fff;border-radius:12px;padding:18px}
+.idea b{font:600 22px/1.2 "Inter Tight";display:block;margin-top:6px}
+.out{border-radius:10px;padding:12px;background:var(--soft);border-inline-start:6px solid var(--c)}
+.out h4{margin-top:0}
+.rhythm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media(max-width:700px){.rhythm{grid-template-columns:minmax(0,1fr)}}
+.rhythm div{background:var(--soft);border-radius:8px;padding:10px;font-size:14px}
+.rhythm b{display:block;font:600 15px "Inter Tight"}
+.post{margin-bottom:18px}
+.post .hd{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.post .hook{font:600 clamp(20px,3vw,26px)/1.2 "Inter Tight";margin:4px 0 12px}
+.cap{background:var(--soft);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cap pre{white-space:pre-wrap;font:15px/1.5 Inter;margin:0;flex:1}
+.cap .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ol.script{padding-inline-start:22px;margin:0 0 10px}
+ol.script li{margin-bottom:6px}
+.note{font-size:14px;color:var(--mute)}
+.sens{border:2px solid var(--red)}
+.flag{color:var(--red);font:600 13px Inter}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi b{font:700 34px/1 "Inter Tight"}
+.score td input{min-height:36px;padding:4px 6px;font-size:15px;width:96px}
+.score td:first-child{min-width:200px}
+.score .goal td{background:light-dark(#fde9e7,#3a1f1d)}
+.nd{color:var(--mute);font-size:13px}
+dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{padding:18px}
+dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;background:var(--head);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.banner{background:var(--panel);border:1px solid var(--line);border-inline-start:6px solid var(--red);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.platf{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.platf{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Social media command centre</h1>
+      <p class="who" id="who">TikTok · Instagram · Facebook · YouTube</p>
+    </div>
+    <div class="clock" id="clock"></div>
+  </div>
+  <nav class="scroll" id="nav">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#strategy">Strategy</a>
+    <a href="#calendar">Calendar &amp; tracker</a>
+    <a href="#week-one">Week 1 ready</a>
+    <a href="#inbox">Inbox</a>
+    <a href="#review">Performance</a>
+    <a href="#setup">Setup</a>
+  </nav>
+</header>
+<main id="view"><p>Loading your command centre…</p></main>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='scc.v1';
+const PL={TT:['TikTok','#111'],IG:['Instagram','#c13584'],FB:['Facebook','#1877f2'],YT:['YouTube','#e8251a']};
+const ST=['Idea','Drafting','Ready for Review','Approved','Scheduled','Published'];
+const PIL={
+  F:{n:'Faham Takaful 60 saat',c:'#1f5fd1',mix:'35%',role:'Educate. Myth-busting and plain-language answers to the questions people already type into search and comments.',ex:['Muda & sihat, perlu ke?','Takaful vs insurans','Kenapa caruman naik?','Medical card: 6 soalan'],why:'Earns the comment keyword. Most of your leads should come from here.'},
+  K:{n:'Kisah & Senario',c:'#e8251a',mix:'20%',role:'Make the risk feel real. Short, clearly labelled made-up scenarios about income, hospital stays and family. Never real client stories without written consent.',ex:['6 bulan tanpa gaji','Ayah 32 tahun, 2 anak','Masuk wad 5 hari'],why:'Highest emotional pull. It drives shares and turns viewers into enquiries.'},
+  D:{n:'Duit & Keluarga',c:'#b7791f',mix:'25%',role:'Practical money tips for young families: budgeting, emergency funds, year-end checklists. Useful even to people not ready to buy.',ex:['5 semakan sebelum 2027','Bajet 50/30/20','Kos tersembunyi sekolah'],why:'Gets saves and shares, which bring in new people. Carousels live here.'},
+  A:{n:'Kenali Saya',c:'#2f7a4f',mix:'20%',role:'Trust and community. Behind the scenes, Q&A, polls, answering comments on camera.',ex:['Sehari sebagai perancang','Tanya saya','Jawab komen “scam ke?”'],why:'People buy from someone they know. Builds the warm audience who reply to Stories.'}
+};
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ALL=['TT','IG','FB','YT'];
+
+const P=(id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch)=>({id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch,links:'',notes:''});
+const DEF={
+ settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Leads',target:20,metric:'qualified enquiries by DM or WhatsApp',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2026-12-21',links:{TT:'',IG:'',FB:'',YT:'',WA:''},recent:''},
+ tasks:[
+  {id:'t1',date:'2026-12-15',title:'Check the assumptions on the Setup page and correct anything wrong',mins:10,done:false},
+  {id:'t2',date:'2026-12-16',title:'Read the Week 1 drafts and note any changes',mins:20,done:false},
+  {id:'t3',date:'2026-12-16',title:'Update the bio and link-in-bio on all 4 platforms (drafts on Setup)',mins:20,done:false},
+  {id:'t4',date:'2026-12-16',title:'Save the reply templates as quick replies in WhatsApp Business and Meta Business Suite',mins:15,done:false},
+  {id:'t5',date:'2026-12-17',title:'Design batch: carousel, checklist PDF, poll graphic, 3 video covers',mins:60,done:false},
+  {id:'t6',date:'2026-12-19',title:'Filming batch 1: Shorts A and B, plus the voiceover for Short C',mins:90,done:false},
+  {id:'t7',date:'2026-12-20',title:'Edit Shorts A and B in CapCut with captions turned on',mins:60,done:false},
+  {id:'t8',date:'2026-12-20',title:'Approve Week 1, then schedule it yourself in Meta Business Suite, TikTok Studio and YouTube Studio',mins:30,done:false},
+  {id:'t9',date:'2026-12-21',title:'B-roll day: film 8–10 short clips during your working day',mins:15,done:false},
+  {id:'t10',date:'2026-12-22',title:'Edit Short C (day in the life)',mins:30,done:false},
+  {id:'t11',date:'2026-12-24',title:'Design batch for week 2: budget carousel and Q&A Stories',mins:45,done:false},
+  {id:'t12',date:'2026-12-26',title:'Filming batch 2: YouTube long-form 1, plus the Shorts for 29 and 31 Dec',mins:120,done:false},
+  {id:'t13',date:'2026-12-27',title:'Weekly review 1: enter numbers on Performance, then ask Claude to “Run my weekly review”',mins:20,done:false},
+  {id:'t14',date:'2027-01-03',title:'Weekly review 2, plus cut 2 Shorts from the long-form video',mins:50,done:false},
+  {id:'t15',date:'2027-01-07',title:'Design batch for week 4: medical card carousel',mins:45,done:false},
+  {id:'t16',date:'2027-01-09',title:'Filming batch 3: YouTube long-form 2, plus the Shorts for 12 and 14 Jan',mins:120,done:false},
+  {id:'t17',date:'2027-01-10',title:'Weekly review 3. Pick the post to boost for the RM150 test',mins:20,done:false},
+  {id:'t18',date:'2027-01-17',title:'Weekly review 4 and plan the next 30 days',mins:30,done:false}
+ ],
+ posts:[
+  P('p1','2026-12-21','12:30','D',['IG','FB'],'Carousel (7 slides)','5 perkara wajib semak sebelum 2027','Sebelum tulis azam 2027, semak 5 benda ni dulu.','Save + komen SEMAK untuk checklist PDF','Canva carousel, checklist PDF','Ready for Review','Design batch · Thu 17 Dec'),
+  P('p2','2026-12-22','20:30','F',ALL,'Short video 35s','Muda & sihat — perlu takaful ke?','“Saya muda, sihat, takde anak lagi — buat apa ambil takaful?”','Komen SEMAK','Talking head (outfit 1), captions, cover','Ready for Review','Filming batch 1 · Sat 19 Dec'),
+  P('p3','2026-12-23','21:00','A',['FB','IG'],'Text post + Story poll','Azam kewangan 2027 anda?','Apa SATU azam kewangan anda untuk 2027?','Jawab A/B/C/D di komen','Poll graphic, 3 Story frames','Ready for Review','Design batch · Thu 17 Dec'),
+  P('p4','2026-12-24','20:30','K',ALL,'Short video 40s','Senario: 6 bulan tanpa gaji','Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','Komen SEMAK','Talking head (outfit 2), b-roll of bills and keys','Ready for Review','Filming batch 1 · Sat 19 Dec'),
+  P('p5','2026-12-26','10:00','A',ALL,'Short video 30s','Sehari sebagai perancang takaful','Apa sebenarnya kerja perancang takaful? Bukan “kacau kawan lama” je.','Follow untuk siri “Jangan buat silap ni”','Vlog clips, voiceover','Ready for Review','B-roll day · Mon 21 Dec'),
+  P('p6','2026-12-28','12:30','D',['IG','FB'],'Carousel (7 slides)','Bajet keluarga muda 2027: 50/30/20 versi Malaysia','Gaji RM4,000. Ke mana patut duit ni pergi?','Save + share dengan pasangan','Carousel template','Idea','Design batch · Thu 24 Dec'),
+  P('p7','2026-12-29','20:30','F',ALL,'Short video 45s','Takaful vs insurans dalam 45 saat','Takaful dengan insurans — sama je kan? Tak juga.','Komen SEMAK','Talking head','Idea','Filming batch 2 · Sat 26 Dec'),
+  P('p8','2026-12-30','21:00','A',['FB','IG'],'Text post + Story Q&A','3 soalan paling kerap tahun ni','Ini 3 soalan yang paling kerap saya terima tahun ni.','Tanya soalan anda di komen','Question sticker frames','Idea','Design batch · Thu 24 Dec'),
+  P('p9','2026-12-31','20:30','D',ALL,'Short video 30s','Azam 2027: kuruskan hutang','Azam tahun baru: turun 5kg. Azam sebenar: turun 5 hutang.','Follow + save','Talking head, list on screen','Idea','Filming batch 2 · Sat 26 Dec'),
+  P('p10','2027-01-02','10:00','F',['YT'],'YouTube long-form 10–12 min','Panduan lengkap takaful untuk keluarga muda 2027','Kalau anda baru kahwin atau baru ada anak, video ni untuk anda.','WhatsApp link dalam deskripsi untuk semakan percuma','Script outline, 2 angles, thumbnail','Drafting','Filming batch 2 · Sat 26 Dec'),
+  P('p11','2027-01-02','20:30','F',['TT','IG','FB','YT'],'Short teaser (cut from long-form)','3 perlindungan asas keluarga muda','Baru ada anak? Ini 3 perlindungan yang saya susun dulu.','Tonton video penuh di YouTube','Clip from long-form 1','Idea','Edit · Sat 2 Jan'),
+  P('p12','2027-01-04','12:30','D',['IG','FB'],'Carousel (7 slides)','Kos tersembunyi musim persekolahan','Yuran sekolah dah bajet. Tapi yang ni ramai lupa.','Save + tag pasangan','Carousel template','Idea','Design batch · Thu 31 Dec'),
+  P('p13','2027-01-05','20:30','F',ALL,'Short (cut from long-form)','Berapa perlindungan yang “cukup”? Cara kira mudah','Berapa banyak perlindungan yang cukup? Cuba kira cara ni.','Komen SEMAK, saya kira untuk anda','Clip from long-form 1','Idea','Edit · Sun 3 Jan'),
+  P('p14','2027-01-06','21:00','A',['FB'],'Text post (live Q&A thread)','Tanya saya: sesi soal jawab','Malam ni saya jawab semua soalan takaful anda — tanya je.','Tulis soalan di komen','None','Idea','—'),
+  P('p15','2027-01-07','20:30','K',ALL,'Short video 40s','Senario: ayah 32 tahun, 2 anak — apa dulu?','Gaji RM5,000, 2 anak kecil. Kalau bajet terhad, apa yang patut ada dulu?','Komen SEMAK','Talking head, simple graphic','Idea','Filming batch 2 · Sat 26 Dec'),
+  P('p16','2027-01-09','10:00','F',ALL,'Short (reply to comment)','“Takaful ni scam ke?” — jawapan jujur','Ada yang komen: “Takaful ni semua scam.” Jom saya jawab.','Follow','Screenshot of comment (hide name), talking head','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p17','2027-01-11','12:30','F',['IG','FB'],'Carousel (7 slides)','Medical card: 6 soalan wajib tanya sebelum sign','Jangan sign medical card sebelum tanya 6 soalan ni.','Save + komen SEMAK','Carousel template','Idea','Design batch · Thu 7 Jan'),
+  P('p18','2027-01-12','20:30','F',ALL,'Short video 40s','Kenapa caruman medical card naik?','Caruman medical card naik lagi? Ini sebab sebenar.','Komen SEMAK untuk semakan pelan','Talking head','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p19','2027-01-13','21:00','A',['FB','IG'],'Text post + Story','Pengalaman buat tuntutan','Pernah buat tuntutan? Apa yang anda harap anda tahu lebih awal?','Kongsi di komen (jangan kongsi maklumat peribadi)','None','Idea','—'),
+  P('p20','2027-01-14','20:30','K',ALL,'Short video 40s','Senario: masuk wad 5 hari','Masuk wad 5 hari. Bil keluar. Apa yang medical card bayar — dan apa yang tidak?','Komen SEMAK','Talking head, hospital-style b-roll','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p21','2027-01-16','10:00','F',['YT'],'YouTube long-form 10–12 min','Medical card vs hibah: mana dulu untuk gaji RM3k–5k?','Bajet cukup untuk satu je. Mana patut ambil dulu?','WhatsApp untuk semakan percuma','Script outline, thumbnail','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p22','2027-01-16','20:30','F',ALL,'Short teaser (cut from long-form)','Medical card atau hibah dulu?','Kalau bajet cukup untuk satu je — saya pilih yang ni dulu.','Tonton video penuh di YouTube','Clip from long-form 2','Idea','Edit · Sat 16 Jan'),
+  P('p23','2027-01-18','12:30','D',['IG','FB'],'Carousel (10 slides)','10 soalan paling popular bulan ni','Dalam 30 hari, ini soalan yang paling banyak anda tanya.','Save + DM PLAN untuk sesi 15 minit','Carousel template','Idea','Design batch · Thu 14 Jan'),
+  P('p24','2027-01-19','20:30','A',ALL,'Short video 30s','30 hari, 4 platform: apa saya belajar','30 hari, 4 platform. Ini yang saya belajar — dan apa yang datang.','Follow + komen topik seterusnya','Talking head','Idea','Filming batch 3 · Sat 9 Jan')
+ ],
+ inbox:[
+  {id:'m1',date:'2026-12-14',pl:'IG',type:'Comment',who:'@nurul.hana',msg:'Berapa sebulan kalau umur 28?',action:'Reply',status:'Drafted',sens:false,fu:'',reply:'Hai Nurul! Caruman bergantung pada umur, pelan dan perlindungan yang dipilih, jadi saya tak nak bagi angka yang salah. Boleh saya DM 3 soalan ringkas? Lepas tu saya kira anggaran yang tepat — percuma, tak wajib ambil.'},
+  {id:'m2',date:'2026-12-14',pl:'TT',type:'Comment',who:'@user8812',msg:'Takaful ni semua scam la',action:'Reply',status:'Drafted',sens:false,fu:'',reply:'Saya faham kerisauan tu — ramai ada pengalaman kurang baik. Syarikat takaful di Malaysia dikawal selia oleh Bank Negara Malaysia, dan anda berhak minta semua dokumen sebelum buat keputusan. Ada soalan spesifik? Saya jawab, tanpa paksaan.'},
+  {id:'m3',date:'2026-12-13',pl:'FB',type:'DM',who:'Kak Ros (Messenger)',msg:'Suami saya baru meninggal bulan lepas, macam mana nak buat tuntutan?',action:'Escalate',status:'Needs your review',sens:true,fu:'2026-12-15',reply:'Takziah, kak. Saya minta maaf atas kehilangan akak. Saya boleh bantu terangkan langkah tuntutan dan dokumen yang biasanya diperlukan. Boleh saya telefon akak pada masa yang akak selesa?'},
+  {id:'m4',date:'2026-12-13',pl:'IG',type:'DM',who:'@farid.k',msg:'Saya ada diabetes, boleh ambil medical card tak?',action:'Escalate',status:'Needs your review',sens:true,fu:'2026-12-16',reply:'Terima kasih sebab berkongsi, Farid. Setiap kes kesihatan dinilai secara individu, jadi saya tak boleh janji jawapan di sini. Boleh kita bincang secara peribadi? Maklumat anda dirahsiakan.'},
+  {id:'m5',date:'2026-12-12',pl:'YT',type:'Comment',who:'@MamaAqil',msg:'Buat video pasal hibah please',action:'Reply',status:'Drafted',sens:false,fu:'',reply:'Noted! Video hibah dalam perancangan bulan depan — subscribe supaya tak terlepas 🙂'},
+  {id:'m6',date:'2026-12-11',pl:'FB',type:'Comment',who:'Hafiz Rahman',msg:'Dah ada dari company, perlu lagi ke?',action:'Follow-up',status:'Sent',sens:false,fu:'2026-12-18',reply:'Bagus dah ada! Perlindungan majikan biasanya tamat bila berhenti kerja, dan hadnya mungkin tak cukup untuk keluarga. Nak saya bantu semak apa yang ada sekarang?'}
+ ],
+ reviews:[{},{},{},{},{}].map((m,i)=>({m:{},repeat:'',adjust:'',exp:['Test the CTA: “Komen SEMAK” on Tuesday vs “DM PLAN” on Thursday. Compare how many leads each brings.','Post the same Short at 12:30pm on TikTok and 8:30pm on Instagram. Compare 3-hour views.','Boost the best post of weeks 1–3 with RM150 for 5 days (Klang Valley, ages 25–40) and count the DMs it brings.','Try a reply-to-comment video against a plain talking head on the same topic.','Pin the best-performing Short on every profile and track profile visits.'][i]}))
+};
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.posts)S=structuredClone(DEF);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=s=>{const d=pd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>iso(new Date());
+const mondayOf=s=>{const d=pd(s);return iso(add(d,-((d.getDay()+6)%7)))};
+const dayN=s=>Math.round((pd(s)-pd(S.settings.start))/864e5)+1;
+const weekN=s=>Math.floor((dayN(s)-1)/7)+1;
+const chips=pl=>'<span class="chips">'+pl.map(k=>`<span class="chip" style="background:${PL[k][1]}" title="${PL[k][0]}">${k}</span>`).join('')+'</span>';
+const stc=s=>`<span class="st s${ST.indexOf(s)}">${esc(s)}</span>`;
+const pil=k=>PIL[k]||{n:'—',c:'#888'};
+const sortP=a=>a.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+const V=document.getElementById('view');
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){openText('Copy this text',t)}};
+const leads=()=>S.reviews.reduce((a,r)=>a+(+r.m.leads||0),0);
+const hasData=k=>S.reviews.some(r=>r.m[k]!==undefined&&r.m[k]!=='');
+
+function clock(){
+  const n=new Date();
+  document.getElementById('clock').innerHTML=`<b>${n.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</b>${fd(today())} · MYT`;
+  document.getElementById('who').textContent=S.settings.brand+' · TikTok · Instagram · Facebook · YouTube';
+}
+
+/* ---------- DASHBOARD ---------- */
+function dash(){
+  const t=today(),ws=mondayOf(t),we=iso(add(pd(ws),6)),dn=dayN(t);
+  const tasks=S.tasks.filter(x=>!x.done&&x.date<=t).sort((a,b)=>a.date.localeCompare(b.date));
+  const tp=sortP(S.posts.filter(p=>p.date===t));
+  const wk=sortP(S.posts.filter(p=>p.date>=ws&&p.date<=we));
+  const appr=sortP(S.posts.filter(p=>p.status==='Ready for Review'));
+  const att=[];
+  S.posts.forEach(p=>{
+    if(p.date<t&&p.status!=='Published')att.push([`${fd(p.date)}: “${p.idea}” is past its date but not marked Published`,'calendar',p.id]);
+    else if(p.date>=t&&(pd(p.date)-pd(t))/864e5<=3&&['Idea','Drafting'].includes(p.status))att.push([`${fd(p.date)}: “${p.idea}” is due within 3 days and still at ${p.status}`,'calendar',p.id]);
+    else if(p.date>=t&&(pd(p.date)-pd(t))/864e5<=1&&p.status==='Approved')att.push([`${fd(p.date)}: “${p.idea}” is approved. Schedule it, then mark it Scheduled`,'calendar',p.id]);
+  });
+  S.inbox.forEach(m=>{
+    if(m.sens&&!['Sent','Closed'].includes(m.status))att.push([`Sensitive ${m.type.toLowerCase()} from ${m.who} needs your review`,'inbox',m.id]);
+    else if(m.fu&&m.fu<=t&&!['Closed'].includes(m.status))att.push([`Follow up with ${m.who} (due ${fd(m.fu)})`,'inbox',m.id]);
+  });
+  const L=leads(),T=+S.settings.target||1,pct=Math.min(100,L/T*100),dp=Math.max(0,Math.min(100,dn/30*100));
+  const pre=dn<1;
+  const appts=S.reviews.reduce((a,r)=>a+(+r.m.appts||0),0);
+  const pub=S.posts.filter(p=>p.status==='Published').length;
+  V.innerHTML=`
+  <div class="dash">
+    <section class="panel readout">
+      <div class="sub">30-day goal · ${esc(S.settings.goal)}</div>
+      <div class="big">${L}<small> / ${esc(T)}</small></div><div class="sub" style="margin-top:-8px">${esc(S.settings.metric)}</div>
+      <div class="bar" aria-label="Goal progress"><i style="width:${pct}%"></i></div>
+      <div class="sub">${pre?`Day 1 is ${fd(S.settings.start)}. You have ${1-dn} day${1-dn===1?'':'s'} of setup first.`:dn>30?'The 30 days are over. Run your final review.':`Day ${dn} of 30 · ${Math.round(dp)}% of the time used`}</div>
+      <div class="bar"><i style="width:${pre?0:dp}%;background:#fff"></i></div>
+      <div class="grid g3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="kpi"><b>${appts}</b><span class="sub">appointments</span></div>
+        <div class="kpi"><b>${pub}<small style="font-size:.5em;color:#b8c0c7">/${S.posts.length}</small></b><span class="sub">posts published</span></div>
+        <div class="kpi"><b>${S.inbox.filter(m=>!['Sent','Closed'].includes(m.status)).length}</b><span class="sub">open messages</span></div>
+      </div>
+      <p class="sub" style="margin:0">${L===0?'No leads logged yet. Enter weekly numbers on Performance.':''} I draft content and replies. Nothing here posts, schedules or sends, so you approve and publish each one yourself.</p>
+    </section>
+    <div class="strips">
+      <section class="panel strip ${tasks.length?'alert':''}"><h3>Today <span class="count">${tasks.length+tp.length}</span></h3>
+        ${tp.map(p=>`<div class="row"><span class="t"><b>${esc(p.time)} post</b> · ${esc(p.idea)}<br><span class="meta">${esc(p.format)}</span></span>${chips(p.pl)}${stc(p.status)}</div>`).join('')}
+        ${tasks.map(x=>`<div class="row"><label class="check t" style="margin:0"><input type="checkbox" data-task="${x.id}"> <span>${esc(x.title)} <span class="meta">· ${x.mins} min${x.date<t?' · <span class="flag">overdue from '+fd(x.date)+'</span>':''}</span></span></label></div>`).join('')}
+        ${!tasks.length&&!tp.length?'<p class="empty">Nothing due today. Spend 10 minutes on the inbox.</p>':''}
+        <p class="note" style="margin:8px 0 0">Every day: 10-minute inbox sweep at about 9:30pm MYT, when replies come in.</p>
+      </section>
+      <section class="panel strip"><h3>Scheduled this week <span class="count">${wk.length}</span></h3>
+        ${wk.length?wk.map(p=>`<div class="row"><span class="t"><b>${fd(p.date)} ${esc(p.time)}</b> · ${esc(p.idea)}</span>${chips(p.pl)}${stc(p.status)}</div>`).join(''):`<p class="empty">No posts this week. The first ones go out on ${fd(S.settings.start)}.</p>`}
+        ${pre?`<h4>Next week</h4>`+sortP(S.posts.filter(p=>weekN(p.date)===1)).map(p=>`<div class="row"><span class="t"><b>${fd(p.date)} ${esc(p.time)}</b> · ${esc(p.idea)}</span>${chips(p.pl)}${stc(p.status)}</div>`).join(''):''}
+      </section>
+      <section class="panel strip ${appr.length?'alert':''}"><h3>Waiting for your approval <span class="count">${appr.length}</span></h3>
+        ${appr.length?appr.map(p=>`<div class="row"><span class="t">${fd(p.date)} · ${esc(p.idea)}</span><a class="btn sm" href="#week-one" style="display:inline-flex;align-items:center;text-decoration:none">Read</a><button class="sm pri" data-approve="${p.id}">Approve</button></div>`).join(''):'<p class="empty">Nothing waiting.</p>'}
+      </section>
+      <section class="panel strip ${att.length?'alert':''}"><h3>Needs your attention <span class="count">${att.length}</span></h3>
+        ${att.length?att.map(a=>`<div class="row"><span class="t">${esc(a[0])}</span><a href="#${a[1]}">Open</a></div>`).join(''):'<p class="empty">All clear.</p>'}
+      </section>
+    </div>
+  </div>`;
+}
+
+/* ---------- STRATEGY ---------- */
+function strategy(){
+  const roles=[
+    ['TT','Reach new people','Your discovery engine for 22–35s who don’t know you yet. 3 Shorts a week: myth-busting and scenarios. Hook in 2 seconds, captions on, no hard selling. CTA: comment the keyword SEMAK.','Views, average watch time, keyword comments'],
+    ['IG','Build trust and convert','Where warm followers become leads. Reels for reach, a carousel every Monday for saves, Stories with polls and questions to start DMs. Most leads should end in DM, then WhatsApp.','Saves, shares, DMs, profile visits'],
+    ['FB','Reach parents and decision-makers','Your 30–45 audience and their parents. Longer, conversational text posts, Reels cross-posted, a weekly community question. Messenger enquiries are often your warmest leads.','Comments, shares, Messenger leads'],
+    ['YT','Search and depth','People search YouTube before they buy. Shorts reuse every vertical video. Two long-form guides this month answer the questions people search for, and you send leads to them before a call.','Shorts views, long-form watch time, description link clicks']
+  ];
+  const rhythm=[['Mon','Carousel 12:30pm','IG + FB · Duit & Keluarga or Faham'],['Tue','Short 8:30pm','All 4 · Faham Takaful'],['Wed','Community 9pm','FB post + IG Stories'],['Thu','Short 8:30pm','All 4 · Kisah & Senario'],['Fri','Rest','Inbox only'],['Sat','Short 10am','All 4 · Kenali Saya. Long-form every other week'],['Sun','Review 20 min','Plan and batch next week']];
+  V.innerHTML=`
+  <h2>Content strategy</h2>
+  <p class="lede">One goal for the month: <b>${esc(S.settings.target)} ${esc(S.settings.metric)}</b>. Every post either reaches new people or moves them toward the comment keyword <b>SEMAK</b>, which you answer with a free checklist and the offer of a 15-minute review.</p>
+  <h3>Four content pillars</h3>
+  <div class="grid g4" style="margin-bottom:22px">
+    ${Object.entries(PIL).map(([k,p])=>`<section class="panel pill" style="--c:${p.c}"><h3>${esc(p.n)}</h3><p class="note">${p.mix} of posts</p><p>${p.role}</p><p><b>Why it helps the goal:</b> ${p.why}</p><p class="note">Examples: ${p.ex.join(' · ')}</p></section>`).join('')}
+  </div>
+  <section class="panel" style="margin-bottom:22px"><h3>What each platform does</h3>
+    ${roles.map(r=>`<div class="platf"><div><span class="chip" style="background:${PL[r[0]][1]}">${PL[r[0]][0]}</span><p style="margin-top:6px"><b>${r[1]}</b></p></div><div><p>${r[2]}</p><p class="note">Watch: ${r[3]}</p></div></div>`).join('')}
+  </section>
+  <section class="panel" style="margin-bottom:22px"><h3>One idea, five posts</h3>
+    <div class="flow">
+      <div class="idea"><span class="note" style="color:#b8c0c7">Film once, about 20 minutes</span><b>“Muda & sihat — perlu takaful ke?”</b></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="grid g2">
+        <div class="out" style="--c:#111"><h4>TikTok · 35s</h4><p>Raw talking head, on-screen question in the first 2 seconds, auto captions. Short caption, 4 hashtags.</p></div>
+        <div class="out" style="--c:#c13584"><h4>Instagram Reel + carousel</h4><p>The same video with a cleaner cover. The next Monday, turn the 3 talking points into a 5-slide carousel, “5 sebab mula awal”, made for saves.</p></div>
+        <div class="out" style="--c:#1877f2"><h4>Facebook Reel + text post</h4><p>Upload the video natively. Two days later, post the script as a story-style text post that asks parents what they think.</p></div>
+        <div class="out" style="--c:#e8251a"><h4>YouTube Short → long-form chapter</h4><p>Post as a Short with a searchable title. Expand it into the chapter “Bila patut mula?” in the long-form guide.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="grid g2" style="margin-bottom:22px">
+    <section class="panel"><h3>Long-form YouTube worth making</h3>
+      <p><b>1 · Panduan lengkap takaful untuk keluarga muda 2027</b> (10–12 min, publish Sat 2 Jan). Evergreen and searched for. Cut 2–3 Shorts from it.</p>
+      <p><b>2 · Medical card vs hibah: mana dulu untuk gaji RM3k–5k?</b> (10–12 min, Sat 16 Jan). A real decision people put off. Send leads here before a call.</p>
+      <p><b>Next month:</b> Cara baca sijil takaful anda, langkah demi langkah. Film it as a screen recording, which needs less camera time.</p>
+      <p class="note">Each one takes about 2 hours to film and 1.5 hours to edit. That’s why there are only two this month.</p>
+    </section>
+    <section class="panel"><h3>Ground rules</h3>
+      <p>Scenarios are always labelled <i>“Senario rekaan untuk tujuan pendidikan”</i>. Never use a real client’s story, face or documents without written consent.</p>
+      <p>No promises about returns, approval or claim outcomes. Check product names, figures and benefits against your company’s approved material before you approve a post.</p>
+      <p>Move pricing and health questions into DMs. Never discuss them in public comments.</p>
+    </section>
+  </div>
+  <section class="panel"><h3>Weekly rhythm (MYT)</h3>
+    <div class="rhythm">${rhythm.map(r=>`<div><b>${r[0]}</b>${r[1]}<br><span class="note">${r[2]}</span></div>`).join('')}</div>
+    <p class="note" style="margin-top:10px">That’s about 5 posting slots a week, around 16 platform posts, in about 5 hours. If a week slips, drop Wednesday first and keep the 3 Shorts.</p>
+  </section>`;
+}
+
+/* ---------- CALENDAR ---------- */
+let F={w:'all',s:'all',p:'all',d:''};
+function cal(){
+  const st=pd(S.settings.start),gs=pd(mondayOf(S.settings.start)),end=add(st,29),t=today();
+  const ge=add(pd(mondayOf(iso(end))),6);
+  let cells='';
+  for(let d=new Date(gs);d<=ge;d=add(d,1)){
+    const s=iso(d),inR=d>=st&&d<=end,ps=sortP(S.posts.filter(p=>p.date===s));
+    cells+=`<button class="day ${inR?'':'off'} ${s===t?'now':''}" ${inR?`data-day="${s}"`:'disabled'} aria-label="${fd(s)}, ${ps.length} posts"><span class="n">${d.getDate()} ${d.getDate()===1||s===iso(gs)?MON[d.getMonth()]:''}</span>${ps.map(p=>`<span class="p" style="--c:${pil(p.pil).c}">${esc(p.format.split(' ')[0])}</span>`).join('')}</button>`;
+  }
+  let rows=sortP(S.posts).filter(p=>(F.w==='all'||weekN(p.date)==F.w)&&(F.s==='all'||p.status===F.s)&&(F.p==='all'||p.pl.includes(F.p))&&(!F.d||p.date===F.d));
+  V.innerHTML=`
+  <h2>30-day calendar and production tracker</h2>
+  <p class="lede">${fd(S.settings.start)} to ${fd(iso(end))}, Malaysia time. Each row is one piece of content. A Short goes to every platform listed, so you track it once and paste each platform’s link into Published links. Click a day to filter it.</p>
+  <div class="legend">${Object.values(PIL).map(p=>`<span style="--c:${p.c}">${p.n}</span>`).join('')}</div>
+  <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dh">${d}</div>`).join('')}${cells}</div>
+  <div class="tools">
+    <label>Week<select id="fw"><option value="all">All</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${F.w==n?'selected':''}>Week ${n}</option>`).join('')}</select></label>
+    <label>Status<select id="fs"><option value="all">All</option>${ST.map(s=>`<option ${F.s===s?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label>Platform<select id="fp"><option value="all">All</option>${ALL.map(k=>`<option value="${k}" ${F.p===k?'selected':''}>${PL[k][0]}</option>`).join('')}</select></label>
+    ${F.d?`<button id="fclr">Clear ${fd(F.d)}</button>`:''}
+    <button class="pri" id="addp">Add post</button>
+  </div>
+  <section class="panel" style="padding:8px 12px">
+  <table class="stack"><thead><tr><th>Date (MYT)</th><th>Platform</th><th>Format</th><th>Idea and hook</th><th>Call to action</th><th>Assets</th><th>Status</th><th>Published links</th><th></th></tr></thead><tbody>
+  ${rows.map(p=>`<tr><td><b>${fd(p.date)}</b><br>${esc(p.time)} · W${weekN(p.date)}</td><td>${chips(p.pl)}</td><td>${esc(p.format)}<br><span class="note" style="color:${pil(p.pil).c}">${esc(pil(p.pil).n)}</span></td><td><b>${esc(p.idea)}</b><br><span class="note">${esc(p.hook)}</span></td><td>${esc(p.cta)}</td><td>${esc(p.assets)}<br><span class="note">${esc(p.batch)}</span></td><td><select data-st="${p.id}" aria-label="Status">${ST.map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${p.links?esc(p.links):'<span class="nd">—</span>'}</td><td><button class="sm" data-edit="${p.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">No posts match these filters.</td></tr>'}
+  </tbody></table></section>
+  <p class="note" style="margin-top:10px">Statuses: Idea → Drafting → Ready for Review → Approved (by you) → Scheduled (by you, in each platform’s own tool) → Published (paste the links).</p>`;
+}
+const postFields=[['date','Date','date'],['time','Time (MYT)','time'],['pl','Platforms','checks',ALL],['pil','Pillar','select',Object.keys(PIL)],['format','Format'],['idea','Content idea'],['hook','Hook','textarea'],['cta','Call to action'],['assets','Assets'],['batch','Batch'],['status','Status','select',ST],['links','Published links (one per line)','textarea'],['notes','Notes','textarea']];
+
+/* ---------- WEEK ONE ---------- */
+const W1={
+ p1:{script:['Slide 1: Sebelum tulis azam 2027, semak 5 benda ni dulu.','Slide 2: 1 — Duit kecemasan. Cukup untuk 3–6 bulan belanja? Kalau belum, sasarkan 1 bulan dulu.','Slide 3: 2 — Penama & hibah. Kahwin, anak baru, cerai? Semak semula siapa penama anda.','Slide 4: 3 — Perlindungan kesihatan. Had tahunan masih sesuai dengan kos rawatan sekarang?','Slide 5: 4 — Perlindungan pendapatan. Kalau anda tak boleh kerja, keluarga boleh bertahan berapa lama?','Slide 6: 5 — Hutang. Senaraikan semua: rumah, kereta, PTPTN, kad kredit. Siapa tanggung kalau jadi apa-apa?','Slide 7: Nak checklist penuh? Komen SEMAK — saya DM PDF percuma.'],
+  cap:{IG:'Ramai tulis azam “nak simpan lebih” tapi tak tahu nak mula dari mana.\n\nMula dengan 5 semakan ni — 20 minit je:\n1. Duit kecemasan\n2. Penama & hibah\n3. Had perlindungan kesihatan\n4. Perlindungan pendapatan\n5. Senarai hutang\n\nSave post ni untuk hujung minggu. Komen SEMAK dan saya DM checklist PDF percuma.\n\n#takaful #kewanganperibadi #azam2027 #keluargamuda #perancangankewangan',
+   FB:'Kawan-kawan, sebelum masuk 2027 jom buat “servis tahunan” untuk kewangan keluarga. Kereta pun kita servis setahun sekali, kan?\n\nIni 5 perkara yang saya selalu minta klien semak dulu:\n✅ Duit kecemasan — cukup 3–6 bulan belanja?\n✅ Penama & hibah — dah kemas kini lepas kahwin atau dapat anak?\n✅ Had perlindungan kesihatan — masih sesuai dengan kos rawatan sekarang?\n✅ Perlindungan pendapatan — kalau tak boleh kerja, keluarga boleh bertahan berapa lama?\n✅ Hutang — siapa tanggung kalau jadi apa-apa?\n\nNak versi checklist yang boleh print? Tulis SEMAK di komen, saya PM 🙂'},
+  vis:'7 slides at 1080×1350 (4:5). Slide 1: your photo holding a notebook, headline in large type. Slides 2–6: one big numeral, one question, one line of action. Slide 7: the CTA with SEMAK in a box. Save it as your Monday template. On Facebook, upload the same PNGs as a multi-photo post. Also make the 1-page checklist PDF from slides 2–6.'},
+ p2:{script:['0–3s (on-screen text “Muda & sihat = tak perlu takaful?”): “Saya muda, sihat, takde anak lagi — buat apa ambil takaful?” Ni jawapan jujur saya.','3–12s: Betul, bila sihat risiko lebih rendah. Sebab tu juga caruman biasanya lebih rendah bila mula awal.','12–22s: Satu lagi — kelayakan. Bila dah ada sejarah kesihatan, sesetengah pelan mungkin kecualikan penyakit tu, atau tak boleh terima langsung.','22–32s: Jadi soalan sebenar bukan “perlu ke tak”, tapi “berapa yang sesuai dengan bajet saya sekarang”.','32–38s: Komen SEMAK — saya bantu kira. Percuma, tak paksa.'],
+  cap:{TT:'Muda & sihat, perlu takaful ke? Jawapan jujur 👇\nKomen SEMAK kalau nak saya bantu kira ikut bajet anda.\n#takaful #kewanganmalaysia #duit #adulting',
+   IG:'“Saya muda, sihat, takde tanggungan — buat apa ambil takaful?”\n\nSoalan yang sangat valid. Jawapan saya: bukan soal perlu atau tak, tapi bila dan berapa yang sesuai dengan bajet anda.\n\nKomen SEMAK — saya bantu kira, percuma dan tanpa paksaan.\n\n#takaful #kewanganperibadi #gajipertama #keluargamuda',
+   FB:'Soalan paling kerap daripada adik-adik yang baru mula kerja: “Saya sihat lagi, kena ambil ke sekarang?”\n\nIni jawapan jujur saya dalam 35 saat. Tulis SEMAK di komen kalau nak saya bantu kira ikut bajet 🙂',
+   YT:'Title: Muda & sihat — perlu takaful ke? #shorts\n\nDescription: Jawapan jujur dalam 35 saat. Nak semakan percuma ikut bajet anda? Link WhatsApp di profil.\n#takaful #kewanganmalaysia'},
+  vis:'Filming batch 1, outfit 1. Talking head at eye level, window light on your face, lapel mic. 9:16, framed from the chest up, with the top 15% kept clear for on-screen text. Edit in CapCut: auto captions, cut the pauses, no music or soft music at 10%. Cover: your face plus “Muda & sihat?” in large type.'},
+ p3:{script:['Facebook post: “Soalan untuk semua 👇 Apa SATU azam kewangan anda untuk 2027?”','A) Kumpul duit kecemasan · B) Langsaikan hutang · C) Mula melabur · D) Lindungi keluarga','Instagram Story 1: poll sticker “Dah ada duit kecemasan?” Ya / Belum','Instagram Story 2: quiz sticker “Azam kewangan 2027?” A–D','Instagram Story 3: question sticker “Tanya saya apa-apa pasal takaful”'],
+  cap:{FB:'Soalan untuk semua 👇\nApa SATU azam kewangan anda untuk 2027?\n\nA) Kumpul duit kecemasan\nB) Langsaikan hutang\nC) Mula melabur\nD) Lindungi keluarga\n\nTulis huruf je di komen. Jawapan paling ramai pilih, saya buat video khas minggu depan.',
+   IG:'Stories only, no feed caption. Story 1 text: “Jujur je 👀” plus a poll sticker. Story 3: “Soalan anda = video saya minggu depan.”'},
+  vis:'Facebook: a plain text post on a coloured background, so no design is needed. Instagram Stories: 3 frames from one Canva template, with your selfie in frame 1. Answer every Story reply by DM within 24 hours, because these are your warmest leads.'},
+ p4:{script:['0–3s (on-screen text): Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','3–15s: Ni senario yang saya selalu guna dengan klien. Contoh: Amir, 30 tahun, gaji masuk hujung bulan, isteri jaga anak di rumah.','15–25s: Kemalangan. Tak boleh kerja 6 bulan. Gaji berhenti — tapi sewa, ansuran kereta, susu anak tak berhenti.','25–35s: Ada 3 lapisan yang boleh bantu: duit kecemasan, perlindungan pendapatan atau hilang upaya, dan sokongan keluarga. Kebanyakan orang cuma ada yang ketiga.','35–42s: Nak tahu lapisan mana anda belum ada? Komen SEMAK.','Label on screen the whole time: “Senario rekaan untuk tujuan pendidikan.”'],
+  cap:{TT:'Kalau esok anda tak boleh kerja 6 bulan… 🤔\nKomen SEMAK untuk tahu lapisan mana anda belum ada.\n#takaful #kewanganmalaysia #suamiisteri #keluarga',
+   IG:'Gaji berhenti. Sewa, ansuran kereta dan susu anak — tak berhenti.\n\nIni senario rekaan yang saya guna untuk tunjuk 3 lapisan perlindungan:\n1. Duit kecemasan\n2. Perlindungan pendapatan / hilang upaya\n3. Sokongan keluarga\n\nKebanyakan orang cuma ada yang ketiga. Anda?\nKomen SEMAK — saya bantu semak.\n\n#takaful #perancangankewangan #keluargamuda',
+   FB:'Satu soalan untuk semua ketua keluarga malam ni: kalau esok anda tak boleh kerja selama 6 bulan, siapa yang bayar sewa rumah?\n\nTonton senario ni (watak rekaan) dan beritahu saya — keluarga anda ada lapisan yang mana? Tulis SEMAK kalau nak saya bantu semak.',
+   YT:'Title: Tak boleh kerja 6 bulan — siapa bayar sewa? #shorts\n\nDescription: Senario rekaan untuk tujuan pendidikan. 3 lapisan perlindungan yang setiap keluarga perlu tahu.\n#takaful #kewangan'},
+  vis:'Filming batch 1, outfit 2 (change your top so it looks like a different day). Seated, slight side angle, slower and more serious delivery. B-roll from B-roll day: keys, a utility bill, kids’ shoes, a calendar. Keep the scenario label on screen for the whole video.'},
+ p5:{script:['Voiceover over fast clips, with the time as on-screen text:','7:30 pagi — balas mesej klien dulu sebelum kopi.','10:00 — jumpa klien, kira keperluan keluarga dia.','2:00 petang — bantu terangkan dokumen tuntutan.','9:00 malam — Zoom dengan pasangan baru kahwin.','Bahagian paling best? Bila keluarga faham apa yang mereka dah ada — dan apa yang belum. Follow untuk siri “Jangan buat silap ni”.'],
+  cap:{TT:'Apa sebenarnya kerja perancang takaful? 👀\n#dayinmylife #takaful #kerjaya',
+   IG:'Ramai ingat kerja saya cuma “kacau kawan lama”. 😅 Ini sehari yang sebenar.\n\nBahagian paling best? Bila keluarga faham apa yang mereka dah ada — dan apa yang belum.\n\nFollow untuk siri “Jangan buat silap ni” minggu depan.\n#dayinmylife #takaful #wanitabekerja',
+   FB:'Selamat hujung minggu! Ramai tanya apa sebenarnya kerja saya hari-hari — ini satu hari biasa. Ada soalan pasal kerja ni? Tanya di komen 🙂',
+   YT:'Title: Sehari sebagai perancang takaful #shorts\n\nDescription: Behind the scenes kerja perancang takaful. Follow untuk tips kewangan keluarga setiap minggu.'},
+  vis:'B-roll day (Mon 21 Dec): 8–10 clips of 2–3 seconds each: coffee and phone, laptop with a calculator, walking to a meeting, Zoom set-up at night. Never show client faces, names, screens or documents. Record the voiceover in filming batch 1. Cut to the beat.'}
+};
+const BATCH=[
+  ['Design batch','Thu 17 Dec · 60 min · Canva','Carousel (Mon 21), checklist PDF, Story poll frames (Wed 23), covers for 3 Shorts',['p1','p3']],
+  ['Filming batch 1','Sat 19 Dec · 90 min · one set-up','Short A in outfit 1, Short B in outfit 2, voiceover for Short C. Same light and mic, just change your top.',['p2','p4']],
+  ['B-roll day','Mon 21 Dec · 15 min spread through the day','8–10 clips for Short C, plus bills, keys and shoes for Short B',['p5','p4']],
+  ['Edit + caption batch','Sun 20 Dec · 90 min','Edit A and B, load all captions below, approve, then schedule each platform yourself',['p1','p2','p3','p4']]
+];
+function week(){
+  const ps=sortP(S.posts.filter(p=>W1[p.id]));
+  V.innerHTML=`
+  <h2>Week 1, ready to produce</h2>
+  <p class="lede">${fd(S.settings.start)} to ${fd(iso(add(pd(S.settings.start),6)))}. Five posts in three work sessions. Read each one, change anything you want, then press Approve. Approving only changes the status here. You schedule each post yourself.</p>
+  <div class="grid g4" style="margin-bottom:22px">
+    ${BATCH.map(b=>`<section class="panel"><h3>${b[0]}</h3><p class="note">${b[1]}</p><p>${b[2]}</p></section>`).join('')}
+  </div>
+  ${ps.map(p=>{const w=W1[p.id];return `<section class="panel post pill" style="--c:${pil(p.pil).c}" id="w-${p.id}">
+    <div class="hd"><b>${fd(p.date)} · ${esc(p.time)} MYT</b>${chips(p.pl)}<span class="note">${esc(p.format)} · ${esc(pil(p.pil).n)}</span>${stc(p.status)}<span style="margin-inline-start:auto"></span>${p.status==='Ready for Review'?`<button class="sm pri" data-approve="${p.id}">Approve</button>`:''}</div>
+    <p class="note" style="margin:0">Hook</p><p class="hook">${esc(p.hook)}</p>
+    <div class="grid g2">
+      <div><h4>${p.format.startsWith('Carousel')?'Slides':p.format.startsWith('Text')?'Post and Stories':'Script'}</h4><ol class="script">${w.script.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>
+      <h4>Call to action</h4><p>${esc(p.cta)}</p>
+      <h4>Visual and filming directions</h4><p>${esc(w.vis)}</p><p class="note">Batch: ${esc(p.batch)}</p></div>
+      <div class="grid" style="align-content:start">${Object.entries(w.cap).map(([k,c])=>`<div class="cap"><div class="h"><span class="chip" style="background:${PL[k][1]}">${PL[k][0]}</span><button class="sm" data-copy="${p.id}|${k}">Copy</button></div><pre>${esc(c)}</pre></div>`).join('')}</div>
+    </div></section>`}).join('')}`;
+}
+
+/* ---------- INBOX ---------- */
+const MS=['New','Drafted','Needs your review','Approved to send','Sent','Follow-up','Closed'];
+const TPL=[
+  ['Price question','Hai {nama}! Caruman bergantung pada umur, pelan dan perlindungan yang dipilih, jadi saya tak nak bagi angka yang salah. Boleh saya DM 3 soalan ringkas? Lepas tu saya kira anggaran yang tepat untuk anda — percuma, tak wajib ambil.',0],
+  ['Keyword SEMAK (DM)','Hai {nama}! Ini checklist 5 semakan sebelum 2027: {link PDF}. Kalau nak, saya boleh semak bersama dalam 15 minit — balas “YA” dan saya hantar slot masa.',0],
+  ['How do I start?','Terima kasih sebab tanya! Langkah pertama: sesi semakan 15 minit (WhatsApp atau Zoom). Saya tengok apa yang anda dah ada, kemudian cadangkan apa yang perlu — atau tak perlu. Bila masa yang sesuai?',0],
+  ['Covered by my employer','Bagus dah ada! Perlindungan majikan biasanya tamat bila berhenti kerja, dan hadnya mungkin tak cukup untuk keluarga. Nak saya bantu semak? Boleh hantar ringkasan manfaat — tutup nombor IC dan maklumat peribadi dulu.',0],
+  ['Takaful vs insurans','Ringkasnya: takaful berasaskan konsep saling membantu, di mana peserta menyumbang ke dana bersama (tabarru’) dan ia diuruskan ikut prinsip Syariah. Saya terangkan penuh dalam video ni: {link}',0],
+  ['Sceptic or “scam”','Saya faham kerisauan tu — ramai ada pengalaman kurang baik. Syarikat takaful di Malaysia dikawal selia oleh Bank Negara Malaysia, dan anda berhak minta semua dokumen sebelum buat keputusan. Ada soalan spesifik? Saya jawab, tanpa paksaan.',0],
+  ['Not interested','Takpe, terima kasih sudi tengok! Kalau ada soalan nanti, saya ada di sini 🙂',0],
+  ['Health condition (review first)','Terima kasih sebab berkongsi. Setiap kes kesihatan dinilai secara individu, jadi saya tak boleh janji jawapan di sini. Boleh kita bincang secara peribadi? Maklumat anda dirahsiakan.',1],
+  ['Death or claim (review first)','Takziah atas kehilangan {nama}. Saya boleh bantu terangkan langkah tuntutan dan dokumen yang biasanya diperlukan. Boleh saya telefon pada masa yang anda selesa?',1],
+  ['Complaint (review first)','Saya minta maaf atas pengalaman ni. Boleh DM saya butiran supaya saya boleh bantu semak? Saya akan maklumkan perkembangan dalam masa 2 hari bekerja.',1]
+];
+let IF='open';
+function inbox(){
+  const t=today();
+  const rows=S.inbox.slice().sort((a,b)=>(b.sens-a.sens)||b.date.localeCompare(a.date)).filter(m=>IF==='all'||(IF==='open'?!['Sent','Closed'].includes(m.status):IF==='sens'?m.sens:m.status===IF));
+  V.innerHTML=`
+  <h2>Community inbox</h2>
+  <p class="lede">Log every comment or DM that needs a reply, a follow-up or your judgement. I draft the replies. You send them, then mark them Sent. Anything about health, death, claims, complaints, personal data posted publicly, or guarantees is flagged <span class="flag">Sensitive</span> for your review.</p>
+  <div class="tools">
+    <label>Show<select id="if"><option value="open" ${IF==='open'?'selected':''}>Open</option><option value="sens" ${IF==='sens'?'selected':''}>Sensitive</option>${MS.map(s=>`<option ${IF===s?'selected':''}>${s}</option>`).join('')}<option value="all" ${IF==='all'?'selected':''}>All</option></select></label>
+    <button class="pri" id="addm">Log a message</button>
+  </div>
+  <section class="panel" style="padding:8px 12px;margin-bottom:8px">
+  <table class="stack"><thead><tr><th>Received</th><th>From</th><th>Message</th><th>Action</th><th>Draft reply</th><th>Status</th><th>Follow up</th><th></th></tr></thead><tbody>
+  ${rows.map(m=>`<tr class="${m.sens?'sens':''}"><td>${fd(m.date)}<br><span class="chip" style="background:${PL[m.pl][1]}">${m.pl}</span> ${esc(m.type)}</td><td>${esc(m.who)}${m.sens?'<br><span class="flag">Sensitive · your review</span>':''}</td><td>${esc(m.msg)}</td><td>${esc(m.action)}</td><td>${esc(m.reply)} <button class="sm" data-mcopy="${m.id}">Copy</button></td><td><select data-ms="${m.id}" aria-label="Status">${MS.map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${m.fu?`${fd(m.fu)}${m.fu<=t&&!['Closed'].includes(m.status)?' <span class="flag">due</span>':''}`:'<span class="nd">—</span>'}</td><td><button class="sm" data-medit="${m.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Inbox clear.</td></tr>'}
+  </tbody></table></section>
+  <p class="note" style="margin-bottom:22px">The first 6 rows are made-up examples. Delete them once you start logging real messages.</p>
+  <h3>Reusable replies</h3>
+  <p class="note">Swap in {nama} and {link}. Templates marked sensitive are a starting point only. Read the message and adjust before you send.</p>
+  <div class="grid g3">${TPL.map((x,i)=>`<div class="cap ${x[2]?'sens':''}"><div class="h"><b>${x[0]}</b><button class="sm" data-tcopy="${i}">Copy</button></div><pre>${esc(x[1])}</pre>${x[2]?'<span class="flag">Sensitive · review before sending</span>':''}</div>`).join('')}</div>
+  <section class="panel" style="margin-top:22px"><h3>How to triage</h3>
+    <p><b>Reply</b> (same day): questions, praise, keyword comments. Move anything about money or health into DMs.</p>
+    <p><b>Follow-up</b> (set a date): people who said “nanti” or asked for a quote. Follow up once after 3 days, then once after 2 weeks, then stop.</p>
+    <p><b>Escalate</b> (you, personally, usually by phone): bereavement, claims, complaints, health disclosures, anything legal or from the media. Hide public comments that contain IC numbers, phone numbers or medical details, and DM the person instead.</p>
+  </section>`;
+}
+const msgFields=[['date','Received','date'],['pl','Platform','select',ALL],['type','Type','select',['Comment','DM','Mention','Review']],['who','From'],['msg','Message','textarea'],['action','Action','select',['Reply','Follow-up','Escalate','No reply']],['reply','Draft reply','textarea'],['status','Status','select',MS],['sens','Sensitive, so I review it myself','checkbox'],['fu','Follow-up date','date']];
+
+/* ---------- REVIEW ---------- */
+const MET=[['leads','Leads: qualified DM or WhatsApp enquiries',1],['appts','Appointments booked'],['sales','New policies or sales'],['kw','Keyword comments (SEMAK or PLAN)'],['posts','Posts published (5 planned)'],['foll','Followers gained, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['fb_reach','Facebook reach'],['fb_eng','Facebook comments + shares'],['yt_views','YouTube Shorts views'],['yt_wt','YouTube long-form watch time (hours)'],['hours','Hours you spent']];
+function review(){
+  const wks=S.reviews.map((r,i)=>{const s=iso(add(pd(S.settings.start),i*7));const e=iso(add(pd(S.settings.start),Math.min(i*7+6,29)));return [s,e]});
+  const T=+S.settings.target||0,per=Math.ceil(T/4),L=leads();
+  V.innerHTML=`
+  <h2>Performance review</h2>
+  <p class="lede">Each Sunday, copy last week’s numbers from TikTok Studio, Meta Business Suite and YouTube Studio into this scorecard. Leave a box empty if you don’t have the number, and it shows as no data. The leads row is the one that matters.</p>
+  <div class="grid g3" style="margin-bottom:18px">
+    <section class="panel kpi"><span class="note">Leads so far</span><b>${L} / ${esc(T)}</b><div class="bar"><i style="width:${T?Math.min(100,L/T*100):0}%"></i></div><span class="note">Weekly pace needed: about ${per}</span></section>
+    <section class="panel kpi"><span class="note">Lead to appointment</span><b>${hasData('leads')&&hasData('appts')&&L?Math.round(S.reviews.reduce((a,r)=>a+(+r.m.appts||0),0)/L*100)+'%':'No data'}</b><span class="note">Aim for about 30–40%</span></section>
+    <section class="panel kpi"><span class="note">Best lead week</span><b>${hasData('leads')?'Week '+(S.reviews.map(r=>+r.m.leads||0).reduce((b,v,i,a)=>v>a[b]?i:b,0)+1):'No data'}</b><span class="note">Repeat what that week did</span></section>
+  </div>
+  <section class="panel scroll" style="margin-bottom:22px;padding:8px 12px">
+  <table class="score"><thead><tr><th>Metric</th>${wks.map((w,i)=>`<th>Week ${i+1}<br><span class="nd">${fd(w[0])}–${fd(w[1]).slice(4)}</span></th>`).join('')}<th>Total</th></tr></thead><tbody>
+  ${MET.map(m=>`<tr class="${m[2]?'goal':''}"><td>${m[0]}${m[2]?` <span class="nd">(target ${per}/week)</span>`:''}</td>${S.reviews.map((r,i)=>`<td><input inputmode="decimal" data-met="${i}|${m[0]}" value="${esc(r.m[m[0]]??'')}" placeholder="No data" aria-label="${m[1]} week ${i+1}"></td>`).join('')}<td><b>${hasData(m[0])?(m[0]==='tt_watch'?(S.reviews.filter(r=>r.m[m[0]]!==undefined&&r.m[m[0]]!=='').reduce((a,r,_,x)=>a+(+r.m[m[0]])/x.length,0)).toFixed(1)+' avg':S.reviews.reduce((a,r)=>a+(+r.m[m[0]]||0),0).toLocaleString()):'<span class="nd">No data</span>'}</b></td></tr>`).join('')}
+  </tbody></table></section>
+  <h3>Weekly decisions</h3>
+  <div class="grid g3" style="margin-bottom:22px">
+  ${S.reviews.map((r,i)=>`<section class="panel"><h3>Week ${i+1}</h3>
+    <label>Repeat<textarea data-rv="${i}|repeat" placeholder="Filled in after the review">${esc(r.repeat)}</textarea></label>
+    <label>Adjust<textarea data-rv="${i}|adjust" placeholder="Filled in after the review">${esc(r.adjust)}</textarea></label>
+    <label>Experiment to run next<textarea data-rv="${i}|exp">${esc(r.exp)}</textarea></label></section>`).join('')}
+  </div>
+  <section class="panel"><h3>Run my weekly review</h3>
+    <p>1. Enter the week’s numbers above. Screenshots of your analytics are fine too.</p>
+    <p>2. Press <b>Copy data for Claude</b> and paste it into our chat with the words <b>“Run my weekly review”</b>.</p>
+    <p>3. I’ll compare the week to the goal, fill in Repeat, Adjust and the next experiment, update statuses and links in the tracker, and draft next week’s posts to the same standard as Week 1. Nothing gets scheduled, published or sent without your explicit approval.</p>
+    <button class="pri" id="cfc">Copy data for Claude</button>
+  </section>`;
+}
+
+/* ---------- SETUP ---------- */
+function setup(){
+  const s=S.settings;
+  const f=(k,l,ta)=>`<label>${l}${ta?`<textarea data-set="${k}">${esc(s[k])}</textarea>`:`<input data-set="${k}" value="${esc(s[k])}">`}</label>`;
+  V.innerHTML=`
+  <h2>Setup</h2>
+  <div class="banner"><b>These are my assumptions.</b> You left the brief blank, and your other app in this repo suggests you’re a takaful planner, so I built the plan around that. Change anything here and the dashboard and goal update straight away. If your brand, audience or goal is very different, tell me and I’ll rewrite the pillars and posts.</div>
+  <div class="grid g2" style="margin-bottom:22px">
+    <section class="panel"><h3>Brief</h3>
+      ${f('brand','Brand or business name')}${f('what','What you do',1)}${f('audience','Audience',1)}
+      <label>Main goal for 30 days<select data-set="goal">${['Awareness','Followers','Leads','Sales','Community'].map(g=>`<option ${s.goal===g?'selected':''}>${g}</option>`).join('')}</select></label>
+      <div class="grid g2" style="gap:10px"><label>Target number<input data-set="target" inputmode="numeric" value="${esc(s.target)}"></label>${f('metric','Counted as')}</div>
+      ${f('tone','Language and tone',1)}
+      <div class="grid g2" style="gap:10px">${f('time','Time available')}${f('budget','Budget')}</div>
+      <label>Day 1 of the 30 days<input type="date" data-set="start" value="${esc(s.start)}"></label>
+      <p class="note">Times are Malaysia time (MYT, UTC+8). The clock shows your device’s time.</p>
+    </section>
+    <section class="panel"><h3>Accounts</h3>
+      ${['TT','IG','FB','YT'].map(k=>`<label>${PL[k][0]} link<input data-link="${k}" value="${esc(s.links[k])}" placeholder="Optional"></label>`).join('')}
+      <label>WhatsApp Business link (wa.me)<input data-link="WA" value="${esc(s.links.WA)}" placeholder="Optional"></label>
+      <label>Recent results<textarea data-set="recent" placeholder="Optional: followers, average views, enquiries last month">${esc(s.recent)}</textarea></label>
+    </section>
+  </div>
+  <div class="grid g2" style="margin-bottom:22px">
+    <section class="panel"><h3>Weekly time budget, about 5 hours</h3>
+      ${[['Design batch (Canva)',60],['Filming batch',90],['Editing (CapCut)',60],['Captions + scheduling',30],['Inbox, 10 min a day',50],['Weekly review',20]].map(r=>`<div class="row"><span class="t">${r[0]}</span><span class="meta">${r[1]} min</span><span style="flex:0 0 120px" class="bar"><i style="width:${r[1]/90*100}%;background:var(--ink)"></i></span></div>`).join('')}
+      <p class="note">Weeks with a long-form video need about 2 more hours. Week 2 falls over the holidays, so drop the Wednesday post if you need to.</p>
+      <h4>Budget</h4><p>The plan works with RM0: your phone, CapCut, free Canva and the platforms’ own schedulers. If you spend, buy a clip-on lapel mic first, then use RM150 to boost the best post in week 3 as a test.</p>
+    </section>
+    <section class="panel"><h3>Bio drafts</h3>
+      ${[['IG','Bantu keluarga muda faham & pilih takaful ikut bajet 🛡️\nTips kewangan keluarga setiap minggu\n👇 Semakan percuma 15 minit'],['TT','Takaful tanpa jargon. Tips duit keluarga muda 🇲🇾\nKomen SEMAK untuk checklist percuma'],['FB','Perancang takaful untuk keluarga muda di Lembah Klang. Saya kongsi tips kewangan keluarga dan jawab soalan takaful dalam bahasa mudah. PM atau WhatsApp untuk semakan percuma 15 minit.'],['YT','Panduan takaful & kewangan keluarga dalam Bahasa Melayu yang mudah. Video baru setiap minggu.']].map(b=>`<div class="cap" style="margin-bottom:8px"><div class="h"><span class="chip" style="background:${PL[b[0]][1]}">${PL[b[0]][0]}</span><button class="sm" data-bcopy="${esc(b[1])}">Copy</button></div><pre>${esc(b[1])}</pre></div>`).join('')}
+      <p class="note">Check with your company whether bios have to show your registration details.</p>
+    </section>
+  </div>
+  <section class="panel"><h3>Backup</h3>
+    <p>Your data is saved in this browser on this device only. Copy a backup now and then, and paste it here to restore it on another device.</p>
+    <div class="tools"><button class="pri" id="bk">Copy backup</button><button id="rs">Restore from paste</button><button class="red" id="rst">Reset to the starting plan</button></div>
+    <textarea id="rsTxt" placeholder="Paste a backup here, then press Restore from paste" aria-label="Backup to restore"></textarea>
+  </section>`;
+}
+
+/* ---------- dialog ---------- */
+const dlg=document.getElementById('dlg'),dform=document.getElementById('dform');
+function openForm(title,fields,obj,onSave,onDel){
+  dform.innerHTML=`<h3>${esc(title)}</h3>`+fields.map(([k,l,t,o])=>{
+    const v=obj[k]??'';
+    if(t==='textarea')return `<label>${l}<textarea name="${k}">${esc(v)}</textarea></label>`;
+    if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>`<option value="${x}" ${v===x?'selected':''}>${PIL[x]?PIL[x].n:PL[x]?PL[x][0]:x}</option>`).join('')}</select></label>`;
+    if(t==='checks')return `<fieldset style="border:0;padding:0;margin:0 0 10px"><legend class="note">${l}</legend><div style="display:flex;gap:14px;flex-wrap:wrap">${o.map(x=>`<label class="check"><input type="checkbox" name="${k}" value="${x}" ${v.includes(x)?'checked':''}>${PL[x][0]}</label>`).join('')}</div></fieldset>`;
+    if(t==='checkbox')return `<label class="check"><input type="checkbox" name="${k}" ${v?'checked':''}>${l}</label>`;
+    return `<label>${l}<input name="${k}" type="${t||'text'}" value="${esc(v)}"></label>`;
+  }).join('')+`<div class="foot">${onDel?'<button type="button" class="red" id="ddel">Delete</button><span style="flex:1"></span>':''}<button type="button" id="dcan">Cancel</button><button class="pri" id="dok">Save</button></div>`;
+  dform.onsubmit=e=>{e.preventDefault();const fd=new FormData(dform);
+    fields.forEach(([k,,t])=>{obj[k]=t==='checks'?fd.getAll(k):t==='checkbox'?fd.has(k):(fd.get(k)??'')});
+    onSave(obj);dlg.close();save();route();};
+  dform.querySelector('#dcan').onclick=()=>dlg.close();
+  if(onDel)dform.querySelector('#ddel').onclick=()=>{onDel();dlg.close();save();route()};
+  dlg.showModal();
+}
+function openText(title,txt){
+  dform.innerHTML=`<h3>${esc(title)}</h3><textarea style="min-height:260px" readonly>${esc(txt)}</textarea><div class="foot"><button class="pri" id="dok">Done</button></div>`;
+  dform.onsubmit=e=>{e.preventDefault();dlg.close()};
+  dlg.showModal();dform.querySelector('textarea').select();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.approve){const p=S.posts.find(x=>x.id===d.approve);p.status='Approved';save();toast('Approved. Schedule it yourself, then mark it Scheduled');route()}
+  else if(d.day){F={w:'all',s:'all',p:'all',d:d.day};cal()}
+  else if(b.id==='fclr'){F.d='';cal()}
+  else if(b.id==='addp'){const p=P('p'+Date.now(),today(),'20:30','F',['TT','IG','FB','YT'],'Short video','','','','','Idea','');openForm('Add post',postFields,p,o=>S.posts.push(o))}
+  else if(d.edit){const p=S.posts.find(x=>x.id===d.edit);openForm('Edit post',postFields,p,()=>{},()=>{S.posts=S.posts.filter(x=>x!==p)})}
+  else if(d.copy){const[id,k]=d.copy.split('|');copy(W1[id].cap[k])}
+  else if(d.mcopy)copy(S.inbox.find(x=>x.id===d.mcopy).reply);
+  else if(d.tcopy)copy(TPL[+d.tcopy][1]);
+  else if(d.bcopy)copy(d.bcopy);
+  else if(b.id==='addm'){const m={id:'m'+Date.now(),date:today(),pl:'IG',type:'Comment',who:'',msg:'',action:'Reply',status:'New',sens:false,fu:'',reply:''};openForm('Log a message',msgFields,m,o=>S.inbox.push(o))}
+  else if(d.medit){const m=S.inbox.find(x=>x.id===d.medit);openForm('Edit message',msgFields,m,()=>{},()=>{S.inbox=S.inbox.filter(x=>x!==m)})}
+  else if(b.id==='cfc'){const t=S.posts.filter(p=>p.date<=iso(add(pd(today()),7)));copy('Run my weekly review\n\n'+JSON.stringify({today:today(),settings:S.settings,scorecard:S.reviews,posts:S.posts.map(({id,date,pl,format,idea,status,links})=>({id,date,pl,format,idea,status,links})),open_inbox:S.inbox.filter(m=>!['Closed'].includes(m.status)).map(({date,pl,type,msg,status,sens})=>({date,pl,type,msg,status,sens}))},null,1))}
+  else if(b.id==='bk')copy(JSON.stringify(S));
+  else if(b.id==='rs'){try{const x=JSON.parse(document.getElementById('rsTxt').value);if(!x.posts)throw 0;S=x;save();toast('Restored');route()}catch(err){toast('That doesn’t look like a backup')}}
+  else if(b.id==='rst'){if(b.dataset.sure){S=structuredClone(DEF);save();toast('Reset');route()}else{b.dataset.sure=1;b.textContent='Press again to erase your changes'}}
+});
+document.addEventListener('change',e=>{
+  const x=e.target,d=x.dataset;
+  if(d.task){S.tasks.find(t=>t.id===d.task).done=x.checked;save();setTimeout(dash,250);return}
+  if(d.st){S.posts.find(p=>p.id===d.st).status=x.value;save();toast('Status saved');return}
+  if(d.ms){S.inbox.find(m=>m.id===d.ms).status=x.value;save();toast('Status saved');return}
+  if(x.id==='fw'){F.w=x.value;cal()}else if(x.id==='fs'){F.s=x.value;cal()}else if(x.id==='fp'){F.p=x.value;cal()}
+  else if(x.id==='if'){IF=x.value;inbox()}
+  else if(d.met){const[i,k]=d.met.split('|');const v=x.value.trim().replace(/,/g,'');if(v===''||isNaN(+v)){delete S.reviews[i].m[k];x.value=''}else S.reviews[i].m[k]=v;save();review()}
+  else if(d.rv){const[i,k]=d.rv.split('|');S.reviews[i][k]=x.value;save();toast('Saved')}
+  else if(d.set){S.settings[d.set]=d.set==='target'?(+x.value||0):x.value;save();clock();toast('Saved')}
+  else if(d.link){S.settings.links[d.link]=x.value;save();toast('Saved')}
+});
+
+/* ---------- router ---------- */
+const R={dashboard:dash,strategy,calendar:cal,'week-one':week,inbox,review,setup};
+function route(){
+  const h=location.hash.slice(1);const k=R[h]?h:'dashboard';
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k));
+  try{R[k]()}catch(err){V.innerHTML='<p>Something went wrong showing this page. Try Setup → Reset if it keeps happening.</p>';console.error(err)}
+  clock();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();setInterval(clock,30000);
+}
+</script>
+</body>
+</html>

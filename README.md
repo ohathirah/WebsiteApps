@@ -9,3 +9,7 @@
 - Fonts: Inter Tight and Newsreader, under the SIL Open Font License (see `insurance-workbook/fonts/`).
 - All data stays in the browser on the device. Use **More → Download backup** regularly.
 - To run it locally: `cd insurance-workbook && python3 -m http.server`, then open http://localhost:8000.
+
+## Social media command centre
+
+`social-command-centre/index.html` is a one-page planner for TikTok, Instagram, Facebook and YouTube. It has a dashboard, content strategy, a 30-day calendar and tracker, Week 1 scripts and captions, a comment and DM inbox with reply templates, and a weekly scorecard. Times are in MYT. Data stays in the browser, so use **Setup → Copy backup**. To review a week, press **Performance → Copy data for Claude** and paste it with "Run my weekly review".
