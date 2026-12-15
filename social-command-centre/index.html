@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Social media command centre</title>
-<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram, Facebook and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a comment and DM inbox with reply templates, and a weekly performance scorecard. It looks like a control room: steel panels, black header, red alerts.">
+<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram, Facebook and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a comment and DM inbox with reply templates, a content analysis that imports platform exports and shows which pillars, formats, posting times and video lengths get the most views, and a weekly performance scorecard. It looks like a control room: steel panels, black header, red alerts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -121,6 +121,13 @@ dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 2
 dialog::backdrop{background:#000a}
 dialog form{padding:18px}
 dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.br{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 3.2em;gap:10px;align-items:center;padding:6px 0}
+.br.few{opacity:.6}
+.bt{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bt i{display:block;height:100%;background:var(--red);border-radius:4px}
+.br b{text-align:end;font:600 15px "Inter Tight"}
+.tag{font:600 13px Inter;padding:3px 8px;border-radius:6px;flex:0 0 auto;min-width:5.5em;text-align:center}
+.t-Repeat{background:light-dark(#e3f1e8,#1d3326);color:var(--green)}.t-Adjust{background:light-dark(#fdf0dc,#3a2e17);color:#b7791f}.t-Try{background:light-dark(#fde9e7,#3a1f1d);color:var(--red)}
 .toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;background:var(--head);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -146,6 +153,7 @@ dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margi
     <a href="#calendar">Calendar &amp; tracker</a>
     <a href="#week-one">Week 1 ready</a>
     <a href="#inbox">Inbox</a>
+    <a href="#analysis">Analysis</a>
     <a href="#review">Performance</a>
     <a href="#setup">Setup</a>
   </nav>
@@ -572,7 +580,7 @@ function openForm(title,fields,obj,onSave,onDel){
   dform.innerHTML=`<h3>${esc(title)}</h3>`+fields.map(([k,l,t,o])=>{
     const v=obj[k]??'';
     if(t==='textarea')return `<label>${l}<textarea name="${k}">${esc(v)}</textarea></label>`;
-    if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>`<option value="${x}" ${v===x?'selected':''}>${PIL[x]?PIL[x].n:PL[x]?PL[x][0]:x}</option>`).join('')}</select></label>`;
+    if(t==='select')return `<label>${l}<select name="${k}">${o.map(x=>`<option value="${x}" ${v===x?'selected':''}>${PIL[x]?PIL[x].n:PL[x]?PL[x][0]:x==='U'?'Unsorted':x}</option>`).join('')}</select></label>`;
     if(t==='checks')return `<fieldset style="border:0;padding:0;margin:0 0 10px"><legend class="note">${l}</legend><div style="display:flex;gap:14px;flex-wrap:wrap">${o.map(x=>`<label class="check"><input type="checkbox" name="${k}" value="${x}" ${v.includes(x)?'checked':''}>${PL[x][0]}</label>`).join('')}</div></fieldset>`;
     if(t==='checkbox')return `<label class="check"><input type="checkbox" name="${k}" ${v?'checked':''}>${l}</label>`;
     return `<label>${l}<input name="${k}" type="${t||'text'}" value="${esc(v)}"></label>`;
@@ -623,8 +631,215 @@ document.addEventListener('change',e=>{
   else if(d.link){S.settings.links[d.link]=x.value;save();toast('Saved')}
 });
 
+/* ---------- ANALYSIS ---------- */
+const FMT=['Short video','Carousel','Image','Text','Long video','Story','Live'];
+const NUMF=['dur','views','likes','com','shr','sav','watch','fol'];
+const AN_FIELDS=[['date','Date','date'],['time','Time (MYT)','time'],['pl','Platform','select',ALL],['fmt','Format','select',FMT],['pil','Pillar','select',[...Object.keys(PIL),'U']],['title','Title or caption'],['dur','Length (seconds)','number'],['views','Views (or reach for photo and text posts)','number'],['likes','Likes or reactions','number'],['com','Comments','number'],['shr','Shares','number'],['sav','Saves (leave empty if the platform doesn’t show them)','number'],['watch','Average watch time (seconds)','number'],['fol','Followers gained','number'],['link','Link']];
+const fixNums=o=>{NUMF.forEach(f=>{const v=o[f];o[f]=v===''||v==null||isNaN(+v)?null:+v})};
+DEF.an={sample:true,rows:[
+ ['2026-10-20','20:45','TT','Short video','K','Kalau suami tak balik rumah esok…',38,48200,2100,186,640,410,21,210],
+ ['2026-10-24','13:10','TT','Short video','F','Medical card mahal sangat?',42,6100,210,34,18,40,14,12],
+ ['2026-10-29','21:00','TT','Short video','A','Day in my life perancang takaful',28,3900,260,22,9,11,12,35],
+ ['2026-11-03','20:30','TT','Short video','F','3 mitos takaful yang ramai percaya',33,15400,780,95,160,220,19,64],
+ ['2026-11-08','10:15','TT','Short video','D','Gaji RM3k, simpan berapa?',36,22800,1150,140,410,690,20,88],
+ ['2026-11-14','20:40','TT','Short video','K','Senario: masuk wad tanpa medical card',41,61300,2900,260,980,720,24,260],
+ ['2026-11-19','12:30','TT','Short video','F','Apa itu hibah? (explainer panjang)',75,4300,150,18,12,60,18,9],
+ ['2026-11-25','21:15','TT','Short video','A','Jawab komen: takaful scam ke?',31,18900,920,310,120,90,17,70],
+ ['2026-12-01','20:30','TT','Short video','D','Bajet hujung tahun: 3 kesilapan',29,12800,610,48,200,380,16,41],
+ ['2026-12-08','20:45','TT','Short video','F','Takaful vs insurans 45 saat',45,9800,420,61,70,150,18,30],
+ ['2026-10-21','20:30','IG','Short video','K','Kalau suami tak balik rumah esok…',38,9400,520,41,160,210,17,48],
+ ['2026-10-26','12:30','IG','Carousel','D','5 cara bina duit kecemasan',null,5200,310,22,140,610,null,30],
+ ['2026-11-02','20:00','IG','Short video','A','Kenali saya: kenapa saya jadi perancang',52,2600,240,38,6,12,14,22],
+ ['2026-11-09','12:30','IG','Carousel','F','Medical card: istilah yang perlu tahu',null,4100,260,19,95,540,null,26],
+ ['2026-11-15','20:45','IG','Short video','K','Senario: masuk wad tanpa medical card',41,14200,760,64,310,280,20,85],
+ ['2026-11-23','09:00','IG','Short video','F','Apa itu hibah? (explainer panjang)',75,1900,90,8,10,40,15,4],
+ ['2026-11-30','12:30','IG','Carousel','D','Bajet keluarga gaji RM5k',null,6800,420,35,230,880,null,44],
+ ['2026-12-06','20:30','IG','Short video','D','Bajet hujung tahun: 3 kesilapan',29,5600,300,25,85,190,15,21],
+ ['2026-10-22','21:00','FB','Text','A','Soalan: dah ada duit kecemasan?',null,3100,85,142,12,null,null,6],
+ ['2026-11-04','20:30','FB','Short video','K','Kalau suami tak balik rumah esok…',38,12600,430,88,290,null,18,40],
+ ['2026-11-16','21:00','FB','Short video','K','Senario: masuk wad tanpa medical card',41,18400,610,120,520,null,21,55],
+ ['2026-11-27','12:00','FB','Image','F','Poster: manfaat medical card',null,900,22,3,2,null,null,0],
+ ['2026-12-04','21:00','FB','Text','A','Pengalaman buat tuntutan?',null,4200,110,205,18,null,null,9],
+ ['2026-11-06','20:00','YT','Short video','F','3 mitos takaful #shorts',33,3200,95,8,4,null,17,11],
+ ['2026-11-20','20:00','YT','Long video','F','Takaful untuk pemula (14 min)',840,640,38,14,6,null,245,19],
+ ['2026-12-02','20:00','YT','Short video','K','Senario: masuk wad tanpa medical card #shorts',41,7800,240,22,30,null,22,28]
+].map((r,i)=>({id:'s'+i,date:r[0],time:r[1],pl:r[2],fmt:r[3],pil:r[4],title:r[5],dur:r[6],views:r[7],likes:r[8],com:r[9],shr:r[10],sav:r[11],watch:r[12],fol:r[13],link:''}))};
+if(!S.an)S.an=structuredClone(DEF.an);
+
+let AF={pl:'all',days:'all'};
+const med=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+const n0=v=>+v||0;
+const kf=v=>v==null?'—':v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+'M':v>=1e4?Math.round(v/1e3)+'K':v>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'K':String(Math.round(v));
+const pc=v=>v==null?'—':(v*100).toFixed(v<.1?1:0)+'%';
+const xf=v=>v.toFixed(1)+'×';
+const slot=t=>{if(!t)return null;const h=+String(t).split(':')[0];if(isNaN(h))return null;return h<6?'Late night (10pm–6am)':h<11?'Morning (6–11am)':h<15?'Midday (11am–3pm)':h<19?'Afternoon (3–7pm)':h<22?'Evening (7–10pm)':'Late night (10pm–6am)'};
+const lenB=d=>!d?null:d<20?'Under 20s':d<=40?'20–40s':d<=60?'41–60s':d<=180?'1–3 min':'Over 3 min';
+const rate=(a,f)=>{const b=a.filter(r=>r[f]!=null&&r.views);const v=b.reduce((s,r)=>s+r.views,0);return b.length&&v?b.reduce((s,r)=>s+r[f],0)/v:null};
+const ret=a=>{const b=a.filter(r=>r.watch&&r.dur);return b.length?b.reduce((s,r)=>s+Math.min(1,r.watch/r.dur),0)/b.length:null};
+function anRows(){const t=pd(today());
+  const rows=S.an.rows.filter(r=>r.views&&(AF.pl==='all'||r.pl===AF.pl)&&(AF.days==='all'||(t-pd(r.date))/864e5<=+AF.days));
+  const m={};ALL.forEach(p=>m[p]=med(rows.filter(r=>r.pl===p).map(r=>r.views)));
+  return rows.map(r=>({...r,idx:m[r.pl]?r.views/m[r.pl]:0,er:(n0(r.likes)+n0(r.com)+n0(r.shr)+n0(r.sav))/r.views}))}
+function grp(rows,key){const g={};rows.forEach(r=>{const k=key(r);if(k==null)return;(g[k]=g[k]||[]).push(r)});
+  return Object.entries(g).map(([k,a])=>{const v=a.reduce((s,r)=>s+r.views,0);return {k,n:a.length,idx:a.reduce((s,r)=>s+r.idx,0)/a.length,views:med(a.map(r=>r.views)),er:a.reduce((s,r)=>s+r.er,0)/a.length,save:rate(a,'sav'),share:rate(a,'shr'),com:rate(a,'com'),fol:v?a.reduce((s,r)=>s+n0(r.fol),0)/v*1000:0,ret:ret(a)}})}
+const pilName=k=>PIL[k]?PIL[k].n:'Unsorted';
+function insights(R){
+  const out=[];
+  const P=grp(R,r=>r.pil).filter(g=>g.n>=2&&PIL[g.k]).sort((a,b)=>b.idx-a.idx);
+  if(P.length){const b=P[0];out.push(['Repeat',`${pilName(b.k)} is your strongest pillar. Its posts get ${xf(b.idx)} your usual views (${b.n} posts). Make it at least 2 of your weekly posts.`]);
+    const w=P.at(-1);if(P.length>1&&w.idx<.8)out.push(['Adjust',`${pilName(w.k)} gets only ${xf(w.idx)} your usual views. Keep some for trust, but post it less often and open with a sharper hook or a question.`]);}
+  const sv=grp(R,r=>r.pil).filter(g=>g.n>=2&&g.save!=null&&PIL[g.k]).sort((a,b)=>b.save-a.save)[0];
+  if(sv)out.push(['Repeat',`${pilName(sv.k)} gets the most saves (${pc(sv.save)} of views). Saves tell the platform a post is useful, so turn more of these topics into carousels.`]);
+  const fm=grp(R,r=>r.fmt).filter(g=>g.n>=2).sort((a,b)=>b.idx-a.idx);
+  if(fm.length>1&&fm.at(-1).idx<.6)out.push(['Adjust',`${fm.at(-1).k} posts get just ${xf(fm.at(-1).idx)} your usual views. Turn these into a short video or a carousel instead.`]);
+  const T=grp(R,r=>slot(r.time)).filter(g=>g.n>=2).sort((a,b)=>b.idx-a.idx);
+  if(T.length>1)out.push(['Repeat',`Posts in the ${T[0].k.toLowerCase()} slot do best (${xf(T[0].idx)}). ${T.at(-1).k} is the weakest (${xf(T.at(-1).idx)}).`]);
+  const L=grp(R.filter(r=>r.fmt==='Short video'),r=>lenB(r.dur)).filter(g=>g.n>=2).sort((a,b)=>b.idx-a.idx);
+  if(L.length>1)out.push(['Adjust',`Short videos of ${L[0].k} perform best (${xf(L[0].idx)}). Those of ${L.at(-1).k} get ${xf(L.at(-1).idx)}, so cut them shorter.`]);
+  const lo=R.filter(r=>r.watch&&r.dur&&r.dur<=180&&r.watch/r.dur<.4).sort((a,b)=>a.watch/a.dur-b.watch/b.dur);
+  if(lo.length)out.push(['Adjust',`${lo.length} video${lo.length>1?'s':''} hold viewers for under 40% of their length, the worst being “${lo[0].title}” (${pc(lo[0].watch/lo[0].dur)}). Drop the intro and show the point in the first 2 seconds.`]);
+  const C=R.filter(r=>r.views>=500&&r.com!=null).sort((a,b)=>b.com/b.views-a.com/a.views)[0];
+  if(C)out.push(['Try',`“${C.title}” on ${PL[C.pl][0]} sparked the most conversation (${(C.com/C.views*1000).toFixed(0)} comments per 1,000 views). This is where leads start: post a question like it every week and move the replies into DMs.`]);
+  const F=grp(R,r=>r.pl).filter(g=>g.n>=2).sort((a,b)=>b.fol-a.fol)[0];
+  if(F&&F.fol)out.push(['Try',`${PL[F.k][0]} gives you the most followers per view (${F.fol.toFixed(1)} per 1,000 views). Put your follow call to action there.`]);
+  const B=R.filter(r=>r.idx>=2).sort((a,b)=>b.idx-a.idx);
+  if(B.length)out.push(['Try',`Remake your breakout. “${B[0].title}” got ${xf(B[0].idx)} your usual views on ${PL[B[0].pl][0]}. Film a part 2, or the same idea with a new scenario.`]);
+  return out;
+}
+function barList(title,note,list,lab){
+  const mx=Math.max(...list.map(g=>g.idx),1);
+  return `<section class="panel"><h3>${title}</h3><p class="note">${note}</p>${list.length?list.sort((a,b)=>b.idx-a.idx).map(g=>`<div class="br ${g.n<2?'few':''}"><span class="bl">${esc(lab?lab(g.k):g.k)}<span class="note"> · ${g.n} post${g.n>1?'s':''}</span></span><span class="bt"><i style="width:${g.idx/mx*100}%;${g.idx>=1?'':'background:var(--mute)'}"></i></span><b>${xf(g.idx)}</b></div>`).join(''):'<p class="empty">Not enough data.</p>'}</section>`;
+}
+let IM=null;
+function analysis(){
+  if(!S.an)S.an={sample:false,rows:[]};
+  const R=anRows();
+  const P=grp(R,r=>r.pil).filter(g=>g.n>=2&&PIL[g.k]).sort((a,b)=>b.idx-a.idx);
+  const head=R.length<3?'Import your posts to see what works':P.length?`${pilName(P[0].k)} posts get ${xf(P[0].idx)} your usual views`:'Your content at a glance';
+  const tv=R.reduce((s,r)=>s+r.views,0),fl=R.reduce((s,r)=>s+n0(r.fol),0);
+  const ins=insights(R);
+  const top=R.slice().sort((a,b)=>b.idx-a.idx).slice(0,10);
+  const pls=grp(R,r=>r.pl);
+  V.innerHTML=`
+  ${S.an.sample?`<div class="banner"><b>Sample data.</b> These 26 posts are made up to show how the analysis works. They are not your results. Import your own exports below, or send me your account links and exports in the chat, and the sample is cleared on your first import.</div>`:''}
+  <p class="note" style="margin:0">Content analysis${R.length?' · '+R.length+' posts':''}</p>
+  <h2>${esc(head)}</h2>
+  <p class="lede">Every platform has a different scale, so each post is compared with your typical (median) post on the same platform. 1.0× is normal for you, and 2.0× is double.</p>
+  <div class="tools">
+    <label>Platform<select id="afp"><option value="all">All platforms</option>${ALL.map(k=>`<option value="${k}" ${AF.pl===k?'selected':''}>${PL[k][0]}</option>`).join('')}</select></label>
+    <label>Period<select id="afd">${[['all','All time'],['30','Last 30 days'],['60','Last 60 days'],['90','Last 90 days']].map(o=>`<option value="${o[0]}" ${AF.days===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <button id="tojump">Import data</button>
+    <button id="ancl">Copy for Claude</button>
+  </div>
+  <div class="grid g4" style="margin-bottom:18px">
+    <section class="panel kpi"><span class="note">Total views</span><b>${kf(tv)}</b><span class="note">${R.length} posts</span></section>
+    <section class="panel kpi"><span class="note">Typical post (median)</span><b>${kf(med(R.map(r=>r.views)))}</b><span class="note">${pls.map(g=>PL[g.k][0]+' '+kf(g.views)).join(' · ')||'—'}</span></section>
+    <section class="panel kpi"><span class="note">Engagement rate</span><b>${R.length?pc(R.reduce((s,r)=>s+r.er,0)/R.length):'—'}</b><span class="note">likes + comments + shares + saves ÷ views</span></section>
+    <section class="panel kpi"><span class="note">Followers gained</span><b>${kf(fl)}</b><span class="note">${tv?(fl/tv*1000).toFixed(1)+' per 1,000 views':'—'}</span></section>
+  </div>
+  <section class="panel" style="margin-bottom:18px"><h3>What the numbers say</h3>
+    ${ins.length?['Repeat','Adjust','Try'].map(t=>ins.filter(i=>i[0]===t).map(i=>`<div class="row"><span class="tag t-${t}">${t==='Try'?'Try next':t}</span><span class="t">${esc(i[1])}</span></div>`).join('')).join(''):'<p class="empty">Import at least 6 posts to get findings.</p>'}
+  </section>
+  <section class="panel scroll" style="margin-bottom:18px;padding:8px 12px"><h3 style="margin:8px 0">Top 10 posts</h3>
+    <table><thead><tr><th>Post</th><th>Pillar · format</th><th>Views</th><th>vs usual</th><th>Engagement</th><th>Saves</th><th>Shares</th><th>Watched</th></tr></thead><tbody>
+    ${top.map(r=>`<tr><td><span class="chip" style="background:${PL[r.pl][1]}">${r.pl}</span> <b>${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</b><br><span class="note">${fd(r.date)}${r.time?' · '+esc(r.time):''}</span></td><td>${esc(pilName(r.pil))}<br><span class="note">${esc(r.fmt)}${r.dur?' · '+r.dur+'s':''}</span></td><td>${kf(r.views)}</td><td><b style="color:${r.idx>=2?'var(--red)':'inherit'}">${xf(r.idx)}</b></td><td>${pc(r.er)}</td><td>${r.sav==null?'<span class="nd">n/a</span>':pc(r.sav/r.views)}</td><td>${r.shr==null?'<span class="nd">n/a</span>':pc(r.shr/r.views)}</td><td>${r.watch&&r.dur?pc(Math.min(1,r.watch/r.dur)):'<span class="nd">n/a</span>'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No posts yet.</td></tr>'}
+    </tbody></table></section>
+  <div class="grid g2" style="margin-bottom:18px">
+    ${barList('Pillar','Average views vs your usual. Grey means below normal.',grp(R,r=>r.pil),pilName)}
+    ${barList('Format','Short video, carousel, text and so on',grp(R,r=>r.fmt))}
+    ${barList('Time posted (MYT)','When the post went live',grp(R,r=>slot(r.time)))}
+    ${barList('Video length','Short videos only',grp(R.filter(r=>r.fmt==='Short video'),r=>lenB(r.dur)))}
+    ${barList('Day of week','Mon to Sun',grp(R,r=>DOW[pd(r.date).getDay()]))}
+    <section class="panel"><h3>Saves, shares and comments by pillar</h3><p class="note">Out of every 100 views. Saves are useful content, shares spread it, comments start leads.</p>
+      <table><thead><tr><th>Pillar</th><th>Saves</th><th>Shares</th><th>Comments</th></tr></thead><tbody>
+      ${grp(R,r=>r.pil).map(g=>`<tr><td>${esc(pilName(g.k))}</td><td>${pc(g.save)}</td><td>${pc(g.share)}</td><td>${pc(g.com)}</td></tr>`).join('')}
+      </tbody></table></section>
+  </div>
+  <section class="panel" id="import" style="margin-bottom:18px"><h3>Import your data</h3>
+    <div class="grid g2">
+      <div>
+        <p><b>Instagram and Facebook:</b> Meta Business Suite → Insights → Content → Export data → CSV.</p>
+        <p><b>YouTube:</b> YouTube Studio → Analytics → Advanced mode → Content tab → Export → CSV.</p>
+        <p><b>TikTok:</b> TikTok Studio on a computer → Analytics → Download data. If you get an .xlsx file, open it and save it as CSV, or copy the rows and paste them here.</p>
+        <p class="note">No export? Press Add one post and type in the numbers from each post’s insights, or send me screenshots in the chat.</p>
+      </div>
+      <div>
+        <label>These posts are from<select id="imp">${ALL.map(k=>`<option value="${k}" ${IM&&IM.pl===k?'selected':''}>${PL[k][0]}</option>`).join('')}</select></label>
+        <label>CSV file<input type="file" id="imf" accept=".csv,.tsv,.txt,text/csv"></label>
+        <label>Or paste rows, including the header row<textarea id="imt" placeholder="Copy from Excel, Sheets or the CSV and paste here"></textarea></label>
+        <div class="tools"><button id="imr">Read pasted data</button><button id="anadd">Add one post</button></div>
+      </div>
+    </div>
+    <div id="immap">${IM?mapUI():''}</div>
+  </section>
+  <section class="panel scroll" style="padding:8px 12px"><h3 style="margin:8px 0">All posts (${S.an.rows.length})</h3>
+    <table><thead><tr><th>Date</th><th>Post</th><th>Pillar</th><th>Format</th><th>Views</th><th></th></tr></thead><tbody>
+    ${S.an.rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<tr><td>${fd(r.date)}</td><td><span class="chip" style="background:${PL[r.pl][1]}">${r.pl}</span> ${esc(r.title)}</td><td>${esc(pilName(r.pil))}</td><td>${esc(r.fmt)}</td><td>${kf(r.views)}</td><td><button class="sm" data-aedit="${r.id}">Edit</button></td></tr>`).join('')}
+    </tbody></table>
+    ${S.an.rows.length?'<div class="tools" style="margin-top:12px"><button class="red" id="anclr">Delete all posts</button></div>':''}
+  </section>`;
+}
+/* import */
+const SYN={watch:['average view duration','average watch time','avg. watch time','avg watch time','average time watched'],dur:['duration','video duration','length','video length'],fol:['subscribers','subscribers gained','followers gained','new followers','follows','followers'],link:['permalink','video link','link','url'],fmt:['post type','content type','type','format'],sav:['saves','favorites','favourites','added to favorites'],shr:['shares'],com:['comments','comments added'],likes:['likes','reactions'],views:['video views','views','plays','reach','impressions'],date:['publish time','video publish time','post time','date posted','create time','created time','date'],title:['video title','title','description','caption','message','post']};
+const FL={date:'Date / time',title:'Title or caption',fmt:'Post type',views:'Views',likes:'Likes',com:'Comments',shr:'Shares',sav:'Saves',watch:'Avg watch time',dur:'Length',fol:'Followers gained',link:'Link'};
+function csvParse(t){t=t.replace(/^﻿/,'');const d=(t.split('\n')[0].includes('\t'))?'\t':',';const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"'&&f==='')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
+function guessMap(h){const n=h.map(x=>x.trim().toLowerCase()),used=new Set(),m={};
+  for(const pass of [0,1])for(const f of Object.keys(SYN)){if(m[f]!=null)continue;for(const s of SYN[f]){const i=n.findIndex((x,j)=>!used.has(j)&&(pass?s.length>4&&x.includes(s):x===s));if(i>=0){m[f]=i;used.add(i);break}}}
+  return m}
+function loadTable(t){const rows=csvParse(t);if(rows.length<2){toast('Need a header row and at least one post');return}
+  let hi=rows.findIndex(r=>r.filter(x=>x.trim()).length>=3);if(hi<0)hi=0;
+  IM={pl:document.getElementById('imp').value,h:rows[hi],data:rows.slice(hi+1),dmy:'md'};IM.map=guessMap(IM.h);
+  document.getElementById('immap').innerHTML=mapUI();document.getElementById('immap').scrollIntoView({block:'start'})}
+function mapUI(){return `<h4>Check the columns (${IM.data.length} rows found)</h4><p class="note">I guessed which column is which. Fix any wrong ones. Only Date and Views are required.</p>
+  <div class="grid g4" style="gap:8px">${Object.keys(FL).map(f=>`<label>${FL[f]}<select data-map="${f}"><option value="">— none</option>${IM.h.map((x,i)=>`<option value="${i}" ${IM.map[f]===i?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`).join('')}
+  <label>Dates like 03/11/2026 mean<select id="imdmy"><option value="md">Month/Day (Meta)</option><option value="dm" ${IM.dmy==='dm'?'selected':''}>Day/Month</option></select></label></div>
+  <div class="tools" style="margin-top:10px"><button class="pri" id="imgo">Import ${IM.data.length} rows as ${PL[IM.pl][0]}</button><button id="imx">Cancel</button></div>`}
+const numP=v=>{if(v==null)return null;let s=String(v).trim().replace(/,/g,'');if(!s||s==='-'||s==='--')return null;const m=s.match(/^(-?[\d.]+)\s*([kKmM])?/);if(!m)return null;return +m[1]*(m[2]?(/k/i.test(m[2])?1e3:1e6):1)};
+const durP=v=>{if(v==null)return null;const s=String(v).trim();if(/^\d+(:\d+){1,2}$/.test(s))return s.split(':').reduce((a,x)=>a*60+ +x,0);return numP(s)};
+function dtP(v,dmy){let s=String(v||'').trim();if(!s)return null;let d=null,tm='';
+  const t=s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?/);if(t){let h=+t[1];if(t[3]){const p=/p/i.test(t[3]);if(p&&h<12)h+=12;if(!p&&h===12)h=0}tm=String(h).padStart(2,'0')+':'+t[2]}
+  let m;
+  if(/^\d{10}$/.test(s)){const x=new Date(+s*1000);d=x;tm=String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')}
+  else if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))d=new Date(+m[1],m[2]-1,+m[3]);
+  else if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;if(a>12)dmy='dm';else if(b>12)dmy='md';d=dmy==='dm'?new Date(y,b-1,a):new Date(y,a-1,b)}
+  else{const x=new Date(s.replace(/\s+[A-Z]{2,4}$/,''));if(!isNaN(x))d=new Date(x.getFullYear(),x.getMonth(),x.getDate())}
+  return d&&!isNaN(d)?{date:iso(d),time:tm}:null}
+const KW={K:['senario','kisah','kalau','cerita','story','andai','bayangkan'],D:['duit','bajet','budget','gaji','hutang','simpan','kewangan','belanja','saving'],A:['sehari','day in','behind','kenali','tanya','q&a','vlog','jawab komen','pengalaman'],F:['takaful','insurans','medical','caruman','hibah','polisi','claim','tuntutan','mitos','pelan']};
+const pilG=t=>{t=String(t||'').toLowerCase();for(const k of ['K','D','A','F'])if(KW[k].some(w=>t.includes(w)))return k;return 'U'};
+const fmtG=(s,pl,dur)=>{s=String(s||'').toLowerCase();if(/carousel|album|multi/.test(s))return 'Carousel';if(/photo|image/.test(s))return 'Image';if(/status|text|link/.test(s))return 'Text';if(/live/.test(s))return 'Live';if(/story/.test(s))return 'Story';
+  if(pl==='YT'){if(/short/.test(s))return 'Short video';return dur&&dur<=180?'Short video':'Long video'}return 'Short video'};
+function doImport(){const g=f=>r=>IM.map[f]==null||IM.map[f]===''?null:r[IM.map[f]];let n=0,sk=0;
+  if(IM.map.date==null||IM.map.views==null){toast('Choose the Date and Views columns first');return}
+  if(S.an.sample){S.an.rows=[];S.an.sample=false}
+  IM.data.forEach((r,i)=>{const dt=dtP(g('date')(r),IM.dmy),views=numP(g('views')(r)),title=String(g('title')(r)||'').trim().slice(0,160);
+    if(!dt||views==null||/^total/i.test(title)){sk++;return}
+    const dur=durP(g('dur')(r));
+    const o={id:'i'+Date.now()+'_'+i,date:dt.date,time:dt.time,pl:IM.pl,fmt:fmtG(g('fmt')(r),IM.pl,dur),pil:pilG(title),title:title||'(no caption)',dur,views,likes:numP(g('likes')(r)),com:numP(g('com')(r)),shr:numP(g('shr')(r)),sav:numP(g('sav')(r)),watch:durP(g('watch')(r)),fol:numP(g('fol')(r)),link:String(g('link')(r)||'').trim()};
+    const ex=S.an.rows.findIndex(x=>x.pl===o.pl&&x.date===o.date&&x.title===o.title);if(ex>=0){o.id=S.an.rows[ex].id;S.an.rows[ex]=o}else S.an.rows.push(o);n++});
+  IM=null;save();toast(`Imported ${n} posts${sk?`, skipped ${sk} rows without a date or views`:''}`);analysis()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='tojump')document.getElementById('import').scrollIntoView({block:'start'});
+  else if(b.id==='imr'){const t=document.getElementById('imt').value;if(t.trim())loadTable(t);else toast('Paste some rows first')}
+  else if(b.id==='imgo')doImport();
+  else if(b.id==='imx'){IM=null;document.getElementById('immap').innerHTML=''}
+  else if(b.id==='anadd'){const o={id:'a'+Date.now(),date:today(),time:'20:30',pl:'TT',fmt:'Short video',pil:'U',title:'',dur:null,views:null,likes:null,com:null,shr:null,sav:null,watch:null,fol:null,link:''};openForm('Add one post',AN_FIELDS,o,x=>{fixNums(x);if(S.an.sample){S.an.rows=[];S.an.sample=false}S.an.rows.push(x)})}
+  else if(b.dataset.aedit){const o=S.an.rows.find(x=>x.id===b.dataset.aedit);openForm('Edit post',AN_FIELDS,o,fixNums,()=>{S.an.rows=S.an.rows.filter(x=>x!==o)})}
+  else if(b.id==='anclr'){if(b.dataset.sure){S.an.rows=[];S.an.sample=false;save();analysis()}else{b.dataset.sure=1;b.textContent='Press again to delete all posts'}}
+  else if(b.id==='ancl'){const R=anRows();copy('Analyse my social media content\n\n'+JSON.stringify({sample:S.an.sample,findings:insights(R).map(i=>i[0]+': '+i[1]),posts:R.map(({date,time,pl,fmt,pil,title,dur,views,likes,com,shr,sav,watch,fol,idx})=>({date,time,pl,fmt,pillar:pilName(pil),title,dur,views,likes,com,shr,sav,watch,fol,vs_usual:+idx.toFixed(2)}))},null,1))}
+});
+document.addEventListener('change',e=>{const x=e.target;
+  if(x.id==='afp'){AF.pl=x.value;analysis()}else if(x.id==='afd'){AF.days=x.value;analysis()}
+  else if(x.id==='imp'&&IM){IM.pl=x.value;document.getElementById('immap').innerHTML=mapUI()}
+  else if(x.id==='imdmy'&&IM)IM.dmy=x.value;
+  else if(x.dataset.map&&IM){IM.map[x.dataset.map]=x.value===''?null:+x.value}
+  else if(x.id==='imf'&&x.files[0]){x.files[0].text().then(loadTable).catch(()=>toast('Couldn’t read that file. Save it as CSV and try again'))}
+});
+
 /* ---------- router ---------- */
-const R={dashboard:dash,strategy,calendar:cal,'week-one':week,inbox,review,setup};
+const R={analysis,dashboard:dash,strategy,calendar:cal,'week-one':week,inbox,review,setup};
 function route(){
   const h=location.hash.slice(1);const k=R[h]?h:'dashboard';
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k));
