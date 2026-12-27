@@ -1,5 +1,5 @@
 // Rangkaian dahulu, cache jika tiada internet. Hanya sentuh cache milik app ini.
-const CACHE = 'resit-drive-v1';
+const CACHE = 'resit-drive-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'config.js', 'store.js', 'pdf.js', 'drive.js', 'app.js', 'manifest.webmanifest',
   'icons/resit.svg', 'icons/resit-180.png', 'icons/resit-192.png', 'icons/resit-512.png', 'fonts/inter-tight.woff2', 'fonts/newsreader.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
