@@ -9,3 +9,12 @@
 - Fonts: Inter Tight and Newsreader, under the SIL Open Font License (see `insurance-workbook/fonts/`).
 - All data stays in the browser on the device. Use **More → Download backup** regularly.
 - To run it locally: `cd insurance-workbook && python3 -m http.server`, then open http://localhost:8000.
+
+## Resit Saya (receipts to Google Drive)
+
+`resit-drive/` is a web app that turns receipt photos into PDFs and files them in Google Drive, as `Resit Saya / <folder> / 2026-12-27_Petronas_RM50.00.pdf`.
+
+- PDFs are made in the browser. There is no server. Receipts wait on the device until they reach Drive.
+- It uses the `drive.file` permission, so it sees only files it created itself. PDFs added to the folders by hand in Drive do not appear in the app.
+- It needs a Google OAuth Client ID (type: Web application). The steps are in the app under **Tetapan**. Enter the ID there on each device, or once in `resit-drive/config.js`. Never add a client secret.
+- To run it locally: `cd resit-drive && python3 -m http.server`, then open http://localhost:8000.

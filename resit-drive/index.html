@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Resit Saya</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Resit Saya">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/resit.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/resit-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="main"></main>
+
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="galleryInput" accept="image/*" multiple hidden>
+
+  <dialog id="receiptDialog" aria-labelledby="receiptTitle">
+    <form id="receiptForm" novalidate>
+      <h2 id="receiptTitle">Resit baru</h2>
+      <div id="pageArea">
+        <div id="pages" class="pages"></div>
+        <div class="row">
+          <button type="button" class="btn" data-act="camera">Ambil gambar</button>
+          <button type="button" class="btn" data-act="gallery">Pilih gambar</button>
+        </div>
+        <label class="check"><input type="checkbox" id="scan"> <span>Jelaskan tulisan (hitam putih)</span></label>
+        <label class="check" id="splitRow"><input type="checkbox" id="split"> <span>Setiap gambar ialah resit berasingan</span></label>
+      </div>
+      <label class="field">Folder <select id="rFolder"></select></label>
+      <label class="field">Nama kedai <input id="rMerchant" autocomplete="off" maxlength="60" placeholder="Contoh: Petronas"></label>
+      <div class="pair">
+        <label class="field">Tarikh resit <input type="date" id="rDate" required></label>
+        <label class="field">Jumlah (RM) <input id="rAmount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      </div>
+      <p class="filename" id="rName"></p>
+      <p class="error" id="rError" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="btn quiet" data-act="close">Batal</button>
+        <button type="submit" class="btn primary" id="rSave">Simpan PDF</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="folderDialog" aria-labelledby="folderTitle">
+    <form id="folderForm" novalidate>
+      <h2 id="folderTitle">Folder baru</h2>
+      <label class="field">Nama folder <input id="fName" autocomplete="off" maxlength="60"></label>
+      <p class="error" id="fError" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="btn quiet" data-act="close">Batal</button>
+        <button type="submit" class="btn primary">Simpan folder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="pdf.js"></script>
+  <script src="drive.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
