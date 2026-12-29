@@ -1,4 +1,4 @@
-// Shared by both Drive connections: bring the device's list in line with what Drive holds.
+// Bring the device's list in line with what Drive holds.
 const GRACE = 2 * 60 * 1000; // fresh changes may take a moment to show up in Drive's listings
 const recent = x => Date.now() - (x?.syncedAt || 0) < GRACE;
 const trashedIds = new Set();

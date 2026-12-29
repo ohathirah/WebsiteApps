@@ -12,11 +12,9 @@
 
 ## My Receipts (receipt photos to Google Drive)
 
-`receipts/` is a web app that turns receipt photos into PDFs and files them in Google Drive, as `My Receipts / <folder> / 2026-12-27_Petronas_RM50.00.pdf`. PDFs are made in the browser, and receipts wait on the device until they reach Drive.
+`receipts/` is a stand-alone web app that turns receipt photos into PDFs and files them in Google Drive, as `2027 Receipts / <folder> / 2027-01-05_Petronas_RM50.00.pdf`. PDFs are made in the browser, there is no server, and receipts wait on the device until they reach Drive.
 
-There are two ways to connect to Drive:
-
-- **On claude.ai** (`drive-claude.js`): uses the viewer's own Google Drive connector, with no set-up. Build it with `python3 receipts/build-claude.py OUTPUT_DIR`.
-- **On your own website** (`drive.js`): needs a Google OAuth Client ID (type: Web application). The steps are on the app's **Setup** screen. Enter the ID there on each device, or once in `receipts/config.js`. Never add a client secret. This version uses the `drive.file` permission, so it sees only files it created itself.
-
-To run it locally: `cd receipts && python3 -m http.server`, then open http://localhost:8000.
+- It needs a Google OAuth Client ID (type: Web application). The steps are on the app's **Setup** screen. Enter the ID there on each device, or once in `receipts/config.js`. Never add a client secret.
+- It uses the `drive.file` permission, so it sees only files it created itself.
+- The main folder's name can be changed under **Setup**.
+- To run it locally: `cd receipts && python3 -m http.server`, then open http://localhost:8000.

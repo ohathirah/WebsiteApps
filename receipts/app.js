@@ -10,7 +10,6 @@ let receipts = [];
 let query = '';
 let syncing = null;
 let syncError = '';
-let started = false; // the first look at Drive has finished
 
 async function load() {
   folders = (await store.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -49,7 +48,7 @@ function homeView() {
   const root = pref.get('rootId');
   return `
     <header class="top">
-      <div><h1>${esc(pref.get('rootName') || 'My Receipts')}</h1>
+      <div><h1>${esc(pref.get('rootName') || DEFAULT_ROOT)}</h1>
       <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p></div>
       <a class="btn quiet" href="#setup">Setup</a>
     </header>
@@ -61,7 +60,7 @@ function homeView() {
 }
 
 function folderGrid() {
-  if (!folders.length && (syncing || (drive.hosted && !started))) return '';
+  if (!folders.length && syncing) return '';
   if (!folders.length) return `
     <section class="empty"><h2>Start with one folder</h2>
       <p>Pick a suggestion or name your own. Each receipt goes into one folder as a PDF.</p>
@@ -116,14 +115,10 @@ const addBar = (id = '') => `<div class="addbar">
 
 const setupHead = () => `<header class="top"><div><a class="back" href="#home">All folders</a><h1>Setup</h1></div></header>`;
 const rootPanel = () => `<section class="panel"><h2>Main folder</h2>
-      <form id="rootForm"><label class="field">Name in Google Drive <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || 'My Receipts')}"></label>
+      <form id="rootForm"><label class="field">Name in Google Drive <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || DEFAULT_ROOT)}"></label>
       <button class="btn">Save name</button></form></section>`;
 
 function settingsView() {
-  if (drive.hosted) return `${setupHead()}${rootPanel()}
-    <section class="panel"><h2>Google Drive</h2>
-      <p>${esc(drive.connected() ? 'Connected through the Google Drive connector in your Claude account.' : drive.notice().text)}</p>
-      <p class="small-print">This page only works inside its main folder. PDFs you add to those folders yourself also show up here.</p></section>`;
   const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   return `
     ${setupHead()}${rootPanel()}
@@ -146,10 +141,10 @@ function settingsView() {
 }
 
 /* ---------- Sync ---------- */
-function sync(byUser = false) {
+function sync() {
   if (syncing || !drive.connected()) return syncing;
   syncError = '';
-  syncing = drive.sync(byUser)
+  syncing = drive.sync()
     .catch(e => { if (!(e instanceof drive.AuthError)) syncError = e.message; })
     .finally(async () => {
       syncing = null;
@@ -159,7 +154,7 @@ function sync(byUser = false) {
   return syncing;
 }
 // A receipt saved during a sync may be missed, so sync once more after it ends.
-async function syncAfterChange() { if (syncing) await syncing; return sync(true); }
+async function syncAfterChange() { if (syncing) await syncing; return sync(); }
 
 /* ---------- Receipt form ---------- */
 const form = { pages: [], editing: null };
@@ -293,7 +288,6 @@ async function saveFolder(name) {
 }
 
 /* ---------- Actions ---------- */
-// In-page confirm: claude.ai blocks the browser's own.
 function ask(text) {
   const d = $('#askDialog');
   $('#askText').textContent = text;
@@ -318,7 +312,7 @@ const copy = async s => { await navigator.clipboard.writeText(s); toast('Copied'
 const actions = {
   connect: () => drive.connect(),
   disconnect: () => { drive.disconnect(); render(); },
-  sync: () => sync(true),
+  sync: () => sync(),
   newFolder: () => openFolder(),
   suggest: el => { renaming = null; return saveFolder(el.dataset.name); },
   renameFolder: el => openFolder(folders.find(f => f.id === el.dataset.id)),
@@ -340,7 +334,6 @@ const actions = {
   dropPage: el => { form.pages.splice(el.dataset.i, 1); drawPages(); },
   open(el) {
     const r = receipts.find(x => x.id === el.dataset.id);
-    if (drive.hosted) return toast('You can open this PDF once it is in Google Drive');
     const url = URL.createObjectURL(new Blob([r.pdf], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: r.name });
     a.click();
@@ -412,9 +405,6 @@ window.addEventListener('online', () => sync());
   const back = drive.handleRedirect();
   await refresh();
   if (back?.error) toast(back.error);
-  await drive.ready();
-  await sync();
-  started = true;
-  render();
-  if (!drive.hosted && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  sync();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();

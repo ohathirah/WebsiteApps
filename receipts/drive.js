@@ -1,5 +1,7 @@
-// Google sign-in and Drive sync for the self-hosted version.
+// Google sign-in and Drive sync.
 // Scope drive.file: the app only sees files it created itself, not the whole Drive.
+const DEFAULT_ROOT = '2027 Receipts'; // the one main folder in Google Drive
+
 const drive = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const API = 'https://www.googleapis.com/drive/v3';
@@ -135,7 +137,7 @@ const drive = (() => {
       // Store the ID before creating, so a retry uses the same one.
       id = await newId();
       pref.set('rootId', id);
-      await createFolder(id, pref.get('rootName') || 'My Receipts', { appProperties: { receiptsRoot: '1' } });
+      await createFolder(id, pref.get('rootName') || DEFAULT_ROOT, { appProperties: { receiptsRoot: '1' } });
     }
     pref.set('rootId', id);
     return id;
@@ -184,8 +186,6 @@ const drive = (() => {
   }
 
   return {
-    hosted: false,
-    ready: async () => {},
     notice: () => clientId() ? { text: 'Connect to save receipts to Google Drive', act: 'connect', label: 'Connect Google' }
       : { text: 'Google Drive is not set up yet', href: '#setup', label: 'Set up' },
     clientId, redirectUri, connect, handleRedirect, sync, AuthError,
