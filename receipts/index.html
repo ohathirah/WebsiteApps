@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>My Receipts</title>
+  <meta name="theme-color" content="#10367d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="My Receipts">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/receipt.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/receipt-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="main"></main>
+
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="galleryInput" accept="image/*" multiple hidden>
+
+  <dialog id="receiptDialog" aria-labelledby="receiptTitle">
+    <form id="receiptForm" novalidate>
+      <h2 id="receiptTitle">New receipt</h2>
+      <div id="pageArea">
+        <div id="pages" class="pages"></div>
+        <div class="row">
+          <button type="button" class="btn" data-act="camera">Take photo</button>
+          <button type="button" class="btn" data-act="gallery">Choose photos</button>
+        </div>
+        <label class="check"><input type="checkbox" id="scan"> <span>Sharpen text (black and white)</span></label>
+        <label class="check" id="splitRow"><input type="checkbox" id="split"> <span>Each photo is a separate receipt</span></label>
+      </div>
+      <label class="field">Folder <select id="rFolder"></select></label>
+      <label class="field">Shop name <input id="rMerchant" autocomplete="off" maxlength="60" placeholder="For example, Petronas"></label>
+      <div class="pair">
+        <label class="field">Receipt date <input type="date" id="rDate" required></label>
+        <label class="field">Amount (RM) <input id="rAmount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      </div>
+      <p class="filename" id="rName"></p>
+      <p class="error" id="rError" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="btn quiet" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary" id="rSave">Save PDF</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="folderDialog" aria-labelledby="folderTitle">
+    <form id="folderForm" novalidate>
+      <h2 id="folderTitle">New folder</h2>
+      <label class="field">Folder name <input id="fName" autocomplete="off" maxlength="60"></label>
+      <p class="error" id="fError" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="btn quiet" data-act="close">Cancel</button>
+        <button type="submit" class="btn primary">Save folder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="askDialog" aria-labelledby="askText">
+    <p id="askText"></p>
+    <div class="row end">
+      <button type="button" class="btn quiet" data-act="close">Cancel</button>
+      <button type="button" class="btn primary" id="askYes">Delete</button>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="pdf.js"></script>
+  <script src="merge.js"></script>
+  <script src="drive.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

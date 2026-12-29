@@ -1,4 +1,4 @@
-// Gambar -> JPEG -> PDF, semuanya dalam browser. Tiada library luar.
+// Photo -> JPEG -> PDF, all in the browser. No outside library.
 const MAX_SIDE = 2000;
 
 async function decodeImage(file) {
@@ -7,15 +7,15 @@ async function decodeImage(file) {
     const img = new Image();
     img.src = url;
     await img.decode();
-    return img; // browser sudah ikut orientasi EXIF
+    return img; // the browser already applies EXIF orientation
   } catch {
-    throw new Error(`"${file.name}" tidak dapat dibaca sebagai gambar.`);
+    throw new Error(`"${file.name}" could not be read as an image.`);
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-// rotate: 0/90/180/270. scan: kelabu + kontras tinggi supaya resit termal pudar lebih jelas.
+// rotate: 0/90/180/270. scan: greyscale with high contrast, to make faded thermal receipts readable.
 function drawPage(img, { rotate = 0, scan = false }, maxSide = MAX_SIDE) {
   const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -34,7 +34,7 @@ function drawPage(img, { rotate = 0, scan = false }, maxSide = MAX_SIDE) {
   return canvas;
 }
 
-// Regangkan julat kecerahan antara persentil 2 dan 80.
+// Stretch brightness between the 2nd and 80th percentiles.
 function enhance(ctx, w, h) {
   const data = ctx.getImageData(0, 0, w, h);
   const d = data.data;
@@ -60,13 +60,13 @@ function enhance(ctx, w, h) {
 
 function canvasToJpeg(canvas) {
   return new Promise((resolve, reject) => canvas.toBlob(async b => {
-    if (!b) return reject(new Error('Gambar gagal ditukar.'));
+    if (!b) return reject(new Error('The image could not be converted.'));
     resolve({ bytes: new Uint8Array(await b.arrayBuffer()), width: canvas.width, height: canvas.height });
   }, 'image/jpeg', 0.82));
 }
 
-// Setiap JPEG jadi satu halaman. Saiz halaman ikut bentuk gambar (lebar A4),
-// supaya resit yang panjang tidak dikecilkan sampai tak boleh dibaca.
+// One page per JPEG. Pages are A4 wide but as tall as the photo needs,
+// so long receipts are not shrunk until unreadable.
 function buildPdf(jpegs) {
   const enc = new TextEncoder();
   const parts = [];

@@ -1,0 +1,15 @@
+{
+  "name": "My Receipts",
+  "short_name": "My Receipts",
+  "description": "Save receipt photos as PDFs in Google Drive.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ebebeb",
+  "theme_color": "#10367d",
+  "icons": [
+    { "src": "icons/receipt-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/receipt-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,40 +1,47 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const rm = n => 'RM' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const showDate = d => new Date(d + 'T00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+const showDate = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-const SUGGESTED = ['Petrol & tol', 'Makan', 'Perubatan', 'Buku & latihan', 'Pejabat'];
+const SUGGESTED = ['Fuel & tolls', 'Meals', 'Medical', 'Books & training', 'Office'];
 
 let folders = [];
 let receipts = [];
 let query = '';
 let syncing = null;
 let syncError = '';
+let started = false; // the first look at Drive has finished
 
 async function load() {
-  folders = (await store.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'ms'));
+  folders = (await store.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'en'));
   receipts = (await store.all('receipts')).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 }
 async function refresh() { await load(); render(); }
 
-/* ---------- Skrin ---------- */
-const route = () => location.hash.replace(/^#\/?/, '').split('/');
+/* ---------- Screens ---------- */
+// Plain names only: #home, #setup, #folder-<id>
+const route = () => location.hash.slice(1);
+const count = n => `${n} receipt${n === 1 ? '' : 's'}`;
 const total = list => list.reduce((s, r) => s + (r.amount || 0), 0);
 
 function render() {
-  const [page, id] = route();
-  const folder = page === 'f' && folders.find(f => f.id === id);
-  $('#main').innerHTML = page === 'tetapan' ? settingsView() : folder ? folderView(folder) : homeView();
+  const page = route();
+  const folder = folders.find(f => 'folder-' + f.id === page);
+  $('#main').innerHTML = page === 'setup' ? settingsView() : folder ? folderView(folder) : homeView();
 }
 
 function statusBar() {
   const waiting = receipts.filter(r => !r.synced).length;
-  const n = `${waiting} resit belum masuk Drive`;
-  if (syncing) return `<div class="status"><span>Sedang menyimpan ke Google Drive…</span></div>`;
-  if (!drive.clientId()) return `<div class="status warn"><span>${waiting ? n + '. ' : ''}Google Drive belum disambung.</span><a class="btn small" href="#/tetapan">Sediakan</a></div>`;
-  if (!drive.connected()) return `<div class="status warn"><span>${waiting ? n : 'Sambung untuk kemas kini dari Drive'}</span><button class="btn small" data-act="connect">Sambung Google</button></div>`;
-  if (syncError) return `<div class="status bad"><span>${esc(syncError)}</span><button class="btn small" data-act="sync">Cuba lagi</button></div>`;
-  return `<div class="status ok"><span>${waiting ? n : 'Semua resit ada dalam Google Drive'}</span><button class="btn small" data-act="sync">Segerak</button></div>`;
+  const left = `${count(waiting)} not in Drive yet${store.temporary ? '. Keep this page open' : ''}`;
+  const bar = (kind, text, button = '') => `<div class="status ${kind}"><span>${esc(text)}</span>${button}</div>`;
+  if (syncing) return bar('', waiting ? `Saving ${count(waiting)} to Google Drive…` : 'Checking Google Drive…');
+  if (!drive.connected()) {
+    const n = drive.notice();
+    return bar('warn', waiting && n.label ? left : n.text, n.href ? `<a class="btn small" href="${n.href}">${n.label}</a>`
+      : n.act ? `<button class="btn small" data-act="${n.act}">${n.label}</button>` : '');
+  }
+  if (syncError) return bar('bad', syncError, '<button class="btn small" data-act="sync">Try again</button>');
+  return bar('ok', waiting ? left : 'Everything is saved in Google Drive', '<button class="btn small" data-act="sync">Sync</button>');
 }
 
 function homeView() {
@@ -42,100 +49,107 @@ function homeView() {
   const root = pref.get('rootId');
   return `
     <header class="top">
-      <div><h1>${esc(pref.get('rootName') || 'Resit Saya')}</h1>
-      <p>${receipts.length} resit dalam ${folders.length} folder</p></div>
-      <a class="btn quiet" href="#/tetapan">Tetapan</a>
+      <div><h1>${esc(pref.get('rootName') || 'My Receipts')}</h1>
+      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p></div>
+      <a class="btn quiet" href="#setup">Setup</a>
     </header>
     ${statusBar()}
-    ${receipts.length ? `<input type="search" id="search" placeholder="Cari kedai, tarikh atau jumlah" aria-label="Cari resit" value="${esc(query)}">` : ''}
+    ${receipts.length ? `<input type="search" id="search" placeholder="Search shop, date or amount" aria-label="Search receipts" value="${esc(query)}">` : ''}
     <div id="results">${q ? searchResults(q) : folderGrid()}</div>
-    ${root && drive.clientId() ? `<p class="foot"><a href="${drive.folderUrl(root)}" target="_blank" rel="noopener">Buka folder utama dalam Google Drive</a></p>` : ''}
+    ${root ? `<p class="foot"><a href="${drive.folderUrl(root)}" target="_blank" rel="noopener">Open the main folder in Google Drive</a></p>` : ''}
     ${folders.length ? addBar() : ''}`;
 }
 
 function folderGrid() {
+  if (!folders.length && (syncing || (drive.hosted && !started))) return '';
   if (!folders.length) return `
-    <section class="empty"><h2>Mula dengan satu folder</h2>
-      <p>Pilih cadangan di bawah atau namakan folder sendiri. Setiap resit akan masuk ke satu folder sebagai PDF.</p>
+    <section class="empty"><h2>Start with one folder</h2>
+      <p>Pick a suggestion or name your own. Each receipt goes into one folder as a PDF.</p>
       <div class="chips">${SUGGESTED.map(s => `<button class="chip" data-act="suggest" data-name="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <button class="btn primary" data-act="newFolder">Folder baru</button></section>`;
+      <button class="btn primary" data-act="newFolder">New folder</button></section>`;
   return `<ul class="grid">${folders.map((f, i) => {
     const list = receipts.filter(r => r.folderId === f.id);
-    return `<li><a class="folder c${i % 4}" href="#/f/${f.id}"><strong>${esc(f.name)}</strong>
-      <span>${list.length} resit</span><b>${rm(total(list))}</b></a></li>`;
-  }).join('')}<li><button class="folder new" data-act="newFolder">Folder baru</button></li></ul>`;
+    return `<li><a class="folder c${i % 4}" href="#folder-${f.id}"><strong>${esc(f.name)}</strong>
+      <span>${count(list.length)}</span><b>${rm(total(list))}</b></a></li>`;
+  }).join('')}<li><button class="folder new" data-act="newFolder">New folder</button></li></ul>`;
 }
 
 function searchResults(q) {
   const name = Object.fromEntries(folders.map(f => [f.id, f.name]));
   const hits = receipts.filter(r => [r.merchant, r.name, r.amount?.toFixed(2), showDate(r.date), name[r.folderId]].join(' ').toLowerCase().includes(q));
-  return hits.length ? receiptList(hits, name) : `<p class="none">Tiada resit sepadan dengan carian ini.</p>`;
+  return hits.length ? receiptList(hits, name) : `<p class="none">No receipts match this search.</p>`;
 }
 
 function receiptList(list, folderName) {
   return `<ul class="receipts">${list.map(r => `<li>
-    <button class="open" data-act="open" data-id="${r.id}">
-      <strong>${esc(r.merchant || 'Tanpa nama kedai')}</strong>
-      <span>${showDate(r.date)}${folderName ? ' · ' + esc(folderName[r.folderId] || '') : ''}${r.synced ? '' : ' · <em>Belum masuk Drive</em>'}</span>
-    </button>
+    ${r.synced ? `<a class="open" href="${drive.fileUrl(r.driveId)}" target="_blank" rel="noopener">` : `<button class="open" data-act="open" data-id="${r.id}">`}
+      <strong>${esc(r.merchant || 'No shop name')}</strong>
+      <span>${showDate(r.date)}${folderName ? ' · ' + esc(folderName[r.folderId] || '') : ''}${r.synced ? '' : ' · <em>Not in Drive yet</em>'}</span>
+    ${r.synced ? '</a>' : '</button>'}
     <b>${r.amount == null ? '–' : rm(r.amount)}</b>
-    <div class="acts"><button class="link" data-act="edit" data-id="${r.id}">Ubah</button>
-    <button class="link" data-act="delete" data-id="${r.id}">Padam</button></div></li>`).join('')}</ul>`;
+    <div class="acts"><button class="link" data-act="edit" data-id="${r.id}">Edit</button>
+    <button class="link" data-act="delete" data-id="${r.id}">Delete</button></div></li>`).join('')}</ul>`;
 }
 
 function folderView(f) {
   const list = receipts.filter(r => r.folderId === f.id);
   const years = [...new Set(list.map(r => r.date.slice(0, 4)))];
   return `
-    <header class="top"><div><a class="back" href="#/">Semua folder</a><h1>${esc(f.name)}</h1></div></header>
+    <header class="top"><div><a class="back" href="#home">All folders</a><h1>${esc(f.name)}</h1></div></header>
     ${statusBar()}
     <div class="row tools">
-      ${f.synced && drive.clientId() ? `<a class="btn small" href="${drive.folderUrl(f.driveId)}" target="_blank" rel="noopener">Buka dalam Drive</a>
-      <button class="btn small" data-act="copyLink" data-id="${f.id}">Salin pautan</button>` : ''}
-      <button class="btn small" data-act="renameFolder" data-id="${f.id}">Tukar nama</button>
-      ${list.length ? '' : `<button class="btn small" data-act="deleteFolder" data-id="${f.id}">Padam folder</button>`}
+      ${f.synced ? `<a class="btn small" href="${drive.folderUrl(f.driveId)}" target="_blank" rel="noopener">Open in Drive</a>
+      <button class="btn small" data-act="copyLink" data-id="${f.id}">Copy link</button>` : ''}
+      <button class="btn small" data-act="renameFolder" data-id="${f.id}">Rename</button>
+      ${list.length ? '' : `<button class="btn small" data-act="deleteFolder" data-id="${f.id}">Delete folder</button>`}
     </div>
     ${list.length ? years.map(y => {
       const part = list.filter(r => r.date.startsWith(y));
       return `<section><h2 class="year"><span>${y}</span><span>${rm(total(part))}</span></h2>${receiptList(part)}</section>`;
-    }).join('') : `<p class="none">Folder ini masih kosong. Ambil gambar resit pertama.</p>`}
+    }).join('') : `<p class="none">This folder is empty. Take a photo of your first receipt.</p>`}
     ${addBar(f.id)}`;
 }
 
 const addBar = (id = '') => `<div class="addbar">
-  <button class="btn primary" data-act="add" data-src="camera" data-folder="${id}">Ambil gambar resit</button>
-  <button class="btn" data-act="add" data-src="gallery" data-folder="${id}">Pilih gambar</button></div>`;
+  <button class="btn primary" data-act="add" data-src="camera" data-folder="${id}">Photograph receipt</button>
+  <button class="btn" data-act="add" data-src="gallery" data-folder="${id}">Choose photos</button></div>`;
+
+const setupHead = () => `<header class="top"><div><a class="back" href="#home">All folders</a><h1>Setup</h1></div></header>`;
+const rootPanel = () => `<section class="panel"><h2>Main folder</h2>
+      <form id="rootForm"><label class="field">Name in Google Drive <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || 'My Receipts')}"></label>
+      <button class="btn">Save name</button></form></section>`;
 
 function settingsView() {
+  if (drive.hosted) return `${setupHead()}${rootPanel()}
+    <section class="panel"><h2>Google Drive</h2>
+      <p>${esc(drive.connected() ? 'Connected through the Google Drive connector in your Claude account.' : drive.notice().text)}</p>
+      <p class="small-print">This page only works inside its main folder. PDFs you add to those folders yourself also show up here.</p></section>`;
   const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   return `
-    <header class="top"><div><a class="back" href="#/">Semua folder</a><h1>Tetapan</h1></div></header>
-    <section class="panel"><h2>Folder utama</h2>
-      <form id="rootForm"><label class="field">Nama dalam Google Drive <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || 'Resit Saya')}"></label>
-      <button class="btn">Simpan nama</button></form></section>
+    ${setupHead()}${rootPanel()}
     <section class="panel"><h2>Google Drive</h2>
-      <p>${drive.connected() ? 'Disambung' + (pref.get('account') ? ' sebagai ' + esc(pref.get('account')) : '') + '.' : 'Tidak disambung.'}</p>
-      ${drive.connected() ? '<button class="btn" data-act="disconnect">Putuskan sambungan</button>'
-        : drive.clientId() ? '<button class="btn primary" data-act="connect">Sambung Google</button>' : '<p>Isi Client ID di bawah dahulu.</p>'}
-      <p class="small-print">App ini hanya boleh lihat fail yang dibuat olehnya sendiri, bukan seluruh Drive anda.</p></section>
-    <section class="panel"><h2>Persediaan sekali sahaja</h2>
+      <p>${drive.connected() ? 'Connected' + (pref.get('account') ? ' as ' + esc(pref.get('account')) : '') + '.' : 'Not connected.'}</p>
+      ${drive.connected() ? '<button class="btn" data-act="disconnect">Disconnect</button>'
+        : drive.clientId() ? '<button class="btn primary" data-act="connect">Connect Google</button>' : '<p>Enter the Client ID below first.</p>'}
+      <p class="small-print">This app can only see files it created itself, not your whole Drive.</p></section>
+    <section class="panel"><h2>One-time setup</h2>
       <ol>
-        <li>${link('https://console.cloud.google.com/projectcreate', 'Buat projek Google Cloud')}.</li>
-        <li>${link('https://console.cloud.google.com/apis/library/drive.googleapis.com', 'Hidupkan Google Drive API')}.</li>
-        <li>${link('https://console.cloud.google.com/auth/overview', 'Isi maklumat Google Auth Platform')}: pilih <b>External</b>, kemudian di <b>Audience</b> tekan <b>Publish app</b>.</li>
-        <li>${link('https://console.cloud.google.com/auth/clients', 'Buat client')} jenis <b>Web application</b>. Di <b>Authorized redirect URIs</b>, tampal alamat ini dengan tepat:
-          <code id="redirect">${esc(drive.redirectUri())}</code> <button class="btn small" data-act="copyRedirect">Salin alamat</button></li>
-        <li>Salin <b>Client ID</b> ke sini. Jangan salin client secret.</li>
+        <li>${link('https://console.cloud.google.com/projectcreate', 'Create a Google Cloud project')}.</li>
+        <li>${link('https://console.cloud.google.com/apis/library/drive.googleapis.com', 'Turn on the Google Drive API')}.</li>
+        <li>${link('https://console.cloud.google.com/auth/overview', 'Fill in Google Auth Platform')}: choose <b>External</b>, then under <b>Audience</b> press <b>Publish app</b>.</li>
+        <li>${link('https://console.cloud.google.com/auth/clients', 'Create a client')} of type <b>Web application</b>. Under <b>Authorized redirect URIs</b>, paste this exact address:
+          <code id="redirect">${esc(drive.redirectUri())}</code> <button class="btn small" data-act="copyRedirect">Copy address</button></li>
+        <li>Paste the <b>Client ID</b> here. Do not paste the client secret.</li>
       </ol>
       <form id="clientForm"><label class="field">Client ID <input id="clientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="….apps.googleusercontent.com" value="${esc(drive.clientId())}"></label>
-      <p class="error" id="cError" role="alert"></p><button class="btn primary">Simpan Client ID</button></form></section>`;
+      <p class="error" id="cError" role="alert"></p><button class="btn primary">Save Client ID</button></form></section>`;
 }
 
-/* ---------- Segerak ---------- */
-function sync() {
+/* ---------- Sync ---------- */
+function sync(byUser = false) {
   if (syncing || !drive.connected()) return syncing;
   syncError = '';
-  syncing = drive.sync()
+  syncing = drive.sync(byUser)
     .catch(e => { if (!(e instanceof drive.AuthError)) syncError = e.message; })
     .finally(async () => {
       syncing = null;
@@ -144,10 +158,10 @@ function sync() {
   render();
   return syncing;
 }
-// Resit yang disimpan semasa segerak berjalan mungkin terlepas; ulang sekali selepas ia selesai.
-async function syncAfterChange() { if (syncing) await syncing; return sync(); }
+// A receipt saved during a sync may be missed, so sync once more after it ends.
+async function syncAfterChange() { if (syncing) await syncing; return sync(true); }
 
-/* ---------- Borang resit ---------- */
+/* ---------- Receipt form ---------- */
 const form = { pages: [], editing: null };
 
 const parseAmount = s => {
@@ -155,7 +169,7 @@ const parseAmount = s => {
   if (!t) return null;
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
 };
-const fileName = (r, part = '') => [r.date, r.merchant.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Resit',
+const fileName = (r, part = '') => [r.date, r.merchant.replace(/[\\/:*?"<>|_\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Receipt',
   r.amount == null ? '' : 'RM' + r.amount.toFixed(2), part].filter(Boolean).join('_') + '.pdf';
 const formValues = () => ({ folderId: $('#rFolder').value, merchant: $('#rMerchant').value.trim(), date: $('#rDate').value, amount: parseAmount($('#rAmount').value) });
 const splitting = () => !form.editing && form.pages.length > 1 && $('#split').checked;
@@ -164,8 +178,8 @@ function openReceipt(folderId, editing = null) {
   form.pages = [];
   form.editing = editing;
   $('#receiptForm').reset();
-  $('#receiptTitle').textContent = editing ? 'Ubah resit' : 'Resit baru';
-  $('#rSave').textContent = editing ? 'Simpan perubahan' : 'Simpan PDF';
+  $('#receiptTitle').textContent = editing ? 'Edit receipt' : 'New receipt';
+  $('#rSave').textContent = editing ? 'Save changes' : 'Save PDF';
   $('#pageArea').hidden = !!editing;
   $('#rFolder').innerHTML = folders.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
   $('#rFolder').value = editing?.folderId || folderId || pref.get('lastFolder');
@@ -183,9 +197,9 @@ function drawPages() {
     const el = document.createElement('figure');
     const c = drawPage(p.img, { rotate: p.rotate, scan: $('#scan').checked }, 480);
     c.setAttribute('role', 'img');
-    c.setAttribute('aria-label', `Halaman ${i + 1}`);
+    c.setAttribute('aria-label', `Page ${i + 1}`);
     const cap = document.createElement('figcaption');
-    cap.innerHTML = `<button type="button" class="link" data-act="rotate" data-i="${i}">Pusing</button><button type="button" class="link" data-act="dropPage" data-i="${i}">Buang</button>`;
+    cap.innerHTML = `<button type="button" class="link" data-act="rotate" data-i="${i}">Rotate</button><button type="button" class="link" data-act="dropPage" data-i="${i}">Remove</button>`;
     el.append(c, cap);
     return el;
   }));
@@ -198,8 +212,8 @@ function updateName() {
   if (Number.isNaN(v.amount)) v.amount = null;
   $('#rAmount').disabled = $('#rMerchant').disabled = splitting();
   $('#rName').textContent = splitting()
-    ? `${form.pages.length} PDF berasingan. Isi nama kedai dan jumlah kemudian melalui Ubah.`
-    : v.date ? 'Nama fail: ' + fileName(v) : '';
+    ? `${form.pages.length} separate PDFs. Add shop names and amounts later with Edit.`
+    : v.date ? 'File name: ' + fileName(v) : '';
 }
 
 async function addImages(files) {
@@ -214,20 +228,21 @@ async function addImages(files) {
 async function saveReceipt() {
   const v = formValues();
   const fail = m => { $('#rError').textContent = m; };
-  if (!form.editing && !form.pages.length) return fail('Tambah sekurang-kurangnya satu gambar.');
-  if (!v.date) return fail('Pilih tarikh resit.');
-  if (!splitting() && Number.isNaN(v.amount)) return fail('Jumlah mesti nombor, contoh 12.50.');
+  if (!form.editing && !form.pages.length) return fail('Add at least one photo.');
+  if (!v.date) return fail('Choose the receipt date.');
+  if (!splitting() && Number.isNaN(v.amount)) return fail('The amount must be a number, like 12.50.');
 
   if (form.editing) {
     if (syncing) await syncing;
     const old = await store.get('receipts', form.editing.id);
-    if (!old) return fail('Resit ini sudah tiada. Mungkin ia dipadam di Drive.');
+    if (!old) return fail('This receipt is gone. It may have been deleted in Drive.');
     const next = { ...old, ...v, name: fileName(v) };
     if (old.synced) {
       const from = folders.find(f => f.id === old.folderId);
       const to = folders.find(f => f.id === v.folderId);
-      if (!to?.synced) return fail('Folder itu belum ada dalam Drive. Tekan Segerak dahulu.');
+      if (!to?.synced) return fail('That folder is not in Drive yet. Press Sync first.');
       await drive.updateReceipt(next, from.driveId, to.driveId);
+      next.syncedAt = Date.now();
     }
     await store.put('receipts', next);
   } else {
@@ -242,34 +257,34 @@ async function saveReceipt() {
       const r = { id: crypto.randomUUID(), folderId: v.folderId, date: v.date, merchant: d.merchant, amount: d.amount, createdAt: Date.now(), synced: false, driveId: null };
       await store.put('receipts', { ...r, name: fileName(r, d.part), pdf: await d.blob.arrayBuffer() });
     }
-    navigator.storage?.persist?.();
+    navigator.storage?.persist?.().catch(() => {});
   }
   pref.set('lastFolder', v.folderId);
   $('#receiptDialog').close();
   await refresh();
-  toast(form.editing ? 'Perubahan disimpan' : drive.connected() ? 'PDF disimpan, sedang dihantar ke Drive' : 'PDF disimpan dalam peranti ini');
+  toast(form.editing ? 'Changes saved' : drive.connected() ? 'PDF made, saving to Google Drive' : 'PDF saved on this device');
   if (!form.editing) syncAfterChange();
 }
 
-/* ---------- Folder ---------- */
+/* ---------- Folders ---------- */
 let renaming = null;
 function openFolder(f = null) {
   renaming = f;
-  $('#folderTitle').textContent = f ? 'Tukar nama folder' : 'Folder baru';
+  $('#folderTitle').textContent = f ? 'Rename folder' : 'New folder';
   $('#fName').value = f?.name || '';
   $('#fError').textContent = '';
   $('#folderDialog').showModal();
 }
 async function saveFolder(name) {
   name = name.trim();
-  if (!name) throw new Error('Isi nama folder.');
-  if (folders.some(f => f.id !== renaming?.id && f.name.toLowerCase() === name.toLowerCase())) throw new Error('Folder dengan nama ini sudah ada.');
+  if (!name) throw new Error('Enter a folder name.');
+  if (folders.some(f => f.id !== renaming?.id && f.name.toLowerCase() === name.toLowerCase())) throw new Error('A folder with this name already exists.');
   if (syncing) await syncing;
   if (renaming) {
     const f = await store.get('folders', renaming.id);
-    if (!f) throw new Error('Folder ini sudah tiada.');
+    if (!f) throw new Error('This folder is gone.');
     if (f.synced) await drive.rename(f.driveId, name);
-    await store.put('folders', { ...f, name });
+    await store.put('folders', { ...f, name, syncedAt: Date.now() });
   } else {
     await store.put('folders', { id: crypto.randomUUID(), name, createdAt: Date.now(), driveId: null, synced: false });
   }
@@ -277,7 +292,19 @@ async function saveFolder(name) {
   syncAfterChange();
 }
 
-/* ---------- Tindakan ---------- */
+/* ---------- Actions ---------- */
+// In-page confirm: claude.ai blocks the browser's own.
+function ask(text) {
+  const d = $('#askDialog');
+  $('#askText').textContent = text;
+  d.showModal();
+  return new Promise(res => {
+    let yes = false;
+    $('#askYes').onclick = () => { yes = true; d.close(); };
+    d.onclose = () => res(yes);
+  });
+}
+
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
@@ -286,23 +313,23 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
-const copy = async s => { await navigator.clipboard.writeText(s); toast('Pautan disalin'); };
+const copy = async s => { await navigator.clipboard.writeText(s); toast('Copied'); };
 
 const actions = {
   connect: () => drive.connect(),
   disconnect: () => { drive.disconnect(); render(); },
-  sync: () => sync(),
+  sync: () => sync(true),
   newFolder: () => openFolder(),
   suggest: el => { renaming = null; return saveFolder(el.dataset.name); },
   renameFolder: el => openFolder(folders.find(f => f.id === el.dataset.id)),
   async deleteFolder(el) {
-    if (!confirm('Padam folder kosong ini?')) return;
+    if (!await ask('Delete this empty folder?')) return;
     if (syncing) await syncing;
     const f = await store.get('folders', el.dataset.id);
-    if ((await store.all('receipts')).some(r => r.folderId === el.dataset.id)) throw new Error('Folder ini tidak lagi kosong.');
-    if (f?.synced) await drive.trash(f.driveId);
+    if ((await store.all('receipts')).some(r => r.folderId === el.dataset.id)) throw new Error('This folder is no longer empty.');
+    if (f?.synced) { await drive.trash(f.driveId); trashedIds.add(f.driveId); }
     await store.del('folders', el.dataset.id);
-    location.hash = '#/';
+    location.hash = 'home';
     await refresh();
   },
   add: el => { openReceipt(el.dataset.folder); $(`#${el.dataset.src}Input`).click(); },
@@ -313,7 +340,7 @@ const actions = {
   dropPage: el => { form.pages.splice(el.dataset.i, 1); drawPages(); },
   open(el) {
     const r = receipts.find(x => x.id === el.dataset.id);
-    if (r.synced) return void window.open(drive.fileUrl(r.driveId), '_blank', 'noopener');
+    if (drive.hosted) return toast('You can open this PDF once it is in Google Drive');
     const url = URL.createObjectURL(new Blob([r.pdf], { type: 'application/pdf' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: r.name });
     a.click();
@@ -322,13 +349,13 @@ const actions = {
   edit: el => openReceipt('', receipts.find(r => r.id === el.dataset.id)),
   async delete(el) {
     const seen = receipts.find(r => r.id === el.dataset.id);
-    if (!confirm(seen.synced ? `Padam "${seen.name}"? Ia akan masuk ke Tong Sampah Google Drive.` : `Padam "${seen.name}"? Ia belum ada dalam Drive, jadi ia akan hilang terus.`)) return;
+    if (!await ask(seen.synced ? `Delete "${seen.name}"? It moves to the Google Drive bin.` : `Delete "${seen.name}"? It is not in Drive yet, so it will be gone for good.`)) return;
     if (syncing) await syncing;
     const r = await store.get('receipts', seen.id);
-    if (r?.synced) await drive.trash(r.driveId);
+    if (r?.synced) { await drive.trash(r.driveId); trashedIds.add(r.driveId); }
     await store.del('receipts', seen.id);
     await refresh();
-    toast('Resit dipadam');
+    toast('Receipt deleted');
   },
   copyLink: el => copy(drive.folderUrl(folders.find(f => f.id === el.dataset.id).driveId)),
   copyRedirect: () => copy(drive.redirectUri()),
@@ -350,18 +377,18 @@ document.addEventListener('submit', async e => {
     if (e.target.id === 'folderForm') await saveFolder($('#fName').value).then(() => $('#folderDialog').close(), showError('#fError'));
     if (e.target.id === 'rootForm') {
       const name = $('#rootName').value.trim();
-      if (!name) return toast('Isi nama folder utama.');
+      if (!name) return toast('Enter a name for the main folder.');
       if (syncing) await syncing;
       if (pref.get('rootId')) await drive.rename(pref.get('rootId'), name);
       pref.set('rootName', name);
-      toast('Nama folder utama disimpan');
+      toast('Main folder name saved');
     }
     if (e.target.id === 'clientForm') {
       const id = $('#clientId').value.trim();
-      if (id && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) { $('#cError').textContent = 'Client ID mesti berakhir dengan .apps.googleusercontent.com'; return; }
+      if (id && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) { $('#cError').textContent = 'The Client ID must end with .apps.googleusercontent.com'; return; }
       pref.set('clientId', id);
       render();
-      toast('Client ID disimpan');
+      toast('Client ID saved');
     }
   } catch (err) { toast(err.message); } finally { buttons.forEach(b => { b.disabled = false; }); }
 });
@@ -385,6 +412,9 @@ window.addEventListener('online', () => sync());
   const back = drive.handleRedirect();
   await refresh();
   if (back?.error) toast(back.error);
-  sync();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  await drive.ready();
+  await sync();
+  started = true;
+  render();
+  if (!drive.hosted && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();
