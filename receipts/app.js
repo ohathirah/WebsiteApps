@@ -51,10 +51,9 @@ function folderBar(f, list) {
 function homeView() {
   const q = query.trim().toLowerCase();
   return `
-    <header class="hero ${folders.length ? 'busy' : ''}"><div class="in">
+    <header class="hero"><div class="in">
       <div>${lettering(pref.get('rootName') || DEFAULT_ROOT).replace('</h1>', SPARK + '</h1>')}
-      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p></div>
-      <div class="picture">${SCENE}${SUN}</div></div></header>
+      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p></div></div></header>
     ${homeBar()}
     <div class="in body">${folders.length ? '<h2>Pick a <b>folder.</b></h2>' : ''}
     ${receipts.length ? `<input type="search" id="search" placeholder="Search shop, date or amount" aria-label="Search receipts" value="${esc(query)}">` : ''}
