@@ -200,10 +200,11 @@ const KEY='scc.v1';
 const PL={TT:['TikTok','#b8dde6'],IG:['Instagram','#f6b8c9'],TH:['Threads','#d6c8f0'],YT:['YouTube','#f5a58f']};
 const ST=['Idea','Drafting','Ready for Review','Approved','Scheduled','Published'];
 const PIL={
-  F:{n:'Faham Takaful 60 saat',c:'#8ccbdc',mix:'35%',role:'Educate. Myth-busting and plain-language answers to the questions people already type into search and comments.',ex:['Muda & sihat, perlu ke?','Takaful vs insurans','Kenapa caruman naik?','Medical card: 6 soalan'],why:'Answers what people search for, so it brings steady views and new followers.'},
-  K:{n:'Kisah & Senario',c:'#f2a0b8',mix:'20%',role:'Make the risk feel real. Short, clearly labelled made-up scenarios about income, hospital stays and family. Never real client stories without written consent.',ex:['6 bulan tanpa gaji','Ayah 32 tahun, 2 anak','Masuk wad 5 hari'],why:'Highest emotional pull. It drives shares and turns viewers into enquiries.'},
-  D:{n:'Duit & Keluarga',c:'#b9cf8e',mix:'25%',role:'Practical money tips for young families: budgeting, emergency funds, year-end checklists. Useful even to people not ready to buy.',ex:['5 semakan sebelum 2027','Bajet 50/30/20','Kos tersembunyi sekolah'],why:'Gets saves and shares, which bring in new people. Carousels live here.'},
-  A:{n:'Kenali Saya',c:'#ecd27a',mix:'20%',role:'Trust and community. Behind the scenes, Q&A, polls, answering comments on camera.',ex:['Sehari sebagai perancang','Tanya saya','Jawab komen “scam ke?”'],why:'People buy from someone they know. Builds the warm audience who reply to Stories.'}
+  F:{n:'Faham Takaful 60 saat',c:'#8ccbdc',mix:'35% of posts',role:'Educate. Myth-busting and plain-language answers to the questions people already type into search and comments.',ex:['Muda & sihat, perlu ke?','Takaful vs insurans','Kenapa caruman naik?','Medical card: 6 soalan'],why:'Answers what people search for, so it brings steady views and new followers.'},
+  K:{n:'Kisah & Senario',c:'#f2a0b8',mix:'20% of posts',role:'Make the risk feel real. Short, clearly labelled made-up scenarios about income, hospital stays and family. Never real client stories without written consent.',ex:['6 bulan tanpa gaji','Ayah 32 tahun, 2 anak','Masuk wad 5 hari'],why:'Highest emotional pull. It drives shares and turns viewers into enquiries.'},
+  D:{n:'Duit & Keluarga',c:'#b9cf8e',mix:'25% of posts',role:'Practical money tips for young families: budgeting, emergency funds, year-end checklists. Useful even to people not ready to buy.',ex:['5 semakan sebelum 2027','Bajet 50/30/20','Kos tersembunyi sekolah'],why:'Gets saves and shares, which bring in new people. Carousels live here.'},
+  T:{n:'Tea With Siti',c:'#d9b8ee',mix:'YouTube every Friday, plus 2 clips',role:'A relaxed chat over tea about whatever people are talking about: money and friends, work, family, relationships, things trending this week. Takaful only comes up when it fits naturally.',ex:['Azam tahun baru yang betul-betul jadi','Pinjam duit kawan, okay ke?','Penat kerja & burnout','“Bila nak kahwin?”'],why:'People come back every Friday for the personality, not the product. That loyalty grows subscribers and makes every other post feel familiar.'},
+  A:{n:'Kenali Saya',c:'#ecd27a',mix:'20% of posts',role:'Trust and community. Behind the scenes, Q&A, polls, answering comments on camera.',ex:['Sehari sebagai perancang','Tanya saya','Jawab komen “scam ke?”'],why:'People buy from someone they know. Builds the warm audience who reply to Stories.'}
 };
 const PH={TT:'@username or tiktok.com link',IG:'@username or instagram.com link',TH:'@username or threads.com link',YT:'@channel or youtube.com link'};
 const BASE={TT:'https://www.tiktok.com/@',IG:'https://www.instagram.com/',TH:'https://www.threads.com/@',YT:'https://www.youtube.com/@'};
@@ -212,7 +213,7 @@ function acctRow(){const n=ALL.filter(k=>acctUrl(k));return `<div class="chips" 
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ALL=['TT','IG','TH','YT'];
-const VID=['TT','IG','YT'];
+const VID=['TT','IG'];
 
 const P=(id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch)=>({id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch,links:'',notes:''});
 const DEF={
@@ -228,38 +229,46 @@ const DEF={
   {id:'t9',date:'2027-01-04',title:'B-roll day: film 8–10 short clips during your working day',mins:15,done:false},
   {id:'t10',date:'2027-01-05',title:'Edit Short C (day in the life)',mins:30,done:false},
   {id:'t11',date:'2027-01-07',title:'Design batch for week 2: budget carousel and Q&A Stories',mins:45,done:false},
-  {id:'t12',date:'2027-01-09',title:'Filming batch 2: YouTube long-form 1, plus the Shorts for 12 and 14 Jan',mins:120,done:false},
+  {id:'t12',date:'2027-01-09',title:'Filming batch 2: the Shorts for 12, 14 and 19 Jan',mins:120,done:false},
   {id:'t13',date:'2027-01-10',title:'Weekly review 1: enter numbers on Performance, then ask Claude to “Run my weekly review”',mins:20,done:false},
-  {id:'t14',date:'2027-01-17',title:'Weekly review 2, plus cut 2 Shorts from the long-form video',mins:50,done:false},
+  {id:'t14',date:'2027-01-17',title:'Weekly review 2',mins:50,done:false},
   {id:'t15',date:'2027-01-21',title:'Design batch for week 4: medical card carousel',mins:45,done:false},
-  {id:'t16',date:'2027-01-23',title:'Filming batch 3: YouTube long-form 2, plus the Shorts for 26 and 28 Jan',mins:120,done:false},
+  {id:'t16',date:'2027-01-23',title:'Filming batch 3: the Shorts for 26 and 28 Jan and 2 Feb',mins:120,done:false},
   {id:'t17',date:'2027-01-24',title:'Weekly review 3. Pick the post to boost for the RM150 test',mins:20,done:false},
+  {id:'t19',date:'2027-01-06',title:'Record Tea With Siti episodes 1 and 2 (same set, change your top in between)',mins:120,done:false},
+  {id:'t20',date:'2027-01-07',title:'Edit Tea With Siti episode 1: chapters, thumbnail, title. Schedule it yourself for Fri 8 Jan 8:30pm',mins:90,done:false},
+  {id:'t21',date:'2027-01-13',title:'Edit episode 2, and cut a 45s clip for Sat 16 Jan',mins:100,done:false},
+  {id:'t22',date:'2027-01-20',title:'Record Tea With Siti episodes 3 and 4',mins:120,done:false},
+  {id:'t23',date:'2027-01-21',title:'Edit episode 3',mins:90,done:false},
+  {id:'t24',date:'2027-01-27',title:'Edit episode 4, and cut a 45s clip for Sat 30 Jan',mins:100,done:false},
   {id:'t18',date:'2027-01-31',title:'Weekly review 4 and plan the next 30 days',mins:30,done:false}
  ],
  posts:[
-  P('p1','2027-01-04','12:30','D',['IG','TH'],'Carousel (7 slides)','5 perkara wajib semak awal 2027','Tahun baru, azam baru. Semak 5 benda ni dulu.','Save + komen SEMAK untuk checklist PDF','Canva carousel, checklist PDF','Ready for Review','Design batch · Fri 1 Jan'),
+  P('e1','2027-01-08','20:30','T',['YT'],'Tea With Siti · 15–20 min','Azam tahun baru: yang mana kita betul-betul buat?','Jujur — azam tahun lepas, berapa yang jadi?','Subscribe + komen topik minggu depan','2 phone cameras, lapel mics, tea set, thumbnail','Ready for Review','Episode 1 · record Wed 6 Jan'),
+  P('e2','2027-01-15','20:30','T',['YT'],'Tea With Siti · 15–20 min','Duit & kawan: pinjam duit kawan, okay ke tak?','Kawan pinjam duit, lepas tu senyap. Siapa yang salah?','Subscribe + komen topik minggu depan','2 phone cameras, lapel mics, tea set, thumbnail','Idea','Episode 2 · record Wed 6 Jan'),
+  P('e3','2027-01-22','20:30','T',['YT'],'Tea With Siti · 15–20 min','Penat kerja: burnout, cuti dan “quiet quitting”','Bila kali terakhir anda betul-betul cuti — tanpa buka WhatsApp kerja?','Subscribe + komen topik minggu depan','2 phone cameras, lapel mics, tea set, thumbnail','Idea','Episode 3 · record Wed 20 Jan'),
+  P('e4','2027-01-29','20:30','T',['YT'],'Tea With Siti · 15–20 min','“Bila nak kahwin?” — soalan keluarga yang buat kita stress','Kenapa soalan “bila lagi?” selalu keluar masa raya dan kenduri?','Subscribe + komen topik minggu depan','2 phone cameras, lapel mics, tea set, thumbnail','Idea','Episode 4 · record Wed 20 Jan'),
+  P('p1','2027-01-04','12:30','D',['IG','TH'],'Carousel (5 slides)','4 perkara wajib semak awal 2027','Tahun baru, azam baru. Semak 4 benda ni dulu.','Save + komen SEMAK untuk checklist PDF','Canva carousel, checklist PDF','Ready for Review','Design batch · Fri 1 Jan'),
   P('p2','2027-01-05','20:30','F',VID,'Short video 35s','Muda & sihat — perlu takaful ke?','“Saya muda, sihat, takde anak lagi — buat apa ambil takaful?”','Komen SEMAK','Talking head (outfit 1), captions, cover','Ready for Review','Filming batch 1 · Sat 2 Jan'),
   P('p3','2027-01-06','21:00','A',['IG','TH'],'Instagram Stories (3 frames)','Azam kewangan 2027 anda?','Apa SATU azam kewangan anda untuk 2027?','Jawab poll dan quiz di Stories','Poll graphic, 3 Story frames','Ready for Review','Design batch · Fri 1 Jan'),
   P('p4','2027-01-07','20:30','K',VID,'Short video 40s','Senario: 6 bulan tanpa gaji','Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','Komen SEMAK','Talking head (outfit 2), b-roll of bills and keys','Ready for Review','Filming batch 1 · Sat 2 Jan'),
   P('p5','2027-01-09','10:00','A',VID,'Short video 30s','Sehari sebagai perancang takaful','Apa sebenarnya kerja perancang takaful? Bukan “kacau kawan lama” je.','Follow untuk siri “Jangan buat silap ni”','Vlog clips, voiceover','Ready for Review','B-roll day · Mon 4 Jan'),
-  P('p6','2027-01-11','12:30','D',['IG','TH'],'Carousel (7 slides)','Bajet keluarga muda 2027: 50/30/20 versi Malaysia','Gaji RM4,000. Ke mana patut duit ni pergi?','Save + share dengan pasangan','Carousel template','Idea','Design batch · Thu 7 Jan'),
+  P('p6','2027-01-11','12:30','D',['IG','TH'],'Carousel (5 slides)','Bajet keluarga muda 2027: 50/30/20 versi Malaysia','Gaji RM4,000. Ke mana patut duit ni pergi?','Save + share dengan pasangan','Carousel template','Idea','Design batch · Thu 7 Jan'),
   P('p7','2027-01-12','20:30','F',VID,'Short video 45s','Takaful vs insurans dalam 45 saat','Takaful dengan insurans — sama je kan? Tak juga.','Komen SEMAK','Talking head','Idea','Filming batch 2 · Sat 9 Jan'),
   P('p8','2027-01-13','21:00','A',['IG','TH'],'Instagram Stories Q&A','3 soalan paling kerap tahun lepas','Ini 3 soalan yang paling kerap saya terima tahun lepas.','Hantar soalan guna question sticker','Question sticker frames','Idea','Design batch · Thu 7 Jan'),
   P('p9','2027-01-14','20:30','D',VID,'Short video 30s','Azam 2027: kuruskan hutang','Azam tahun baru: turun 5kg. Azam sebenar: turun 5 hutang.','Follow + save','Talking head, list on screen','Idea','Filming batch 2 · Sat 9 Jan'),
-  P('p10','2027-01-16','10:00','F',['YT'],'YouTube long-form 10–12 min','Panduan lengkap takaful untuk keluarga muda 2027','Kalau anda baru kahwin atau baru ada anak, video ni untuk anda.','WhatsApp link dalam deskripsi untuk semakan percuma','Script outline, 2 angles, thumbnail','Drafting','Filming batch 2 · Sat 9 Jan'),
-  P('p11','2027-01-16','20:30','F',VID,'Short teaser (cut from long-form)','3 perlindungan asas keluarga muda','Baru ada anak? Ini 3 perlindungan yang saya susun dulu.','Tonton video penuh di YouTube','Clip from long-form 1','Idea','Edit · Sat 16 Jan'),
-  P('p12','2027-01-18','12:30','D',['IG','TH'],'Carousel (7 slides)','Kos tersembunyi musim persekolahan','Yuran sekolah dah bajet. Tapi yang ni ramai lupa.','Save + tag pasangan','Carousel template','Idea','Design batch · Thu 14 Jan'),
-  P('p13','2027-01-19','20:30','F',VID,'Short (cut from long-form)','Berapa perlindungan yang “cukup”? Cara kira mudah','Berapa banyak perlindungan yang cukup? Cuba kira cara ni.','Komen SEMAK, saya kira untuk anda','Clip from long-form 1','Idea','Edit · Sun 17 Jan'),
+  P('p11','2027-01-16','10:00','T',VID,'Short clip from Tea With Siti','Pinjam duit kawan — okay ke?','“Kawan pinjam RM500, dah 6 bulan senyap.” Apa patut buat?','Tonton episod penuh di YouTube','45s clip from episode 2','Idea','Edit · Wed 13 Jan'),
+  P('p12','2027-01-18','12:30','D',['IG','TH'],'Carousel (5 slides)','Kos tersembunyi musim persekolahan','Yuran sekolah dah bajet. Tapi yang ni ramai lupa.','Save + tag pasangan','Carousel template','Idea','Design batch · Thu 14 Jan'),
+  P('p13','2027-01-19','20:30','F',VID,'Short video 40s','Berapa perlindungan yang “cukup”? Cara kira mudah','Berapa banyak perlindungan yang cukup? Cuba kira cara ni.','Komen SEMAK, saya kira untuk anda','Talking head, simple calculation on screen','Idea','Filming batch 2 · Sat 9 Jan'),
   P('p14','2027-01-20','21:00','A',['IG','TH'],'Instagram Stories Q&A','Tanya saya: sesi soal jawab','Malam ni saya jawab soalan takaful anda di Stories — tanya je.','Hantar soalan guna question sticker','None','Idea','—'),
   P('p15','2027-01-21','20:30','K',VID,'Short video 40s','Senario: ayah 32 tahun, 2 anak — apa dulu?','Gaji RM5,000, 2 anak kecil. Kalau bajet terhad, apa yang patut ada dulu?','Komen SEMAK','Talking head, simple graphic','Idea','Filming batch 2 · Sat 9 Jan'),
   P('p16','2027-01-23','10:00','F',VID,'Short (reply to comment)','“Takaful ni scam ke?” — jawapan jujur','Ada yang komen: “Takaful ni semua scam.” Jom saya jawab.','Follow','Screenshot of comment (hide name), talking head','Idea','Filming batch 3 · Sat 23 Jan'),
-  P('p17','2027-01-25','12:30','F',['IG','TH'],'Carousel (7 slides)','Medical card: 6 soalan wajib tanya sebelum sign','Jangan sign medical card sebelum tanya 6 soalan ni.','Save + komen SEMAK','Carousel template','Idea','Design batch · Thu 21 Jan'),
+  P('p17','2027-01-25','12:30','F',['IG','TH'],'Carousel (5 slides)','Medical card: 6 soalan wajib tanya sebelum sign','Jangan sign medical card sebelum tanya 6 soalan ni.','Save + komen SEMAK','Carousel template','Idea','Design batch · Thu 21 Jan'),
   P('p18','2027-01-26','20:30','F',VID,'Short video 40s','Kenapa caruman medical card naik?','Caruman medical card naik lagi? Ini sebab sebenar.','Komen SEMAK untuk semakan pelan','Talking head','Idea','Filming batch 3 · Sat 23 Jan'),
   P('p19','2027-01-27','21:00','A',['IG','TH'],'Instagram Stories poll + question','Pengalaman buat tuntutan','Pernah buat tuntutan? Apa yang anda harap anda tahu lebih awal?','Balas guna question sticker (jangan kongsi maklumat peribadi)','None','Idea','—'),
   P('p20','2027-01-28','20:30','K',VID,'Short video 40s','Senario: masuk wad 5 hari','Masuk wad 5 hari. Bil keluar. Apa yang medical card bayar — dan apa yang tidak?','Komen SEMAK','Talking head, hospital-style b-roll','Idea','Filming batch 3 · Sat 23 Jan'),
-  P('p21','2027-01-30','10:00','F',['YT'],'YouTube long-form 10–12 min','Medical card vs hibah: mana dulu untuk gaji RM3k–5k?','Bajet cukup untuk satu je. Mana patut ambil dulu?','WhatsApp untuk semakan percuma','Script outline, thumbnail','Idea','Filming batch 3 · Sat 23 Jan'),
-  P('p22','2027-01-30','20:30','F',VID,'Short teaser (cut from long-form)','Medical card atau hibah dulu?','Kalau bajet cukup untuk satu je — saya pilih yang ni dulu.','Tonton video penuh di YouTube','Clip from long-form 2','Idea','Edit · Sat 30 Jan'),
-  P('p23','2027-02-01','12:30','D',['IG','TH'],'Carousel (10 slides)','10 soalan paling popular bulan ni','Dalam 30 hari, ini soalan yang paling banyak anda tanya.','Save + DM PLAN untuk sesi 15 minit','Carousel template','Idea','Design batch · Thu 28 Jan'),
+  P('p22','2027-01-30','10:00','T',VID,'Short clip from Tea With Siti','“Bila nak kahwin?”','“Bila nak kahwin?” — macam mana nak jawab tanpa gaduh.','Tonton episod penuh di YouTube','45s clip from episode 4','Idea','Edit · Wed 27 Jan'),
+  P('p23','2027-02-01','12:30','D',['IG','TH'],'Carousel (5 slides)','4 soalan paling popular bulan ni','Dalam 30 hari, ini 4 soalan yang paling banyak anda tanya.','Save + DM PLAN untuk sesi 15 minit','Carousel template','Idea','Design batch · Thu 28 Jan'),
   P('p24','2027-02-02','20:30','A',VID,'Short video 30s','30 hari, 4 platform: apa saya belajar','30 hari, 4 platform. Ini yang saya belajar — dan apa yang datang.','Follow + komen topik seterusnya','Talking head','Idea','Filming batch 3 · Sat 23 Jan')
  ],
  reviews:[{},{},{},{},{}].map((m,i)=>({m:{},repeat:'',adjust:'',exp:['Test the CTA: “Komen SEMAK” on Tuesday vs “DM PLAN” on Thursday. Compare how many comments each gets.','Post the same Short at 12:30pm on TikTok and 8:30pm on Instagram. Compare 3-hour views.','Boost the best post of weeks 1–3 with RM150 for 5 days (Klang Valley, ages 25–40) and compare reach and new followers with unboosted posts.','Try a reply-to-comment video against a plain talking head on the same topic.','Pin the best-performing Short on every profile and track profile visits.'][i]}))
@@ -286,7 +295,13 @@ const today=()=>{const r=iso(new Date()),o=S&&S.settings&&S.settings.asof;return
 const mondayOf=s=>{const d=pd(s);return iso(add(d,-((d.getDay()+6)%7)))};
 const dayN=s=>Math.round((pd(s)-pd(S.settings.start))/864e5)+1;
 const weekN=s=>Math.floor((dayN(s)-1)/7)+1;
-if(S.settings.start==='2026-12-21'){S.posts.forEach(p=>{p.date=iso(add(pd(p.date),14));const d=DEF.posts.find(x=>x.id===p.id);if(d){p.batch=d.batch;if(p.id==='p1'||p.id==='p8'){p.idea=d.idea;p.hook=d.hook}}});S.tasks=structuredClone(DEF.tasks);S.settings.start=DEF.settings.start;S.settings.asof=DEF.settings.asof;save()}
+if(S.settings.start==='2026-12-21'){S.posts.forEach(p=>{p.date=iso(add(pd(p.date),14));const d=DEF.posts.find(x=>x.id===p.id);if(d){p.batch=d.batch;if(p.id==='p1'||p.id==='p8'){p.idea=d.idea;p.hook=d.hook}}});{const dn={};(S.tasks||[]).forEach(t=>dn[t.id]=t.done);S.tasks=structuredClone(DEF.tasks);S.tasks.forEach(t=>t.done=!!dn[t.id])}S.settings.start=DEF.settings.start;S.settings.asof=DEF.settings.asof;save()}
+if(!S.v3){S.v3=1;const done={};(S.tasks||[]).forEach(t=>done[t.id]=t.done);S.tasks=structuredClone(DEF.tasks);S.tasks.forEach(t=>t.done=!!done[t.id]);
+  S.posts=S.posts.filter(p=>!['p10','p21','e1','e2','e3','e4'].includes(p.id));
+  S.posts.forEach(p=>{if(/^Carousel/.test(p.format))p.format=p.format.replace(/\(\d+ slides\)/,'(5 slides)');if(/^Short/.test(p.format))p.pl=p.pl.filter(k=>k!=='YT');if(!p.pl.length)p.pl=['TT','IG'];
+    const d=DEF.posts.find(x=>x.id===p.id);if(d&&['p1','p11','p13','p22','p23'].includes(p.id))Object.assign(p,{pil:d.pil,format:d.format,idea:d.idea,hook:d.hook,cta:d.cta,assets:d.assets,batch:d.batch,pl:d.pl.slice()})});
+  DEF.posts.filter(x=>/^e\d/.test(x.id)).forEach(x=>S.posts.push(structuredClone(x)));
+  if(S.an&&S.an.sample)S.an=null;save()}
 const chips=pl=>'<span class="chips">'+pl.map(k=>`<span class="chip" style="background:${PL[k][1]}" title="${PL[k][0]}">${k}</span>`).join('')+'</span>';
 const stc=s=>`<span class="st s${ST.indexOf(s)}">${esc(s)}</span>`;
 const pil=k=>PIL[k]||{n:'—',c:'#888'};
@@ -371,20 +386,20 @@ function strategy(){
     ['TT','Reach new people','Your discovery engine for 22–35s who don’t know you yet. 3 Shorts a week: myth-busting and scenarios. Hook in 2 seconds, captions on, no hard selling. CTA: comment the keyword SEMAK.','Views, average watch time, keyword comments'],
     ['IG','Build a loyal audience','Where casual viewers become regular followers. Reels for reach, a carousel every Monday for saves, Stories with polls and questions to keep people engaged.','Reach, saves, shares, profile visits, follows'],
     ['TH','Start conversations','Text-first and chatty. Post the Monday carousel as a short thread of 5 points, and the Wednesday question as a Threads post. Reply to every reply in the first hour, because replies are what Threads shows to more people.','Views, replies, reposts, follows'],
-    ['YT','Search and depth','People search YouTube for answers. Shorts reuse every vertical video. Two long-form guides this month answer the questions people search for and build watch time.','Shorts views, long-form watch time, subscribers']
+    ['YT','Tea With Siti','One long video every Friday at 8:30pm: a relaxed chat over tea about random topics, not only takaful. No Shorts on YouTube. Viewers come back for you, so keep the same day, time, set and opening every week.','Views, average view duration, subscribers, comments'],
   ];
-  const rhythm=[['Mon','Carousel 12:30pm','Instagram + Threads · Duit & Keluarga or Faham'],['Tue','Short 8:30pm','All 3 · Faham Takaful'],['Wed','Community 9pm','Instagram Stories + Threads question'],['Thu','Short 8:30pm','All 3 · Kisah & Senario'],['Fri','Rest','Reply to comments only'],['Sat','Short 10am','All 3 · Kenali Saya. Long-form every other week'],['Sun','Review 20 min','Plan and batch next week']];
+  const rhythm=[['Mon','Carousel 12:30pm','Instagram + Threads · Duit & Keluarga or Faham'],['Tue','Short 8:30pm','TikTok + Instagram · Faham Takaful'],['Wed','Community 9pm','Instagram Stories + Threads question'],['Thu','Short 8:30pm','TikTok + Instagram · Kisah & Senario'],['Fri','Tea With Siti 8:30pm','YouTube · new episode'],['Sat','Short 10am','TikTok + Instagram · Kenali Saya, or a Tea With Siti clip'],['Sun','Review 20 min','Plan and batch next week']];
   V.innerHTML=`
   <h2>Content strategy</h2>
   <p class="lede">One goal for the month: <b>${esc(S.settings.target)} ${esc(S.settings.metric)}</b>. Every post either reaches new people or gives viewers a reason to follow, save, share or comment.</p>
-  <h3>Four content pillars</h3>
+  <h3>Five content pillars</h3>
   <div class="grid g4" style="margin-bottom:22px">
-    ${Object.entries(PIL).map(([k,p])=>`<section class="panel pill" style="--c:${p.c}"><h3>${esc(p.n)}</h3><p class="note">${p.mix} of posts</p><p>${p.role}</p><p><b>Why it helps the goal:</b> ${p.why}</p><p class="note">Examples: ${p.ex.join(' · ')}</p></section>`).join('')}
+    ${Object.entries(PIL).map(([k,p])=>`<section class="panel pill" style="--c:${p.c}"><h3>${esc(p.n)}</h3><p class="note">${p.mix}</p><p>${p.role}</p><p><b>Why it helps the goal:</b> ${p.why}</p><p class="note">Examples: ${p.ex.join(' · ')}</p></section>`).join('')}
   </div>
   <section class="panel" style="margin-bottom:22px"><h3>What each platform does</h3>
     ${roles.map(r=>`<div class="platf"><div><span class="chip" style="background:${PL[r[0]][1]}">${PL[r[0]][0]}</span><p style="margin-top:6px"><b>${r[1]}</b></p></div><div><p>${r[2]}</p><p class="note">Watch: ${r[3]}</p></div></div>`).join('')}
   </section>
-  <section class="panel" style="margin-bottom:22px"><h3>One idea, four platforms</h3>
+  <section class="panel" style="margin-bottom:22px"><h3>One idea, three platforms</h3>
     <div class="flow">
       <div class="idea"><span class="note">Film once, about 20 minutes</span><b>“Muda & sihat — perlu takaful ke?”</b></div>
       <div class="arrow" aria-hidden="true">→</div>
@@ -392,16 +407,16 @@ function strategy(){
         <div class="out" style="--c:#b8dde6"><h4>TikTok · 35s</h4><p>Raw talking head, on-screen question in the first 2 seconds, auto captions. Short caption, 4 hashtags.</p></div>
         <div class="out" style="--c:#f6b8c9"><h4>Instagram Reel + carousel</h4><p>The same video with a cleaner cover. The next Monday, turn the 3 talking points into a 5-slide carousel, “5 sebab mula awal”, made for saves.</p></div>
         <div class="out" style="--c:#d6c8f0"><h4>Threads · text</h4><p>Write the 3 talking points as a short thread with the hook as the first post. End with a question so people reply.</p></div>
-        <div class="out" style="--c:#f5a58f"><h4>YouTube Short → long-form chapter</h4><p>Post as a Short with a searchable title. Expand it into the chapter “Bila patut mula?” in the long-form guide.</p></div>
       </div>
     </div>
   </section>
   <div class="grid g2" style="margin-bottom:22px">
-    <section class="panel"><h3>Long-form YouTube worth making</h3>
-      <p><b>1 · Panduan lengkap takaful untuk keluarga muda 2027</b> (10–12 min, publish Sat 16 Jan). Evergreen and searched for. Cut 2–3 Shorts from it.</p>
-      <p><b>2 · Medical card vs hibah: mana dulu untuk gaji RM3k–5k?</b> (10–12 min, Sat 30 Jan). A real decision people put off, and a strong search topic.</p>
-      <p><b>Next month:</b> Cara baca sijil takaful anda, langkah demi langkah. Film it as a screen recording, which needs less camera time.</p>
-      <p class="note">Each one takes about 2 hours to film and 1.5 hours to edit. That’s why there are only two this month.</p>
+    <section class="panel"><h3>Tea With Siti · every Friday on YouTube</h3>
+      <p><b>Format:</b> 15–20 minutes, a relaxed chat over tea, solo or with one guest. Same opening, same set and same time every week (Friday 8:30pm MYT).</p>
+      <p><b>This month:</b> 8 Jan · Azam tahun baru yang betul-betul jadi. 15 Jan · Pinjam duit kawan, okay ke? 22 Jan · Penat kerja dan burnout. 29 Jan · “Bila nak kahwin?”</p>
+      <p><b>Topic bank:</b> side hustle, kos kahwin, tinggal dengan mertua, hobi mahal, beli rumah atau sewa, kawan yang berubah lepas kahwin, screen time anak-anak.</p>
+      <p><b>Reuse:</b> cut one 45-second clip every other week for TikTok and Instagram on Saturday morning. Ask viewers to vote on next week’s topic in Instagram Stories.</p>
+      <p class="note">Record two episodes in one 2-hour session, every other Wednesday. Each edit takes about 90 minutes.</p>
     </section>
     <section class="panel"><h3>Ground rules</h3>
       <p>Scenarios are always labelled <i>“Senario rekaan untuk tujuan pendidikan”</i>. Never use a real client’s story, face or documents without written consent.</p>
@@ -411,7 +426,7 @@ function strategy(){
   </div>
   <section class="panel"><h3>Weekly rhythm (MYT)</h3>
     <div class="rhythm">${rhythm.map(r=>`<div><b>${r[0]}</b>${r[1]}<br><span class="note">${r[2]}</span></div>`).join('')}</div>
-    <p class="note" style="margin-top:10px">That’s about 5 posting slots a week, around 14 platform posts, in about 5 hours. If a week slips, drop Wednesday first and keep the 3 Shorts.</p>
+    <p class="note" style="margin-top:10px">That’s 6 posting slots a week, around 11 platform posts, in about 7 hours. If a week slips, drop Wednesday first, then the Threads posts. Keep Friday’s episode and the Shorts.</p>
   </section>`;
 }
 
@@ -423,7 +438,7 @@ function cal(){
   let cells='';
   for(let d=new Date(gs);d<=ge;d=add(d,1)){
     const s=iso(d),inR=d>=st&&d<=end,ps=sortP(S.posts.filter(p=>p.date===s));
-    cells+=`<button class="day ${inR?'':'off'} ${s===t?'now':''}" ${inR?`data-day="${s}"`:'disabled'} aria-label="${fd(s)}, ${ps.length} posts"><span class="n">${d.getDate()} ${d.getDate()===1||s===iso(gs)?MON[d.getMonth()]:''}</span>${ps.map(p=>`<span class="p" style="--c:${pil(p.pil).c}">${esc(p.format.split(' ')[0])}</span>`).join('')}</button>`;
+    cells+=`<button class="day ${inR?'':'off'} ${s===t?'now':''}" ${inR?`data-day="${s}"`:'disabled'} aria-label="${fd(s)}, ${ps.length} posts"><span class="n">${d.getDate()} ${d.getDate()===1||s===iso(gs)?MON[d.getMonth()]:''}</span>${ps.map(p=>`<span class="p" style="--c:${pil(p.pil).c}">${esc(p.format.includes('Stories')?'Stories':p.format.startsWith('Tea')?'Tea With Siti':p.format.split(' ')[0])}</span>`).join('')}</button>`;
   }
   let rows=sortP(S.posts).filter(p=>(F.w==='all'||weekN(p.date)==F.w)&&(F.s==='all'||p.status===F.s)&&(F.p==='all'||p.pl.includes(F.p))&&(!F.d||p.date===F.d));
   V.innerHTML=`
@@ -448,14 +463,16 @@ const postFields=[['date','Date','date'],['time','Time (MYT)','time'],['pl','Pla
 
 /* ---------- WEEK ONE ---------- */
 const W1={
- p1:{script:['Slide 1: Tahun baru, azam baru. Semak 5 benda ni dulu.','Slide 2: 1 — Duit kecemasan. Cukup untuk 3–6 bulan belanja? Kalau belum, sasarkan 1 bulan dulu.','Slide 3: 2 — Penama & hibah. Kahwin, anak baru, cerai? Semak semula siapa penama anda.','Slide 4: 3 — Perlindungan kesihatan. Had tahunan masih sesuai dengan kos rawatan sekarang?','Slide 5: 4 — Perlindungan pendapatan. Kalau anda tak boleh kerja, keluarga boleh bertahan berapa lama?','Slide 6: 5 — Hutang. Senaraikan semua: rumah, kereta, PTPTN, kad kredit. Siapa tanggung kalau jadi apa-apa?','Slide 7: Nak checklist penuh? Komen SEMAK — saya DM PDF percuma.'],
-  cap:{TH:'Tahun baru, azam baru. Semak 5 benda ni dulu 🧵\n\n1. Duit kecemasan — cukup 3–6 bulan belanja?\n2. Penama & hibah — dah kemas kini?\n3. Had perlindungan kesihatan — masih sesuai?\n4. Kalau tak boleh kerja, keluarga boleh bertahan berapa lama?\n5. Senarai semua hutang anda.\n\nMana satu yang anda belum semak? 👇',
-   IG:'Ramai tulis azam “nak simpan lebih” tapi tak tahu nak mula dari mana.\n\nMula dengan 5 semakan ni — 20 minit je:\n1. Duit kecemasan\n2. Penama & hibah\n3. Had perlindungan kesihatan\n4. Perlindungan pendapatan\n5. Senarai hutang\n\nSave post ni untuk hujung minggu. Komen SEMAK dan saya DM checklist PDF percuma.\n\n#takaful #kewanganperibadi #azam2027 #keluargamuda #perancangankewangan'},
-  vis:'7 slides at 1080×1350 (4:5). Slide 1: your photo holding a notebook, headline in large type. Slides 2–6: one big numeral, one question, one line of action. Slide 7: the CTA with SEMAK in a box. Save it as your Monday template. Also make the 1-page checklist PDF from slides 2–6.'},
+ p1:{script:['Slide 1 (cover): Tahun baru, azam baru. Semak 4 benda ni dulu. + 1 — Duit kecemasan: cukup untuk 3–6 bulan belanja? Kalau belum, sasarkan 1 bulan dulu.','Slide 2: 2 — Penama & hibah. Kahwin, anak baru, cerai? Semak semula siapa penama anda.','Slide 3: 3 — Perlindungan kesihatan. Had tahunan masih sesuai dengan kos rawatan sekarang?','Slide 4: 4 — Hutang. Senaraikan semua: rumah, kereta, PTPTN, kad kredit. Siapa tanggung kalau jadi apa-apa?','Slide 5: Nak checklist penuh? Komen SEMAK — saya DM PDF percuma.'],
+  cap:{TH:'Tahun baru, azam baru. Semak 4 benda ni dulu 🧵\n\n1. Duit kecemasan — cukup 3–6 bulan belanja?\n2. Penama & hibah — dah kemas kini?\n3. Had perlindungan kesihatan — masih sesuai?\n4. Senarai semua hutang anda — siapa tanggung kalau jadi apa-apa?\n\nMana satu yang anda belum semak? 👇',
+   IG:'Ramai tulis azam “nak simpan lebih” tapi tak tahu nak mula dari mana.\n\nMula dengan 4 semakan ni — 15 minit je:\n1. Duit kecemasan\n2. Penama & hibah\n3. Had perlindungan kesihatan\n4. Senarai hutang\n\nSave post ni untuk hujung minggu. Komen SEMAK dan saya DM checklist PDF percuma.\n\n#takaful #kewanganperibadi #azam2027 #keluargamuda #perancangankewangan'},
+  vis:'5 slides at 1080×1350 (4:5). Slide 1: your photo holding a notebook, the headline in large type and the first check underneath. Slides 2–4: one big numeral, one question, one line of action. Slide 5: the CTA with SEMAK in a box. Save it as your 5-slide Monday template. Also make the 1-page checklist PDF from the 4 checks.'},
+ e1:{script:['0:00 Cold open (20s): the best 2 lines from the chat, then the Tea With Siti title card.','0:20 Hello (1 min): pour the tea, introduce the topic and the guest, if any.','1:30 Part 1 (5 min): “Azam tahun lepas — mana yang jadi, mana yang hilang bulan Februari?” Share your own first.','6:30 Part 2 (5 min): why azam fail — too big, no plan, nobody checking. One honest story each.','11:30 Part 3 (4 min): “Azam kecil yang betul-betul boleh buat” — each person picks 1 for January.','15:30 Viewers’ question (2 min): read 1 comment or Story reply, and answer it.','17:30 Close (1 min): ask viewers to comment their 1 azam, and announce next Friday’s topic: pinjam duit kawan.'],
+  cap:{YT:'Title: Azam tahun baru: yang mana kita betul-betul buat? | Tea With Siti Ep 1\n\nDescription: Episod pertama Tea With Siti! Setiap Jumaat kita minum teh dan sembang pasal benda yang semua orang fikir tapi jarang cakap. Minggu ni: azam tahun baru — yang jadi, yang hilang, dan satu azam kecil yang boleh buat bulan ni.\n\nKomen azam anda 👇 Episod baru setiap Jumaat 8:30 malam.\n\n00:00 Intro\n01:30 Azam tahun lepas\n06:30 Kenapa azam gagal\n11:30 Azam kecil untuk Januari\n15:30 Soalan penonton\n\n#TeaWithSiti #sembangsantai #azam2027'},
+  vis:'Record episodes 1 and 2 back to back on Wed 6 Jan (about 2 hours): same set, change your top between episodes. Two phones on tripods: one wide shot of the table, one close-up, with a lapel mic on each speaker. Warm light from the side, the tea set in frame, plain background. Edit in CapCut: cut long pauses, add chapters, keep it 15–20 minutes. Thumbnail: your face mid-laugh, the teacup, and 3–4 words like “Azam 2027 gagal lagi?”. Note 2 moments of 30–45 seconds to cut as clips later.'},
  p2:{script:['0–3s (on-screen text “Muda & sihat = tak perlu takaful?”): “Saya muda, sihat, takde anak lagi — buat apa ambil takaful?” Ni jawapan jujur saya.','3–12s: Betul, bila sihat risiko lebih rendah. Sebab tu juga caruman biasanya lebih rendah bila mula awal.','12–22s: Satu lagi — kelayakan. Bila dah ada sejarah kesihatan, sesetengah pelan mungkin kecualikan penyakit tu, atau tak boleh terima langsung.','22–32s: Jadi soalan sebenar bukan “perlu ke tak”, tapi “berapa yang sesuai dengan bajet saya sekarang”.','32–38s: Komen SEMAK — saya bantu kira. Percuma, tak paksa.'],
   cap:{TT:'Muda & sihat, perlu takaful ke? Jawapan jujur 👇\nKomen SEMAK kalau nak saya bantu kira ikut bajet anda.\n#takaful #kewanganmalaysia #duit #adulting',
-   IG:'“Saya muda, sihat, takde tanggungan — buat apa ambil takaful?”\n\nSoalan yang sangat valid. Jawapan saya: bukan soal perlu atau tak, tapi bila dan berapa yang sesuai dengan bajet anda.\n\nKomen SEMAK — saya bantu kira, percuma dan tanpa paksaan.\n\n#takaful #kewanganperibadi #gajipertama #keluargamuda',
-   YT:'Title: Muda & sihat — perlu takaful ke? #shorts\n\nDescription: Jawapan jujur dalam 35 saat. Nak semakan percuma ikut bajet anda? Link WhatsApp di profil.\n#takaful #kewanganmalaysia'},
+   IG:'“Saya muda, sihat, takde tanggungan — buat apa ambil takaful?”\n\nSoalan yang sangat valid. Jawapan saya: bukan soal perlu atau tak, tapi bila dan berapa yang sesuai dengan bajet anda.\n\nKomen SEMAK — saya bantu kira, percuma dan tanpa paksaan.\n\n#takaful #kewanganperibadi #gajipertama #keluargamuda'},
   vis:'Filming batch 1, outfit 1. Talking head at eye level, window light on your face, lapel mic. 9:16, framed from the chest up, with the top 15% kept clear for on-screen text. Edit in CapCut: auto captions, cut the pauses, no music or soft music at 10%. Cover: your face plus “Muda & sihat?” in large type.'},
  p3:{script:['Story 1: selfie + text “Jujur je 👀” dengan poll sticker “Dah ada duit kecemasan?” Ya / Belum','Story 2: quiz sticker “Apa SATU azam kewangan anda untuk 2027?” A) Kumpul duit kecemasan · B) Langsaikan hutang · C) Mula melabur · D) Lindungi keluarga','Story 3: question sticker “Tanya saya apa-apa pasal takaful” + text “Soalan anda = video saya minggu depan.”'],
   cap:{TH:'Soalan jujur: apa SATU azam kewangan anda untuk 2027?\n\nA) Kumpul duit kecemasan\nB) Langsaikan hutang\nC) Mula melabur\nD) Lindungi keluarga\n\nBalas dengan huruf je. Jawapan paling ramai, saya buat video minggu depan.',
@@ -463,26 +480,25 @@ const W1={
   vis:'Instagram Stories: 3 frames from one Canva template, with your selfie in frame 1. Answer every Story reply by DM within 24 hours, because these are your most engaged viewers. Save all 3 to a Highlight called “Tanya Saya”.'},
  p4:{script:['0–3s (on-screen text): Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','3–15s: Ni senario yang saya selalu guna dengan klien. Contoh: Amir, 30 tahun, gaji masuk hujung bulan, isteri jaga anak di rumah.','15–25s: Kemalangan. Tak boleh kerja 6 bulan. Gaji berhenti — tapi sewa, ansuran kereta, susu anak tak berhenti.','25–35s: Ada 3 lapisan yang boleh bantu: duit kecemasan, perlindungan pendapatan atau hilang upaya, dan sokongan keluarga. Kebanyakan orang cuma ada yang ketiga.','35–42s: Nak tahu lapisan mana anda belum ada? Komen SEMAK.','Label on screen the whole time: “Senario rekaan untuk tujuan pendidikan.”'],
   cap:{TT:'Kalau esok anda tak boleh kerja 6 bulan… 🤔\nKomen SEMAK untuk tahu lapisan mana anda belum ada.\n#takaful #kewanganmalaysia #suamiisteri #keluarga',
-   IG:'Gaji berhenti. Sewa, ansuran kereta dan susu anak — tak berhenti.\n\nIni senario rekaan yang saya guna untuk tunjuk 3 lapisan perlindungan:\n1. Duit kecemasan\n2. Perlindungan pendapatan / hilang upaya\n3. Sokongan keluarga\n\nKebanyakan orang cuma ada yang ketiga. Anda?\nKomen SEMAK — saya bantu semak.\n\n#takaful #perancangankewangan #keluargamuda',
-   YT:'Title: Tak boleh kerja 6 bulan — siapa bayar sewa? #shorts\n\nDescription: Senario rekaan untuk tujuan pendidikan. 3 lapisan perlindungan yang setiap keluarga perlu tahu.\n#takaful #kewangan'},
+   IG:'Gaji berhenti. Sewa, ansuran kereta dan susu anak — tak berhenti.\n\nIni senario rekaan yang saya guna untuk tunjuk 3 lapisan perlindungan:\n1. Duit kecemasan\n2. Perlindungan pendapatan / hilang upaya\n3. Sokongan keluarga\n\nKebanyakan orang cuma ada yang ketiga. Anda?\nKomen SEMAK — saya bantu semak.\n\n#takaful #perancangankewangan #keluargamuda'},
   vis:'Filming batch 1, outfit 2 (change your top so it looks like a different day). Seated, slight side angle, slower and more serious delivery. B-roll from B-roll day: keys, a utility bill, kids’ shoes, a calendar. Keep the scenario label on screen for the whole video.'},
  p5:{script:['Voiceover over fast clips, with the time as on-screen text:','7:30 pagi — balas mesej klien dulu sebelum kopi.','10:00 — jumpa klien, kira keperluan keluarga dia.','2:00 petang — bantu terangkan dokumen tuntutan.','9:00 malam — Zoom dengan pasangan baru kahwin.','Bahagian paling best? Bila keluarga faham apa yang mereka dah ada — dan apa yang belum. Follow untuk siri “Jangan buat silap ni”.'],
   cap:{TT:'Apa sebenarnya kerja perancang takaful? 👀\n#dayinmylife #takaful #kerjaya',
-   IG:'Ramai ingat kerja saya cuma “kacau kawan lama”. 😅 Ini sehari yang sebenar.\n\nBahagian paling best? Bila keluarga faham apa yang mereka dah ada — dan apa yang belum.\n\nFollow untuk siri “Jangan buat silap ni” minggu depan.\n#dayinmylife #takaful #wanitabekerja',
-   YT:'Title: Sehari sebagai perancang takaful #shorts\n\nDescription: Behind the scenes kerja perancang takaful. Follow untuk tips kewangan keluarga setiap minggu.'},
+   IG:'Ramai ingat kerja saya cuma “kacau kawan lama”. 😅 Ini sehari yang sebenar.\n\nBahagian paling best? Bila keluarga faham apa yang mereka dah ada — dan apa yang belum.\n\nFollow untuk siri “Jangan buat silap ni” minggu depan.\n#dayinmylife #takaful #wanitabekerja'},
   vis:'B-roll day (Mon 4 Jan): 8–10 clips of 2–3 seconds each: coffee and phone, laptop with a calculator, walking to a meeting, Zoom set-up at night. Never show client faces, names, screens or documents. Record the voiceover in filming batch 1. Cut to the beat.'}
 };
 const BATCH=[
   ['Design batch','Fri 1 Jan · 60 min · Canva','Carousel (Mon 4), checklist PDF, Story poll frames (Wed 6), covers for 3 Shorts',['p1','p3']],
   ['Filming batch 1','Sat 2 Jan · 90 min · one set-up','Short A in outfit 1, Short B in outfit 2, voiceover for Short C. Same light and mic, just change your top.',['p2','p4']],
   ['B-roll day','Mon 4 Jan · 15 min spread through the day','8–10 clips for Short C, plus bills, keys and shoes for Short B',['p5','p4']],
+  ['Tea With Siti recording','Wed 6 Jan · 2 hours · same set','Record episodes 1 and 2 back to back, then edit episode 1 on Thu 7 Jan for Friday 8:30pm',['e1']],
   ['Edit + caption batch','Sun 3 Jan · 90 min','Edit A and B, load all captions below, approve, then schedule each platform yourself',['p1','p2','p3','p4']]
 ];
 function week(){
   const ps=sortP(S.posts.filter(p=>W1[p.id]));
   V.innerHTML=`
   <h2>Week 1, ready to produce</h2>
-  <p class="lede">${fd(S.settings.start)} to ${fd(iso(add(pd(S.settings.start),6)))}. Five posts in three work sessions. Read each one, change anything you want, then press Approve. Approving only changes the status here. You schedule each post yourself.</p>
+  <p class="lede">${fd(S.settings.start)} to ${fd(iso(add(pd(S.settings.start),6)))}. Six posts in four work sessions. Read each one, change anything you want, then press Approve. Approving only changes the status here. You schedule each post yourself.</p>
   <div class="grid g4" style="margin-bottom:22px">
     ${BATCH.map(b=>`<section class="panel"><h3>${b[0]}</h3><p class="note">${b[1]}</p><p>${b[2]}</p></section>`).join('')}
   </div>
@@ -490,7 +506,7 @@ function week(){
     <div class="hd"><b>${fd(p.date)} · ${esc(p.time)} MYT</b>${chips(p.pl)}<span class="note">${esc(p.format)} · ${esc(pil(p.pil).n)}</span>${stc(p.status)}<span style="margin-inline-start:auto"></span>${p.status==='Ready for Review'?`<button class="sm pri" data-approve="${p.id}">Approve</button>`:''}</div>
     <p class="note" style="margin:0">Hook</p><p class="hook">${esc(p.hook)}</p>
     <div class="grid g2">
-      <div><h4>${p.format.startsWith('Carousel')?'Slides':p.format.includes('Stories')?'Stories':'Script'}</h4><ol class="script">${w.script.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>
+      <div><h4>${p.format.startsWith('Carousel')?'Slides':p.format.includes('Stories')?'Stories':p.format.startsWith('Tea')?'Run of show':'Script'}</h4><ol class="script">${w.script.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>
       <h4>Call to action</h4><p>${esc(p.cta)}</p>
       <h4>Visual and filming directions</h4><p>${esc(w.vis)}</p><p class="note">Batch: ${esc(p.batch)}</p></div>
       <div class="grid" style="align-content:start">${Object.entries(w.cap).map(([k,c])=>`<div class="cap"><div class="h"><span class="chip" style="background:${PL[k][1]}">${PL[k][0]}</span><button class="sm" data-copy="${p.id}|${k}">Copy</button></div><pre>${esc(c)}</pre></div>`).join('')}</div>
@@ -498,7 +514,7 @@ function week(){
 }
 
 /* ---------- REVIEW ---------- */
-const MET=[['foll','Followers gained, all platforms',1],['posts','Posts published (5 planned)'],['comments','Comments, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['th_views','Threads views'],['th_rep','Threads replies'],['yt_views','YouTube Shorts views'],['yt_wt','YouTube long-form watch time (hours)'],['hours','Hours you spent']];
+const MET=[['foll','Followers gained, all platforms',1],['posts','Posts published (6 planned)'],['comments','Comments, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['th_views','Threads views'],['th_rep','Threads replies'],['yt_views','Tea With Siti views'],['yt_avd','Tea With Siti average view duration (min)'],['yt_wt','YouTube watch time (hours)'],['yt_subs','YouTube subscribers gained'],['hours','Hours you spent']];
 function review(){
   const wks=S.reviews.map((r,i)=>{const s=iso(add(pd(S.settings.start),i*7));const e=iso(add(pd(S.settings.start),Math.min(i*7+6,29)));return [s,e]});
   const T=+S.settings.target||0,per=Math.ceil(T/4),L=leads(),TV=totViews(),bw=S.reviews.map(wViews);
@@ -555,9 +571,9 @@ function setup(){
     </section>
   </div>
   <div class="grid g2" style="margin-bottom:22px">
-    <section class="panel"><h3>Weekly time budget, about 5 hours</h3>
-      ${[['Design batch (Canva)',60],['Filming batch',90],['Editing (CapCut)',60],['Captions + scheduling',30],['Replying to comments, 10 min a day',50],['Weekly review',20]].map(r=>`<div class="row"><span class="t">${r[0]}</span><span class="meta">${r[1]} min</span><span style="flex:0 0 120px" class="bar"><i style="width:${r[1]/90*100}%;background:var(--ink)"></i></span></div>`).join('')}
-      <p class="note">Weeks with a long-form video need about 2 more hours.</p>
+    <section class="panel"><h3>Weekly time budget, about 7 hours</h3>
+      ${[['Design batch (Canva)',60],['Filming batch',90],['Editing (CapCut)',60],['Tea With Siti: record + edit (average)',150],['Captions + scheduling',30],['Replying to comments, 10 min a day',50],['Weekly review',20]].map(r=>`<div class="row"><span class="t">${r[0]}</span><span class="meta">${r[1]} min</span><span style="flex:0 0 120px" class="bar"><i style="width:${Math.min(100,r[1]/150*100)}%;background:var(--ink)"></i></span></div>`).join('')}
+      <p class="note">Tea With Siti adds about 2.5 hours a week. If that’s too much, drop the Wednesday Stories and the Threads posts first.</p>
       <h4>Budget</h4><p>The plan works with RM0: your phone, CapCut, free Canva and the platforms’ own schedulers. If you spend, buy a clip-on lapel mic first, then use RM150 to boost the best post in week 3 as a test.</p>
     </section>
     <section class="panel"><h3>Bio drafts</h3>
@@ -660,9 +676,9 @@ DEF.an={sample:true,rows:[
  ['2026-11-05','21:00','TH','Text','A','Soalan: apa paling susah pasal takaful?',null,6900,240,138,15,null,null,52],
  ['2026-11-18','12:30','TH','Text','F','3 mitos takaful (thread)',null,2800,95,19,8,null,null,12],
  ['2026-12-03','21:00','TH','Text','K','Kalau tak boleh kerja 6 bulan, siapa bayar sewa?',null,5400,210,96,40,null,null,38],
- ['2026-11-06','20:00','YT','Short video','F','3 mitos takaful #shorts',33,3200,95,8,4,null,17,11],
- ['2026-11-20','20:00','YT','Long video','F','Takaful untuk pemula (14 min)',840,640,38,14,6,null,245,19],
- ['2026-12-02','20:00','YT','Short video','K','Senario: masuk wad tanpa medical card #shorts',41,7800,240,22,30,null,22,28]
+ ['2026-11-20','20:30','YT','Long video','T','Tea With Siti: kos kahwin sekarang gila ke?',1080,2100,140,62,18,null,410,38],
+ ['2026-11-27','20:30','YT','Long video','T','Tea With Siti: tinggal dengan mertua',1140,3400,210,118,27,null,520,61],
+ ['2026-12-04','20:30','YT','Long video','T','Tea With Siti: side hustle lepas kerja',960,1800,95,40,9,null,300,22],
 ].map((r,i)=>({id:'s'+i,date:r[0],time:r[1],pl:r[2],fmt:r[3],pil:r[4],title:r[5],dur:r[6],views:r[7],likes:r[8],com:r[9],shr:r[10],sav:r[11],watch:r[12],fol:r[13],link:''}))};
 if(!S.an)S.an=structuredClone(DEF.an);
 
@@ -822,8 +838,8 @@ function dtP(v,dmy){let s=String(v||'').trim();if(!s)return null;let d=null,tm='
   else if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;if(a>12)dmy='dm';else if(b>12)dmy='md';d=dmy==='dm'?new Date(y,b-1,a):new Date(y,a-1,b)}
   else{const x=new Date(s.replace(/\s+[A-Z]{2,4}$/,''));if(!isNaN(x))d=new Date(x.getFullYear(),x.getMonth(),x.getDate())}
   return d&&!isNaN(d)?{date:iso(d),time:tm}:null}
-const KW={K:['senario','kisah','kalau','cerita','story','andai','bayangkan'],D:['duit','bajet','budget','gaji','hutang','simpan','kewangan','belanja','saving'],A:['sehari','day in','behind','kenali','tanya','q&a','vlog','jawab komen','pengalaman'],F:['takaful','insurans','medical','caruman','hibah','polisi','claim','tuntutan','mitos','pelan']};
-const pilG=t=>{t=String(t||'').toLowerCase();for(const k of ['K','D','A','F'])if(KW[k].some(w=>t.includes(w)))return k;return 'U'};
+const KW={T:['tea with siti','episod','episode','podcast','sembang'],K:['senario','kisah','kalau','cerita','story','andai','bayangkan'],D:['duit','bajet','budget','gaji','hutang','simpan','kewangan','belanja','saving'],A:['sehari','day in','behind','kenali','tanya','q&a','vlog','jawab komen','pengalaman'],F:['takaful','insurans','medical','caruman','hibah','polisi','claim','tuntutan','mitos','pelan']};
+const pilG=t=>{t=String(t||'').toLowerCase();for(const k of ['T','K','D','A','F'])if(KW[k].some(w=>t.includes(w)))return k;return 'U'};
 const fmtG=(s,pl,dur)=>{s=String(s||'').toLowerCase();if(pl==='TH'&&!/video|reel/.test(s))return /photo|image|carousel/.test(s)?'Image':'Text';if(/carousel|album|multi/.test(s))return 'Carousel';if(/photo|image/.test(s))return 'Image';if(/status|text|link/.test(s))return 'Text';if(/live/.test(s))return 'Live';if(/story/.test(s))return 'Story';
   if(pl==='YT'){if(/short/.test(s))return 'Short video';return dur&&dur<=180?'Short video':'Long video'}return 'Short video'};
 function doImport(){const g=f=>r=>IM.map[f]==null||IM.map[f]===''?null:r[IM.map[f]];let n=0,sk=0;
