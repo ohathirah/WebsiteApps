@@ -26,4 +26,5 @@
 - It also has a weekly record, the niat for each prayer, and short guidance linked to Malaysian mufti and JAKIM pages.
 - Fonts: Fraunces and Nunito Sans, under the SIL Open Font License (see `qada/fonts/`).
 - All data stays in the browser on the device. Use **Muat turun salinan** for a backup.
+- On a phone, add it to the home screen before you start ticking: iPhones may keep the browser tab and the home screen app as separate records.
 - To run it locally: `cd qada && python3 -m http.server`, then open http://localhost:8000.
