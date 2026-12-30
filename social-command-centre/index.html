@@ -225,7 +225,7 @@ const VID=['TT','IG'];
 
 const P=(id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch)=>({id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch,links:'',notes:''});
 const DEF={
- settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Followers',target:1000,metric:'new followers across all 4 platforms',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2027-01-04',asof:'2027-01-01',links:{TT:'',IG:'',YT:'',WA:''},recent:''},
+ settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Followers',target:1000,metric:'new followers across all 4 platforms',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2027-01-04',links:{TT:'',IG:'',YT:'',WA:''},recent:''},
  tasks:[
   {id:'t1',date:'2027-01-01',title:'Check the assumptions on the Setup page and correct anything wrong',mins:10,done:false},
   {id:'t2',date:'2027-01-01',title:'Read the Week 1 drafts and note any changes',mins:20,done:false},
@@ -299,11 +299,13 @@ const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fd=s=>{const d=pd(s);return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const today=()=>{const r=iso(new Date()),o=S&&S.settings&&S.settings.asof;return o&&o>r?o:r};
+const TZ='Asia/Kuala_Lumpur';
+const today=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return iso(new Date())}};
 const mondayOf=s=>{const d=pd(s);return iso(add(d,-((d.getDay()+6)%7)))};
 const dayN=s=>Math.round((pd(s)-pd(S.settings.start))/864e5)+1;
 const weekN=s=>Math.floor((dayN(s)-1)/7)+1;
-if(S.settings.start==='2026-12-21'){S.posts.forEach(p=>{p.date=iso(add(pd(p.date),14));const d=DEF.posts.find(x=>x.id===p.id);if(d){p.batch=d.batch;if(p.id==='p1'||p.id==='p8'){p.idea=d.idea;p.hook=d.hook}}});{const dn={};(S.tasks||[]).forEach(t=>dn[t.id]=t.done);S.tasks=structuredClone(DEF.tasks);S.tasks.forEach(t=>t.done=!!dn[t.id])}S.settings.start=DEF.settings.start;S.settings.asof=DEF.settings.asof;save()}
+if(S.settings.start==='2026-12-21'){S.posts.forEach(p=>{p.date=iso(add(pd(p.date),14));const d=DEF.posts.find(x=>x.id===p.id);if(d){p.batch=d.batch;if(p.id==='p1'||p.id==='p8'){p.idea=d.idea;p.hook=d.hook}}});{const dn={};(S.tasks||[]).forEach(t=>dn[t.id]=t.done);S.tasks=structuredClone(DEF.tasks);S.tasks.forEach(t=>t.done=!!dn[t.id])}S.settings.start=DEF.settings.start;save()}
+delete S.settings.asof;
 if(!S.v5){S.v5=1;['p8','p14','p16','p17','p19','p20'].forEach(id=>{const x=S.posts.find(p=>p.id===id),d=DEF.posts.find(p=>p.id===id);if(x&&d)Object.assign(x,{pil:d.pil,format:d.format,idea:d.idea,hook:d.hook,cta:d.cta,assets:d.assets,batch:d.batch,pl:d.pl.slice(),status:d.status})});save()}
 if(!S.v4){S.v4=1;['p4','p8','p14','p15','p16','p17','p19','p20'].forEach(id=>{const x=S.posts.find(p=>p.id===id),d=DEF.posts.find(p=>p.id===id);if(x&&d)Object.assign(x,{pil:d.pil,format:d.format,idea:d.idea,hook:d.hook,cta:d.cta,assets:d.assets,batch:d.batch,pl:d.pl.slice(),status:d.status})});save()}
 if(!S.v3){S.v3=1;const done={};(S.tasks||[]).forEach(t=>done[t.id]=t.done);S.tasks=structuredClone(DEF.tasks);S.tasks.forEach(t=>t.done=!!done[t.id]);
@@ -327,7 +329,7 @@ const hasData=k=>S.reviews.some(r=>r.m[k]!==undefined&&r.m[k]!=='');
 
 function clock(){
   const n=new Date();
-  document.getElementById('clock').innerHTML=`<b>${n.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</b>${fd(today())} · MYT`;
+  document.getElementById('clock').innerHTML=`<b>${(()=>{try{return n.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',timeZone:TZ})}catch(e){return n.toLocaleTimeString()}})()}</b>${fd(today())} · MYT`;
   document.getElementById('who').textContent=S.settings.brand+' · TikTok · Instagram · Threads · YouTube';
 }
 
@@ -569,9 +571,8 @@ function setup(){
       <div class="grid g2" style="gap:10px"><label>Target number<input data-set="target" inputmode="numeric" value="${esc(s.target)}"></label>${f('metric','Counted as')}</div>
       ${f('tone','Language and tone',1)}
       <div class="grid g2" style="gap:10px">${f('time','Time available')}${f('budget','Budget')}</div>
-      <div class="grid g2" style="gap:10px"><label>Day 1 of the 30 days<input type="date" data-set="start" value="${esc(s.start)}"></label><label>Treat today as<input type="date" data-set="asof" value="${esc(s.asof||'')}"></label></div>
-      <p class="note">“Treat today as” makes the dashboard act as if it’s that date. Once the real date passes it, the real date is used.</p>
-      <p class="note">Times are Malaysia time (MYT, UTC+8). The clock shows your device’s time.</p>
+      <label>Day 1 of the 30 days<input type="date" data-set="start" value="${esc(s.start)}"></label>
+      <p class="note">Dates and times always follow Malaysia time (MYT, UTC+8), whatever time zone your phone is set to.</p>
     </section>
     <section class="panel" id="accounts"><h3>Your accounts</h3>
       <p class="note">Type your username (like @namaanda) or paste the profile link. The page then shows a button to open each account from the dashboard and the report.</p>
