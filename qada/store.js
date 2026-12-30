@@ -1,0 +1,69 @@
+// All data stays in this browser.
+// base[p]: undated prayers owed since the start (null = the person has not given a number)
+// misses:  {id, p, d}            one prayer missed on a known date
+// done:    {id, p, d, n, ref}    n prayers made up on date d; ref = the dated miss it settles
+const PRAYERS = [
+  { id: 'subuh', name: 'Subuh', rakaat: 2, kata: 'dua', rumi: "Usolli fardhos-subhi rak'ataini qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'zohor', name: 'Zohor', rakaat: 4, kata: 'empat', rumi: "Usolli fardhoz-zuhri arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'asar', name: 'Asar', rakaat: 4, kata: 'empat', rumi: "Usolli fardhol-'asri arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'maghrib', name: 'Maghrib', rakaat: 3, kata: 'tiga', rumi: "Usolli fardhol-maghribi thalatha raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'isyak', name: 'Isyak', rakaat: 4, kata: 'empat', rumi: "Usolli fardhol-'isya'i arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' }
+];
+const Store = (() => {
+  const KEY = 'qada-solat-v1', MAX = 99999;
+  const isDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + 'T12:00'));
+  const isP = p => PRAYERS.some(x => x.id === p);
+  const isInt = (n, lo) => Number.isInteger(n) && n >= lo && n <= MAX;
+  const blank = () => ({ base: Object.fromEntries(PRAYERS.map(p => [p.id, null])), misses: [], done: [], perDay: 1 });
+
+  // Accepts only well-formed data, so a damaged or foreign file can never reach the page.
+  function clean(x) {
+    if (!x || typeof x !== 'object' || !x.base || !Array.isArray(x.misses) || !Array.isArray(x.done)) return null;
+    const s = blank(), okId = i => typeof i === 'string' && /^[\w-]{1,40}$/.test(i);
+    for (const p of PRAYERS) if (isInt(x.base[p.id], 0)) s.base[p.id] = x.base[p.id];
+    s.misses = x.misses.filter(m => m && okId(m.id) && isP(m.p) && isDate(m.d)).map(({ id, p, d }) => ({ id, p, d }));
+    s.done = x.done.filter(m => m && okId(m.id) && isP(m.p) && isDate(m.d) && isInt(m.n, 1))
+      .map(({ id, p, d, n, ref }) => ({ id, p, d, n, ref: okId(ref) ? ref : null }));
+    if (isInt(x.perDay, 1)) s.perDay = x.perDay;
+    return s;
+  }
+  let state = blank();
+  function load() {
+    try { state = clean(JSON.parse(localStorage.getItem(KEY))) || blank(); } catch { state = blank(); }
+  }
+  function commit(next) { localStorage.setItem(KEY, JSON.stringify(next)); state = next; } // throws when storage is full or blocked
+  const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  const sum = a => a.reduce((t, x) => t + x.n, 0);
+
+  const undatedDone = p => sum(state.done.filter(x => x.p === p && !x.ref));
+  const openMisses = p => {
+    const paid = new Set(state.done.map(x => x.ref));
+    return state.misses.filter(m => (!p || m.p === p) && !paid.has(m.id)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  };
+  const undatedLeft = p => state.base[p] === null ? null : Math.max(0, state.base[p] - undatedDone(p));
+  const left = p => undatedLeft(p) === null ? null : undatedLeft(p) + openMisses(p).length;
+  const doneCount = (p, d) => sum(state.done.filter(x => (!p || x.p === p) && (!d || x.d === d)));
+
+  const addDone = rows => {
+    const made = rows.map(r => ({ id: uid(), n: 1, ref: null, ...r }));
+    commit({ ...state, done: [...state.done, ...made] });
+    return made.map(m => m.id);
+  };
+  // One prayer: undated debt first, then the oldest dated one, then a free tick if no total was given.
+  function next(p, d) {
+    if (undatedLeft(p) > 0) return { p, d };
+    const m = openMisses(p)[0];
+    if (m) return { p, d, ref: m.id };
+    return state.base[p] === null ? { p, d } : null;
+  }
+  return {
+    KEY, MAX, load, clean, left, undatedLeft, openMisses, doneCount, next, addDone, isDate,
+    get state() { return state; },
+    replace: s => commit(s),
+    removeDone: ids => commit({ ...state, done: state.done.filter(x => !ids.includes(x.id)) }),
+    addMisses: rows => commit({ ...state, misses: [...state.misses, ...rows.map(r => ({ id: uid(), ...r }))] }),
+    removeMiss: id => commit({ ...state, misses: state.misses.filter(m => m.id !== id) }),
+    // The number typed is what is left today, so what is already ticked is added back.
+    setLeft: (vals, perDay) => commit({ ...state, perDay, base: Object.fromEntries(PRAYERS.map(({ id }) => [id, vals[id] === null ? null : vals[id] + undatedDone(id)])) })
+  };
+})();
