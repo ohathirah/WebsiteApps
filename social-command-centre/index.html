@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Social media command centre</title>
-<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a content analysis that imports platform exports and shows which pillars, formats, posting times and video lengths get the most views, and a weekly performance scorecard. It looks like a playful scrapbook: cream grid paper, pastel pink, sky blue and sage green blocks, big serif headlines, pill buttons and a scrolling ticker.">
+<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram, Threads and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a content analysis that imports platform exports and shows which pillars, formats, posting times and video lengths get the most views, and a weekly performance scorecard. It looks like a playful scrapbook: cream grid paper, pastel pink, sky blue and sage green blocks, big serif headlines, pill buttons and a scrolling ticker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Outfit:wght@600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -175,7 +175,7 @@ dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margi
 <div class="topbar">Every Sunday: tell Claude “Run my weekly review”</div>
 <header>
   <div class="navbar">
-    <div class="brand"><h1>command<br>centre<span>.</span></h1><p class="who" id="who">TikTok · Instagram · YouTube</p></div>
+    <div class="brand"><h1>command<br>centre<span>.</span></h1><p class="who" id="who">TikTok · Instagram · Threads · YouTube</p></div>
     <nav class="scroll" id="nav">
       <a href="#dashboard">Dashboard</a>
       <a href="#strategy">Strategy</a>
@@ -188,7 +188,7 @@ dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margi
     <div class="clock" id="clock"></div>
   </div>
 </header>
-<div class="ticker" aria-hidden="true"><div>TikTok · Instagram · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · </div></div>
+<div class="ticker" aria-hidden="true"><div>TikTok · Instagram · Threads · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · Threads · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · Threads · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · Threads · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · Threads · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · TikTok · Instagram · Threads · YouTube · plan once, post everywhere · batch on Saturday · review on Sunday · </div></div>
 <main id="view"><p>Loading your command centre…</p></main>
 
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
@@ -197,7 +197,7 @@ dialog .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margi
 <script>
 {
 const KEY='scc.v1';
-const PL={TT:['TikTok','#b8dde6'],IG:['Instagram','#f6b8c9'],YT:['YouTube','#f5a58f']};
+const PL={TT:['TikTok','#b8dde6'],IG:['Instagram','#f6b8c9'],TH:['Threads','#d6c8f0'],YT:['YouTube','#f5a58f']};
 const ST=['Idea','Drafting','Ready for Review','Approved','Scheduled','Published'];
 const PIL={
   F:{n:'Faham Takaful 60 saat',c:'#8ccbdc',mix:'35%',role:'Educate. Myth-busting and plain-language answers to the questions people already type into search and comments.',ex:['Muda & sihat, perlu ke?','Takaful vs insurans','Kenapa caruman naik?','Medical card: 6 soalan'],why:'Answers what people search for, so it brings steady views and new followers.'},
@@ -205,21 +205,22 @@ const PIL={
   D:{n:'Duit & Keluarga',c:'#b9cf8e',mix:'25%',role:'Practical money tips for young families: budgeting, emergency funds, year-end checklists. Useful even to people not ready to buy.',ex:['5 semakan sebelum 2027','Bajet 50/30/20','Kos tersembunyi sekolah'],why:'Gets saves and shares, which bring in new people. Carousels live here.'},
   A:{n:'Kenali Saya',c:'#ecd27a',mix:'20%',role:'Trust and community. Behind the scenes, Q&A, polls, answering comments on camera.',ex:['Sehari sebagai perancang','Tanya saya','Jawab komen “scam ke?”'],why:'People buy from someone they know. Builds the warm audience who reply to Stories.'}
 };
-const PH={TT:'@username or tiktok.com link',IG:'@username or instagram.com link',YT:'@channel or youtube.com link'};
-const BASE={TT:'https://www.tiktok.com/@',IG:'https://www.instagram.com/',YT:'https://www.youtube.com/@'};
-function acctUrl(k){let v=String(S.settings.links[k]||'').trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^[\w.-]+\.(com|be)\//i.test(v))return 'https://'+v;v=v.replace(/^@/,'');return /^[\w.-]+$/.test(v)?BASE[k]+v:''}
+const PH={TT:'@username or tiktok.com link',IG:'@username or instagram.com link',TH:'@username or threads.com link',YT:'@channel or youtube.com link'};
+const BASE={TT:'https://www.tiktok.com/@',IG:'https://www.instagram.com/',TH:'https://www.threads.com/@',YT:'https://www.youtube.com/@'};
+function acctUrl(k){let v=String(S.settings.links[k]||'').trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;if(/^[\w.-]+\.(com|be|net)\//i.test(v))return 'https://'+v;v=v.replace(/^@/,'');return /^[\w.-]+$/.test(v)?BASE[k]+v:''}
 function acctRow(){const n=ALL.filter(k=>acctUrl(k));return `<div class="chips" style="gap:8px">${ALL.map(k=>{const u=acctUrl(k);return u?`<a class="chip" style="background:${PL[k][1]};padding:8px 12px;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener">Open ${PL[k][0]}</a>`:''}).join('')}${n.length<ALL.length?`<a href="#setup" class="note" style="align-self:center">${n.length?'Add the rest of your accounts':'Add your account links'} in Setup</a>`:''}</div>`}
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const ALL=['TT','IG','YT'];
+const ALL=['TT','IG','TH','YT'];
+const VID=['TT','IG','YT'];
 
 const P=(id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch)=>({id,date,time,pil,pl,format,idea,hook,cta,assets,status,batch,links:'',notes:''});
 const DEF={
- settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Followers',target:1000,metric:'new followers across all 3 platforms',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2026-12-21',links:{TT:'',IG:'',YT:'',WA:''},recent:''},
+ settings:{brand:'Athirah — family takaful planner',what:'Helps young Malaysian families choose takaful, medical card and hibah cover that fits their budget.',audience:'Working adults and young parents aged 25–40 in the Klang Valley who earn RM3,000–RM7,000 a month, are newly married or have young children, and want to protect their family but find takaful confusing.',goal:'Followers',target:1000,metric:'new followers across all 4 platforms',tone:'Casual Bahasa Melayu with some everyday English. Friendly, direct and honest, never pushy.',time:'5 hours a week',budget:'RM300 for the month (RM0 is required; RM150 for one test boost in week 3)',start:'2026-12-21',links:{TT:'',IG:'',YT:'',WA:''},recent:''},
  tasks:[
   {id:'t1',date:'2026-12-15',title:'Check the assumptions on the Setup page and correct anything wrong',mins:10,done:false},
   {id:'t2',date:'2026-12-16',title:'Read the Week 1 drafts and note any changes',mins:20,done:false},
-  {id:'t3',date:'2026-12-16',title:'Update the bio and link-in-bio on all 3 platforms (drafts on Setup)',mins:20,done:false},
+  {id:'t3',date:'2026-12-16',title:'Update the bio and link-in-bio on all 4 platforms (drafts on Setup)',mins:20,done:false},
   {id:'t5',date:'2026-12-17',title:'Design batch: carousel, checklist PDF, poll graphic, 3 video covers',mins:60,done:false},
   {id:'t6',date:'2026-12-19',title:'Filming batch 1: Shorts A and B, plus the voiceover for Short C',mins:90,done:false},
   {id:'t7',date:'2026-12-20',title:'Edit Shorts A and B in CapCut with captions turned on',mins:60,done:false},
@@ -236,30 +237,30 @@ const DEF={
   {id:'t18',date:'2027-01-17',title:'Weekly review 4 and plan the next 30 days',mins:30,done:false}
  ],
  posts:[
-  P('p1','2026-12-21','12:30','D',['IG'],'Carousel (7 slides)','5 perkara wajib semak sebelum 2027','Sebelum tulis azam 2027, semak 5 benda ni dulu.','Save + komen SEMAK untuk checklist PDF','Canva carousel, checklist PDF','Ready for Review','Design batch · Thu 17 Dec'),
-  P('p2','2026-12-22','20:30','F',ALL,'Short video 35s','Muda & sihat — perlu takaful ke?','“Saya muda, sihat, takde anak lagi — buat apa ambil takaful?”','Komen SEMAK','Talking head (outfit 1), captions, cover','Ready for Review','Filming batch 1 · Sat 19 Dec'),
-  P('p3','2026-12-23','21:00','A',['IG'],'Instagram Stories (3 frames)','Azam kewangan 2027 anda?','Apa SATU azam kewangan anda untuk 2027?','Jawab poll dan quiz di Stories','Poll graphic, 3 Story frames','Ready for Review','Design batch · Thu 17 Dec'),
-  P('p4','2026-12-24','20:30','K',ALL,'Short video 40s','Senario: 6 bulan tanpa gaji','Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','Komen SEMAK','Talking head (outfit 2), b-roll of bills and keys','Ready for Review','Filming batch 1 · Sat 19 Dec'),
-  P('p5','2026-12-26','10:00','A',ALL,'Short video 30s','Sehari sebagai perancang takaful','Apa sebenarnya kerja perancang takaful? Bukan “kacau kawan lama” je.','Follow untuk siri “Jangan buat silap ni”','Vlog clips, voiceover','Ready for Review','B-roll day · Mon 21 Dec'),
-  P('p6','2026-12-28','12:30','D',['IG'],'Carousel (7 slides)','Bajet keluarga muda 2027: 50/30/20 versi Malaysia','Gaji RM4,000. Ke mana patut duit ni pergi?','Save + share dengan pasangan','Carousel template','Idea','Design batch · Thu 24 Dec'),
-  P('p7','2026-12-29','20:30','F',ALL,'Short video 45s','Takaful vs insurans dalam 45 saat','Takaful dengan insurans — sama je kan? Tak juga.','Komen SEMAK','Talking head','Idea','Filming batch 2 · Sat 26 Dec'),
-  P('p8','2026-12-30','21:00','A',['IG'],'Instagram Stories Q&A','3 soalan paling kerap tahun ni','Ini 3 soalan yang paling kerap saya terima tahun ni.','Hantar soalan guna question sticker','Question sticker frames','Idea','Design batch · Thu 24 Dec'),
-  P('p9','2026-12-31','20:30','D',ALL,'Short video 30s','Azam 2027: kuruskan hutang','Azam tahun baru: turun 5kg. Azam sebenar: turun 5 hutang.','Follow + save','Talking head, list on screen','Idea','Filming batch 2 · Sat 26 Dec'),
+  P('p1','2026-12-21','12:30','D',['IG','TH'],'Carousel (7 slides)','5 perkara wajib semak sebelum 2027','Sebelum tulis azam 2027, semak 5 benda ni dulu.','Save + komen SEMAK untuk checklist PDF','Canva carousel, checklist PDF','Ready for Review','Design batch · Thu 17 Dec'),
+  P('p2','2026-12-22','20:30','F',VID,'Short video 35s','Muda & sihat — perlu takaful ke?','“Saya muda, sihat, takde anak lagi — buat apa ambil takaful?”','Komen SEMAK','Talking head (outfit 1), captions, cover','Ready for Review','Filming batch 1 · Sat 19 Dec'),
+  P('p3','2026-12-23','21:00','A',['IG','TH'],'Instagram Stories (3 frames)','Azam kewangan 2027 anda?','Apa SATU azam kewangan anda untuk 2027?','Jawab poll dan quiz di Stories','Poll graphic, 3 Story frames','Ready for Review','Design batch · Thu 17 Dec'),
+  P('p4','2026-12-24','20:30','K',VID,'Short video 40s','Senario: 6 bulan tanpa gaji','Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','Komen SEMAK','Talking head (outfit 2), b-roll of bills and keys','Ready for Review','Filming batch 1 · Sat 19 Dec'),
+  P('p5','2026-12-26','10:00','A',VID,'Short video 30s','Sehari sebagai perancang takaful','Apa sebenarnya kerja perancang takaful? Bukan “kacau kawan lama” je.','Follow untuk siri “Jangan buat silap ni”','Vlog clips, voiceover','Ready for Review','B-roll day · Mon 21 Dec'),
+  P('p6','2026-12-28','12:30','D',['IG','TH'],'Carousel (7 slides)','Bajet keluarga muda 2027: 50/30/20 versi Malaysia','Gaji RM4,000. Ke mana patut duit ni pergi?','Save + share dengan pasangan','Carousel template','Idea','Design batch · Thu 24 Dec'),
+  P('p7','2026-12-29','20:30','F',VID,'Short video 45s','Takaful vs insurans dalam 45 saat','Takaful dengan insurans — sama je kan? Tak juga.','Komen SEMAK','Talking head','Idea','Filming batch 2 · Sat 26 Dec'),
+  P('p8','2026-12-30','21:00','A',['IG','TH'],'Instagram Stories Q&A','3 soalan paling kerap tahun ni','Ini 3 soalan yang paling kerap saya terima tahun ni.','Hantar soalan guna question sticker','Question sticker frames','Idea','Design batch · Thu 24 Dec'),
+  P('p9','2026-12-31','20:30','D',VID,'Short video 30s','Azam 2027: kuruskan hutang','Azam tahun baru: turun 5kg. Azam sebenar: turun 5 hutang.','Follow + save','Talking head, list on screen','Idea','Filming batch 2 · Sat 26 Dec'),
   P('p10','2027-01-02','10:00','F',['YT'],'YouTube long-form 10–12 min','Panduan lengkap takaful untuk keluarga muda 2027','Kalau anda baru kahwin atau baru ada anak, video ni untuk anda.','WhatsApp link dalam deskripsi untuk semakan percuma','Script outline, 2 angles, thumbnail','Drafting','Filming batch 2 · Sat 26 Dec'),
-  P('p11','2027-01-02','20:30','F',ALL,'Short teaser (cut from long-form)','3 perlindungan asas keluarga muda','Baru ada anak? Ini 3 perlindungan yang saya susun dulu.','Tonton video penuh di YouTube','Clip from long-form 1','Idea','Edit · Sat 2 Jan'),
-  P('p12','2027-01-04','12:30','D',['IG'],'Carousel (7 slides)','Kos tersembunyi musim persekolahan','Yuran sekolah dah bajet. Tapi yang ni ramai lupa.','Save + tag pasangan','Carousel template','Idea','Design batch · Thu 31 Dec'),
-  P('p13','2027-01-05','20:30','F',ALL,'Short (cut from long-form)','Berapa perlindungan yang “cukup”? Cara kira mudah','Berapa banyak perlindungan yang cukup? Cuba kira cara ni.','Komen SEMAK, saya kira untuk anda','Clip from long-form 1','Idea','Edit · Sun 3 Jan'),
-  P('p14','2027-01-06','21:00','A',['IG'],'Instagram Stories Q&A','Tanya saya: sesi soal jawab','Malam ni saya jawab soalan takaful anda di Stories — tanya je.','Hantar soalan guna question sticker','None','Idea','—'),
-  P('p15','2027-01-07','20:30','K',ALL,'Short video 40s','Senario: ayah 32 tahun, 2 anak — apa dulu?','Gaji RM5,000, 2 anak kecil. Kalau bajet terhad, apa yang patut ada dulu?','Komen SEMAK','Talking head, simple graphic','Idea','Filming batch 2 · Sat 26 Dec'),
-  P('p16','2027-01-09','10:00','F',ALL,'Short (reply to comment)','“Takaful ni scam ke?” — jawapan jujur','Ada yang komen: “Takaful ni semua scam.” Jom saya jawab.','Follow','Screenshot of comment (hide name), talking head','Idea','Filming batch 3 · Sat 9 Jan'),
-  P('p17','2027-01-11','12:30','F',['IG'],'Carousel (7 slides)','Medical card: 6 soalan wajib tanya sebelum sign','Jangan sign medical card sebelum tanya 6 soalan ni.','Save + komen SEMAK','Carousel template','Idea','Design batch · Thu 7 Jan'),
-  P('p18','2027-01-12','20:30','F',ALL,'Short video 40s','Kenapa caruman medical card naik?','Caruman medical card naik lagi? Ini sebab sebenar.','Komen SEMAK untuk semakan pelan','Talking head','Idea','Filming batch 3 · Sat 9 Jan'),
-  P('p19','2027-01-13','21:00','A',['IG'],'Instagram Stories poll + question','Pengalaman buat tuntutan','Pernah buat tuntutan? Apa yang anda harap anda tahu lebih awal?','Balas guna question sticker (jangan kongsi maklumat peribadi)','None','Idea','—'),
-  P('p20','2027-01-14','20:30','K',ALL,'Short video 40s','Senario: masuk wad 5 hari','Masuk wad 5 hari. Bil keluar. Apa yang medical card bayar — dan apa yang tidak?','Komen SEMAK','Talking head, hospital-style b-roll','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p11','2027-01-02','20:30','F',VID,'Short teaser (cut from long-form)','3 perlindungan asas keluarga muda','Baru ada anak? Ini 3 perlindungan yang saya susun dulu.','Tonton video penuh di YouTube','Clip from long-form 1','Idea','Edit · Sat 2 Jan'),
+  P('p12','2027-01-04','12:30','D',['IG','TH'],'Carousel (7 slides)','Kos tersembunyi musim persekolahan','Yuran sekolah dah bajet. Tapi yang ni ramai lupa.','Save + tag pasangan','Carousel template','Idea','Design batch · Thu 31 Dec'),
+  P('p13','2027-01-05','20:30','F',VID,'Short (cut from long-form)','Berapa perlindungan yang “cukup”? Cara kira mudah','Berapa banyak perlindungan yang cukup? Cuba kira cara ni.','Komen SEMAK, saya kira untuk anda','Clip from long-form 1','Idea','Edit · Sun 3 Jan'),
+  P('p14','2027-01-06','21:00','A',['IG','TH'],'Instagram Stories Q&A','Tanya saya: sesi soal jawab','Malam ni saya jawab soalan takaful anda di Stories — tanya je.','Hantar soalan guna question sticker','None','Idea','—'),
+  P('p15','2027-01-07','20:30','K',VID,'Short video 40s','Senario: ayah 32 tahun, 2 anak — apa dulu?','Gaji RM5,000, 2 anak kecil. Kalau bajet terhad, apa yang patut ada dulu?','Komen SEMAK','Talking head, simple graphic','Idea','Filming batch 2 · Sat 26 Dec'),
+  P('p16','2027-01-09','10:00','F',VID,'Short (reply to comment)','“Takaful ni scam ke?” — jawapan jujur','Ada yang komen: “Takaful ni semua scam.” Jom saya jawab.','Follow','Screenshot of comment (hide name), talking head','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p17','2027-01-11','12:30','F',['IG','TH'],'Carousel (7 slides)','Medical card: 6 soalan wajib tanya sebelum sign','Jangan sign medical card sebelum tanya 6 soalan ni.','Save + komen SEMAK','Carousel template','Idea','Design batch · Thu 7 Jan'),
+  P('p18','2027-01-12','20:30','F',VID,'Short video 40s','Kenapa caruman medical card naik?','Caruman medical card naik lagi? Ini sebab sebenar.','Komen SEMAK untuk semakan pelan','Talking head','Idea','Filming batch 3 · Sat 9 Jan'),
+  P('p19','2027-01-13','21:00','A',['IG','TH'],'Instagram Stories poll + question','Pengalaman buat tuntutan','Pernah buat tuntutan? Apa yang anda harap anda tahu lebih awal?','Balas guna question sticker (jangan kongsi maklumat peribadi)','None','Idea','—'),
+  P('p20','2027-01-14','20:30','K',VID,'Short video 40s','Senario: masuk wad 5 hari','Masuk wad 5 hari. Bil keluar. Apa yang medical card bayar — dan apa yang tidak?','Komen SEMAK','Talking head, hospital-style b-roll','Idea','Filming batch 3 · Sat 9 Jan'),
   P('p21','2027-01-16','10:00','F',['YT'],'YouTube long-form 10–12 min','Medical card vs hibah: mana dulu untuk gaji RM3k–5k?','Bajet cukup untuk satu je. Mana patut ambil dulu?','WhatsApp untuk semakan percuma','Script outline, thumbnail','Idea','Filming batch 3 · Sat 9 Jan'),
-  P('p22','2027-01-16','20:30','F',ALL,'Short teaser (cut from long-form)','Medical card atau hibah dulu?','Kalau bajet cukup untuk satu je — saya pilih yang ni dulu.','Tonton video penuh di YouTube','Clip from long-form 2','Idea','Edit · Sat 16 Jan'),
-  P('p23','2027-01-18','12:30','D',['IG'],'Carousel (10 slides)','10 soalan paling popular bulan ni','Dalam 30 hari, ini soalan yang paling banyak anda tanya.','Save + DM PLAN untuk sesi 15 minit','Carousel template','Idea','Design batch · Thu 14 Jan'),
-  P('p24','2027-01-19','20:30','A',ALL,'Short video 30s','30 hari, 4 platform: apa saya belajar','30 hari, 4 platform. Ini yang saya belajar — dan apa yang datang.','Follow + komen topik seterusnya','Talking head','Idea','Filming batch 3 · Sat 9 Jan')
+  P('p22','2027-01-16','20:30','F',VID,'Short teaser (cut from long-form)','Medical card atau hibah dulu?','Kalau bajet cukup untuk satu je — saya pilih yang ni dulu.','Tonton video penuh di YouTube','Clip from long-form 2','Idea','Edit · Sat 16 Jan'),
+  P('p23','2027-01-18','12:30','D',['IG','TH'],'Carousel (10 slides)','10 soalan paling popular bulan ni','Dalam 30 hari, ini soalan yang paling banyak anda tanya.','Save + DM PLAN untuk sesi 15 minit','Carousel template','Idea','Design batch · Thu 14 Jan'),
+  P('p24','2027-01-19','20:30','A',VID,'Short video 30s','30 hari, 4 platform: apa saya belajar','30 hari, 4 platform. Ini yang saya belajar — dan apa yang datang.','Follow + komen topik seterusnya','Talking head','Idea','Filming batch 3 · Sat 9 Jan')
  ],
  reviews:[{},{},{},{},{}].map((m,i)=>({m:{},repeat:'',adjust:'',exp:['Test the CTA: “Komen SEMAK” on Tuesday vs “DM PLAN” on Thursday. Compare how many comments each gets.','Post the same Short at 12:30pm on TikTok and 8:30pm on Instagram. Compare 3-hour views.','Boost the best post of weeks 1–3 with RM150 for 5 days (Klang Valley, ages 25–40) and compare reach and new followers with unboosted posts.','Try a reply-to-comment video against a plain talking head on the same topic.','Pin the best-performing Short on every profile and track profile visits.'][i]}))
 };
@@ -269,6 +270,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.posts)S=structuredClone(DEF);
 S.posts.forEach(p=>{p.pl=(p.pl||[]).filter(k=>k!=='FB');if(!p.pl.length)p.pl=['IG']});
 if(S.settings.links)delete S.settings.links.FB;
+if(!S.th){S.th=1;['p1','p3','p6','p8','p12','p14','p17','p19','p23'].forEach(id=>{const x=S.posts.find(p=>p.id===id);if(x&&!x.pl.includes('TH'))x.pl.push('TH')});S.settings.metric=String(S.settings.metric||'').replace('3 platforms','4 platforms');if(S.an&&S.an.sample)S.an=null}
 ['p3','p8','p14','p19'].forEach(id=>{const x=S.posts.find(p=>p.id===id),y=DEF.posts.find(p=>p.id===id);if(x&&y&&/Text post/.test(x.format)){x.format=y.format;x.cta=y.cta;x.hook=y.hook}});
 S.settings.metric=String(S.settings.metric||'').replace('4 platforms','3 platforms');
 if(S.an){S.an.rows=S.an.rows.filter(r=>r.pl!=='FB');if(S.an.aud)delete S.an.aud.FB}
@@ -292,7 +294,7 @@ const V=document.getElementById('view');
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){openText('Copy this text',t)}};
 const leads=()=>S.reviews.reduce((a,r)=>a+(+r.m.foll||0),0);
-const VIEWK=['tt_views','ig_reach','yt_views'];
+const VIEWK=['tt_views','ig_reach','th_views','yt_views'];
 const wViews=r=>VIEWK.reduce((a,k)=>a+(+r.m[k]||0),0);
 const totViews=()=>S.reviews.reduce((a,r)=>a+wViews(r),0);
 const hasData=k=>S.reviews.some(r=>r.m[k]!==undefined&&r.m[k]!=='');
@@ -300,7 +302,7 @@ const hasData=k=>S.reviews.some(r=>r.m[k]!==undefined&&r.m[k]!=='');
 function clock(){
   const n=new Date();
   document.getElementById('clock').innerHTML=`<b>${n.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}</b>${fd(today())} · MYT`;
-  document.getElementById('who').textContent=S.settings.brand+' · TikTok · Instagram · YouTube';
+  document.getElementById('who').textContent=S.settings.brand+' · TikTok · Instagram · Threads · YouTube';
 }
 
 /* ---------- DASHBOARD ---------- */
@@ -321,7 +323,7 @@ function dash(){
   const tvw=totViews();
   const pub=S.posts.filter(p=>p.status==='Published').length;
   V.innerHTML=`
-  <section class="hero"><span class="sticker">TikTok · Instagram · YouTube</span>
+  <section class="hero"><span class="sticker">TikTok · Instagram · Threads · YouTube</span>
     <h2 class="l1">your social media</h2>
     <p class="l2">command centre</p>
     <p class="who2">${esc(S.settings.brand)} · ${pre?'Day 1 is '+fd(S.settings.start):dn>30?'30 days done':'Day '+dn+' of 30'}</p>
@@ -337,7 +339,7 @@ function dash(){
       <div class="grid g3" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <div class="kpi"><b>${tvw>=1e4?Math.round(tvw/1e3)+'K':tvw.toLocaleString()}</b><span class="sub">views and reach</span></div>
         <div class="kpi"><b>${pub}<small style="font-size:.5em;color:#4a4640">/${S.posts.length}</small></b><span class="sub">posts published</span></div>
-        <div class="kpi"><b>${ALL.filter(k=>acctUrl(k)).length}<small style="font-size:.5em;color:#4a4640">/3</small></b><span class="sub">accounts linked</span></div>
+        <div class="kpi"><b>${ALL.filter(k=>acctUrl(k)).length}<small style="font-size:.5em;color:#4a4640">/${ALL.length}</small></b><span class="sub">accounts linked</span></div>
       </div>
       <p class="sub" style="margin:0">${L===0?'No followers logged yet. Enter weekly numbers on Performance.':''} I draft content and replies. Nothing here posts, schedules or sends, so you approve and publish each one yourself.</p>
     </section>
@@ -367,9 +369,10 @@ function strategy(){
   const roles=[
     ['TT','Reach new people','Your discovery engine for 22–35s who don’t know you yet. 3 Shorts a week: myth-busting and scenarios. Hook in 2 seconds, captions on, no hard selling. CTA: comment the keyword SEMAK.','Views, average watch time, keyword comments'],
     ['IG','Build a loyal audience','Where casual viewers become regular followers. Reels for reach, a carousel every Monday for saves, Stories with polls and questions to keep people engaged.','Reach, saves, shares, profile visits, follows'],
+    ['TH','Start conversations','Text-first and chatty. Post the Monday carousel as a short thread of 5 points, and the Wednesday question as a Threads post. Reply to every reply in the first hour, because replies are what Threads shows to more people.','Views, replies, reposts, follows'],
     ['YT','Search and depth','People search YouTube for answers. Shorts reuse every vertical video. Two long-form guides this month answer the questions people search for and build watch time.','Shorts views, long-form watch time, subscribers']
   ];
-  const rhythm=[['Mon','Carousel 12:30pm','Instagram · Duit & Keluarga or Faham'],['Tue','Short 8:30pm','All 3 · Faham Takaful'],['Wed','Community 9pm','Instagram Stories'],['Thu','Short 8:30pm','All 3 · Kisah & Senario'],['Fri','Rest','Reply to comments only'],['Sat','Short 10am','All 3 · Kenali Saya. Long-form every other week'],['Sun','Review 20 min','Plan and batch next week']];
+  const rhythm=[['Mon','Carousel 12:30pm','Instagram + Threads · Duit & Keluarga or Faham'],['Tue','Short 8:30pm','All 3 · Faham Takaful'],['Wed','Community 9pm','Instagram Stories + Threads question'],['Thu','Short 8:30pm','All 3 · Kisah & Senario'],['Fri','Rest','Reply to comments only'],['Sat','Short 10am','All 3 · Kenali Saya. Long-form every other week'],['Sun','Review 20 min','Plan and batch next week']];
   V.innerHTML=`
   <h2>Content strategy</h2>
   <p class="lede">One goal for the month: <b>${esc(S.settings.target)} ${esc(S.settings.metric)}</b>. Every post either reaches new people or gives viewers a reason to follow, save, share or comment.</p>
@@ -380,13 +383,14 @@ function strategy(){
   <section class="panel" style="margin-bottom:22px"><h3>What each platform does</h3>
     ${roles.map(r=>`<div class="platf"><div><span class="chip" style="background:${PL[r[0]][1]}">${PL[r[0]][0]}</span><p style="margin-top:6px"><b>${r[1]}</b></p></div><div><p>${r[2]}</p><p class="note">Watch: ${r[3]}</p></div></div>`).join('')}
   </section>
-  <section class="panel" style="margin-bottom:22px"><h3>One idea, three platforms</h3>
+  <section class="panel" style="margin-bottom:22px"><h3>One idea, four platforms</h3>
     <div class="flow">
       <div class="idea"><span class="note">Film once, about 20 minutes</span><b>“Muda & sihat — perlu takaful ke?”</b></div>
       <div class="arrow" aria-hidden="true">→</div>
       <div class="grid g2">
         <div class="out" style="--c:#b8dde6"><h4>TikTok · 35s</h4><p>Raw talking head, on-screen question in the first 2 seconds, auto captions. Short caption, 4 hashtags.</p></div>
         <div class="out" style="--c:#f6b8c9"><h4>Instagram Reel + carousel</h4><p>The same video with a cleaner cover. The next Monday, turn the 3 talking points into a 5-slide carousel, “5 sebab mula awal”, made for saves.</p></div>
+        <div class="out" style="--c:#d6c8f0"><h4>Threads · text</h4><p>Write the 3 talking points as a short thread with the hook as the first post. End with a question so people reply.</p></div>
         <div class="out" style="--c:#f5a58f"><h4>YouTube Short → long-form chapter</h4><p>Post as a Short with a searchable title. Expand it into the chapter “Bila patut mula?” in the long-form guide.</p></div>
       </div>
     </div>
@@ -406,7 +410,7 @@ function strategy(){
   </div>
   <section class="panel"><h3>Weekly rhythm (MYT)</h3>
     <div class="rhythm">${rhythm.map(r=>`<div><b>${r[0]}</b>${r[1]}<br><span class="note">${r[2]}</span></div>`).join('')}</div>
-    <p class="note" style="margin-top:10px">That’s about 5 posting slots a week, around 12 platform posts, in about 5 hours. If a week slips, drop Wednesday first and keep the 3 Shorts.</p>
+    <p class="note" style="margin-top:10px">That’s about 5 posting slots a week, around 14 platform posts, in about 5 hours. If a week slips, drop Wednesday first and keep the 3 Shorts.</p>
   </section>`;
 }
 
@@ -444,7 +448,8 @@ const postFields=[['date','Date','date'],['time','Time (MYT)','time'],['pl','Pla
 /* ---------- WEEK ONE ---------- */
 const W1={
  p1:{script:['Slide 1: Sebelum tulis azam 2027, semak 5 benda ni dulu.','Slide 2: 1 — Duit kecemasan. Cukup untuk 3–6 bulan belanja? Kalau belum, sasarkan 1 bulan dulu.','Slide 3: 2 — Penama & hibah. Kahwin, anak baru, cerai? Semak semula siapa penama anda.','Slide 4: 3 — Perlindungan kesihatan. Had tahunan masih sesuai dengan kos rawatan sekarang?','Slide 5: 4 — Perlindungan pendapatan. Kalau anda tak boleh kerja, keluarga boleh bertahan berapa lama?','Slide 6: 5 — Hutang. Senaraikan semua: rumah, kereta, PTPTN, kad kredit. Siapa tanggung kalau jadi apa-apa?','Slide 7: Nak checklist penuh? Komen SEMAK — saya DM PDF percuma.'],
-  cap:{IG:'Ramai tulis azam “nak simpan lebih” tapi tak tahu nak mula dari mana.\n\nMula dengan 5 semakan ni — 20 minit je:\n1. Duit kecemasan\n2. Penama & hibah\n3. Had perlindungan kesihatan\n4. Perlindungan pendapatan\n5. Senarai hutang\n\nSave post ni untuk hujung minggu. Komen SEMAK dan saya DM checklist PDF percuma.\n\n#takaful #kewanganperibadi #azam2027 #keluargamuda #perancangankewangan'},
+  cap:{TH:'Sebelum tulis azam 2027, semak 5 benda ni dulu 🧵\n\n1. Duit kecemasan — cukup 3–6 bulan belanja?\n2. Penama & hibah — dah kemas kini?\n3. Had perlindungan kesihatan — masih sesuai?\n4. Kalau tak boleh kerja, keluarga boleh bertahan berapa lama?\n5. Senarai semua hutang anda.\n\nMana satu yang anda belum semak? 👇',
+   IG:'Ramai tulis azam “nak simpan lebih” tapi tak tahu nak mula dari mana.\n\nMula dengan 5 semakan ni — 20 minit je:\n1. Duit kecemasan\n2. Penama & hibah\n3. Had perlindungan kesihatan\n4. Perlindungan pendapatan\n5. Senarai hutang\n\nSave post ni untuk hujung minggu. Komen SEMAK dan saya DM checklist PDF percuma.\n\n#takaful #kewanganperibadi #azam2027 #keluargamuda #perancangankewangan'},
   vis:'7 slides at 1080×1350 (4:5). Slide 1: your photo holding a notebook, headline in large type. Slides 2–6: one big numeral, one question, one line of action. Slide 7: the CTA with SEMAK in a box. Save it as your Monday template. Also make the 1-page checklist PDF from slides 2–6.'},
  p2:{script:['0–3s (on-screen text “Muda & sihat = tak perlu takaful?”): “Saya muda, sihat, takde anak lagi — buat apa ambil takaful?” Ni jawapan jujur saya.','3–12s: Betul, bila sihat risiko lebih rendah. Sebab tu juga caruman biasanya lebih rendah bila mula awal.','12–22s: Satu lagi — kelayakan. Bila dah ada sejarah kesihatan, sesetengah pelan mungkin kecualikan penyakit tu, atau tak boleh terima langsung.','22–32s: Jadi soalan sebenar bukan “perlu ke tak”, tapi “berapa yang sesuai dengan bajet saya sekarang”.','32–38s: Komen SEMAK — saya bantu kira. Percuma, tak paksa.'],
   cap:{TT:'Muda & sihat, perlu takaful ke? Jawapan jujur 👇\nKomen SEMAK kalau nak saya bantu kira ikut bajet anda.\n#takaful #kewanganmalaysia #duit #adulting',
@@ -452,7 +457,8 @@ const W1={
    YT:'Title: Muda & sihat — perlu takaful ke? #shorts\n\nDescription: Jawapan jujur dalam 35 saat. Nak semakan percuma ikut bajet anda? Link WhatsApp di profil.\n#takaful #kewanganmalaysia'},
   vis:'Filming batch 1, outfit 1. Talking head at eye level, window light on your face, lapel mic. 9:16, framed from the chest up, with the top 15% kept clear for on-screen text. Edit in CapCut: auto captions, cut the pauses, no music or soft music at 10%. Cover: your face plus “Muda & sihat?” in large type.'},
  p3:{script:['Story 1: selfie + text “Jujur je 👀” dengan poll sticker “Dah ada duit kecemasan?” Ya / Belum','Story 2: quiz sticker “Apa SATU azam kewangan anda untuk 2027?” A) Kumpul duit kecemasan · B) Langsaikan hutang · C) Mula melabur · D) Lindungi keluarga','Story 3: question sticker “Tanya saya apa-apa pasal takaful” + text “Soalan anda = video saya minggu depan.”'],
-  cap:{IG:'Stories only, no feed caption. Next day, post a Story with the poll results: “Majoriti pilih ___! Video khas datang minggu ni.”'},
+  cap:{TH:'Soalan jujur: apa SATU azam kewangan anda untuk 2027?\n\nA) Kumpul duit kecemasan\nB) Langsaikan hutang\nC) Mula melabur\nD) Lindungi keluarga\n\nBalas dengan huruf je. Jawapan paling ramai, saya buat video minggu depan.',
+   IG:'Stories only, no feed caption. Next day, post a Story with the poll results: “Majoriti pilih ___! Video khas datang minggu ni.”'},
   vis:'Instagram Stories: 3 frames from one Canva template, with your selfie in frame 1. Answer every Story reply by DM within 24 hours, because these are your most engaged viewers. Save all 3 to a Highlight called “Tanya Saya”.'},
  p4:{script:['0–3s (on-screen text): Kalau esok anda tak boleh kerja 6 bulan, siapa bayar sewa rumah?','3–15s: Ni senario yang saya selalu guna dengan klien. Contoh: Amir, 30 tahun, gaji masuk hujung bulan, isteri jaga anak di rumah.','15–25s: Kemalangan. Tak boleh kerja 6 bulan. Gaji berhenti — tapi sewa, ansuran kereta, susu anak tak berhenti.','25–35s: Ada 3 lapisan yang boleh bantu: duit kecemasan, perlindungan pendapatan atau hilang upaya, dan sokongan keluarga. Kebanyakan orang cuma ada yang ketiga.','35–42s: Nak tahu lapisan mana anda belum ada? Komen SEMAK.','Label on screen the whole time: “Senario rekaan untuk tujuan pendidikan.”'],
   cap:{TT:'Kalau esok anda tak boleh kerja 6 bulan… 🤔\nKomen SEMAK untuk tahu lapisan mana anda belum ada.\n#takaful #kewanganmalaysia #suamiisteri #keluarga',
@@ -491,7 +497,7 @@ function week(){
 }
 
 /* ---------- REVIEW ---------- */
-const MET=[['foll','Followers gained, all platforms',1],['posts','Posts published (5 planned)'],['comments','Comments, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['yt_views','YouTube Shorts views'],['yt_wt','YouTube long-form watch time (hours)'],['hours','Hours you spent']];
+const MET=[['foll','Followers gained, all platforms',1],['posts','Posts published (5 planned)'],['comments','Comments, all platforms'],['tt_views','TikTok views'],['tt_watch','TikTok average watch time (s)'],['ig_reach','Instagram reach'],['ig_saves','Instagram saves'],['ig_shares','Instagram shares'],['th_views','Threads views'],['th_rep','Threads replies'],['yt_views','YouTube Shorts views'],['yt_wt','YouTube long-form watch time (hours)'],['hours','Hours you spent']];
 function review(){
   const wks=S.reviews.map((r,i)=>{const s=iso(add(pd(S.settings.start),i*7));const e=iso(add(pd(S.settings.start),Math.min(i*7+6,29)));return [s,e]});
   const T=+S.settings.target||0,per=Math.ceil(T/4),L=leads(),TV=totViews(),bw=S.reviews.map(wViews);
@@ -500,7 +506,7 @@ function review(){
   <p class="lede">Each Sunday, copy last week’s numbers from TikTok Studio, Meta Business Suite and YouTube Studio into this scorecard. Leave a box empty if you don’t have the number, and it shows as no data. The followers row is the goal.</p>
   <div class="grid g3" style="margin-bottom:18px">
     <section class="panel kpi"><span class="note">Followers gained so far</span><b>${L.toLocaleString()} / ${esc(T)}</b><div class="bar"><i style="width:${T?Math.min(100,L/T*100):0}%"></i></div><span class="note">Weekly pace needed: about ${per}</span></section>
-    <section class="panel kpi"><span class="note">Views and reach, all platforms</span><b>${TV?TV.toLocaleString():'No data'}</b><span class="note">${TV&&L?(L/TV*1000).toFixed(1)+' followers per 1,000 views':'TikTok and YouTube views + Instagram reach'}</span></section>
+    <section class="panel kpi"><span class="note">Views and reach, all platforms</span><b>${TV?TV.toLocaleString():'No data'}</b><span class="note">${TV&&L?(L/TV*1000).toFixed(1)+' followers per 1,000 views':'TikTok, Threads and YouTube views + Instagram reach'}</span></section>
     <section class="panel kpi"><span class="note">Best week for views</span><b>${TV?'Week '+(bw.reduce((b,v,i,a)=>v>a[b]?i:b,0)+1):'No data'}</b><span class="note">Repeat what that week did</span></section>
   </div>
   <section class="panel scroll" style="margin-bottom:22px;padding:8px 12px">
@@ -553,12 +559,12 @@ function setup(){
       <h4>Budget</h4><p>The plan works with RM0: your phone, CapCut, free Canva and the platforms’ own schedulers. If you spend, buy a clip-on lapel mic first, then use RM150 to boost the best post in week 3 as a test.</p>
     </section>
     <section class="panel"><h3>Bio drafts</h3>
-      ${[['IG','Bantu keluarga muda faham & pilih takaful ikut bajet 🛡️\nTips kewangan keluarga setiap minggu\n👇 Semakan percuma 15 minit'],['TT','Takaful tanpa jargon. Tips duit keluarga muda 🇲🇾\nKomen SEMAK untuk checklist percuma'],['YT','Panduan takaful & kewangan keluarga dalam Bahasa Melayu yang mudah. Video baru setiap minggu.']].map(b=>`<div class="cap" style="margin-bottom:8px"><div class="h"><span class="chip" style="background:${PL[b[0]][1]}">${PL[b[0]][0]}</span><button class="sm" data-bcopy="${esc(b[1])}">Copy</button></div><pre>${esc(b[1])}</pre></div>`).join('')}
+      ${[['IG','Bantu keluarga muda faham & pilih takaful ikut bajet 🛡️\nTips kewangan keluarga setiap minggu\n👇 Semakan percuma 15 minit'],['TH','Takaful tanpa jargon untuk keluarga muda 🇲🇾 Tanya apa-apa, saya jawab.'],['TT','Takaful tanpa jargon. Tips duit keluarga muda 🇲🇾\nKomen SEMAK untuk checklist percuma'],['YT','Panduan takaful & kewangan keluarga dalam Bahasa Melayu yang mudah. Video baru setiap minggu.']].map(b=>`<div class="cap" style="margin-bottom:8px"><div class="h"><span class="chip" style="background:${PL[b[0]][1]}">${PL[b[0]][0]}</span><button class="sm" data-bcopy="${esc(b[1])}">Copy</button></div><pre>${esc(b[1])}</pre></div>`).join('')}
       <p class="note">Check with your company whether bios have to show your registration details.</p>
     </section>
   </div>
   <section class="panel" style="margin-bottom:22px"><h3>Connecting your accounts so the numbers come in</h3>
-    <p>This page can’t log in to TikTok, Instagram or YouTube by itself. Each platform only gives statistics to an app you have approved. There are three ways to get your numbers in, from easiest to most automatic:</p>
+    <p>This page can’t log in to TikTok, Instagram, Threads or YouTube by itself. Each platform only gives statistics to an app you have approved. There are three ways to get your numbers in, from easiest to most automatic:</p>
     <div class="grid g3">
       <div class="out" style="--c:var(--ink)"><h4>1 · Export and import</h4><p>Free, about 10 minutes a week. Download a CSV from TikTok Studio, Meta Business Suite and YouTube Studio, then import it on the Report page. The steps are on that page.</p></div>
       <div class="out" style="--c:var(--blue)"><h4>2 · Send it to Claude</h4><p>Free. Send me screenshots of each app’s analytics, or the CSV files, in our chat. I read them and fill in the Report and Performance pages for you.</p></div>
@@ -604,7 +610,7 @@ document.addEventListener('click',e=>{
   if(d.approve){const p=S.posts.find(x=>x.id===d.approve);p.status='Approved';save();toast('Approved. Schedule it yourself, then mark it Scheduled');route()}
   else if(d.day){F={w:'all',s:'all',p:'all',d:d.day};cal()}
   else if(b.id==='fclr'){F.d='';cal()}
-  else if(b.id==='addp'){const p=P('p'+Date.now(),today(),'20:30','F',ALL,'Short video','','','','','Idea','');openForm('Add post',postFields,p,o=>S.posts.push(o))}
+  else if(b.id==='addp'){const p=P('p'+Date.now(),today(),'20:30','F',VID.slice(),'Short video','','','','','Idea','');openForm('Add post',postFields,p,o=>S.posts.push(o))}
   else if(d.edit){const p=S.posts.find(x=>x.id===d.edit);openForm('Edit post',postFields,p,()=>{},()=>{S.posts=S.posts.filter(x=>x!==p)})}
   else if(d.copy){const[id,k]=d.copy.split('|');copy(W1[id].cap[k])}
   else if(d.bcopy)copy(d.bcopy);
@@ -648,6 +654,10 @@ DEF.an={sample:true,rows:[
  ['2026-11-23','09:00','IG','Short video','F','Apa itu hibah? (explainer panjang)',75,1900,90,8,10,40,15,4],
  ['2026-11-30','12:30','IG','Carousel','D','Bajet keluarga gaji RM5k',null,6800,420,35,230,880,null,44],
  ['2026-12-06','20:30','IG','Short video','D','Bajet hujung tahun: 3 kesilapan',29,5600,300,25,85,190,15,21],
+ ['2026-10-23','21:00','TH','Text','D','5 semakan kewangan sebelum hujung tahun (thread)',null,4100,180,46,22,null,null,31],
+ ['2026-11-05','21:00','TH','Text','A','Soalan: apa paling susah pasal takaful?',null,6900,240,138,15,null,null,52],
+ ['2026-11-18','12:30','TH','Text','F','3 mitos takaful (thread)',null,2800,95,19,8,null,null,12],
+ ['2026-12-03','21:00','TH','Text','K','Kalau tak boleh kerja 6 bulan, siapa bayar sewa?',null,5400,210,96,40,null,null,38],
  ['2026-11-06','20:00','YT','Short video','F','3 mitos takaful #shorts',33,3200,95,8,4,null,17,11],
  ['2026-11-20','20:00','YT','Long video','F','Takaful untuk pemula (14 min)',840,640,38,14,6,null,245,19],
  ['2026-12-02','20:00','YT','Short video','K','Senario: masuk wad tanpa medical card #shorts',41,7800,240,22,30,null,22,28]
@@ -738,7 +748,7 @@ function analysis(){
     <section class="panel"><h3>Views by platform</h3><p class="note">Total views of all posts in this period</p>${(()=>{const g=grp(R,r=>r.pl).map(x=>({...x,t:R.filter(r=>r.pl===x.k).reduce((a,r)=>a+r.views,0)}));const mx=Math.max(1,...g.map(x=>x.t));return g.sort((a,b)=>b.t-a.t).map(x=>`<div class="br"><span class="bl">${PL[x.k][0]}<span class="note"> · ${x.n} posts</span></span><span class="bt"><i style="width:${x.t/mx*100}%;background:${PL[x.k][1]}"></i></span><b>${kf(x.t)}</b></div>`).join('')||'<p class="empty">No posts yet.</p>'})()}</section>
   </div>
   <section class="panel scroll" style="margin-bottom:18px;padding:8px 12px"><h3 style="margin:8px 0">Your audience</h3>
-    <p class="note">From each app’s account insights: TikTok Studio → Analytics → Followers and Viewers, Instagram → Meta Business Suite → Insights → Audience, YouTube Studio → Analytics → Audience. Type in what you see. Empty boxes show as no data.</p>
+    <p class="note">From each app’s account insights: TikTok Studio → Analytics → Followers and Viewers, Instagram → Meta Business Suite → Insights → Audience, Threads → profile → Insights → Followers, YouTube Studio → Analytics → Audience. Type in what you see. Empty boxes show as no data.</p>
     <table class="aud"><thead><tr><th></th>${ALL.map(k=>`<th><span class="chip" style="background:${PL[k][1]}">${PL[k][0]}</span></th>`).join('')}</tr></thead><tbody>
     ${AUD.map(([f,l])=>`<tr><td>${l}</td>${ALL.map(k=>`<td><input data-aud="${k}|${f}" value="${esc((S.an.aud[k]||{})[f]??'')}" placeholder="No data" aria-label="${PL[k][0]} ${l}"></td>`).join('')}</tr>`).join('')}
     </tbody></table></section>
@@ -761,6 +771,7 @@ function analysis(){
     <div class="grid g2">
       <div>
         <p><b>Instagram:</b> Meta Business Suite → Insights → Content → Export data → CSV.</p>
+        <p><b>Threads:</b> Threads app → your profile → Insights. There’s no CSV export yet, so press Add one post for your best posts, or send me screenshots.</p>
         <p><b>YouTube:</b> YouTube Studio → Analytics → Advanced mode → Content tab → Export → CSV.</p>
         <p><b>TikTok:</b> TikTok Studio on a computer → Analytics → Download data. If you get an .xlsx file, open it and save it as CSV, or copy the rows and paste them here.</p>
         <p class="note">No export? Press Add one post and type in the numbers from each post’s insights, or send me screenshots in the chat.</p>
@@ -811,7 +822,7 @@ function dtP(v,dmy){let s=String(v||'').trim();if(!s)return null;let d=null,tm='
   return d&&!isNaN(d)?{date:iso(d),time:tm}:null}
 const KW={K:['senario','kisah','kalau','cerita','story','andai','bayangkan'],D:['duit','bajet','budget','gaji','hutang','simpan','kewangan','belanja','saving'],A:['sehari','day in','behind','kenali','tanya','q&a','vlog','jawab komen','pengalaman'],F:['takaful','insurans','medical','caruman','hibah','polisi','claim','tuntutan','mitos','pelan']};
 const pilG=t=>{t=String(t||'').toLowerCase();for(const k of ['K','D','A','F'])if(KW[k].some(w=>t.includes(w)))return k;return 'U'};
-const fmtG=(s,pl,dur)=>{s=String(s||'').toLowerCase();if(/carousel|album|multi/.test(s))return 'Carousel';if(/photo|image/.test(s))return 'Image';if(/status|text|link/.test(s))return 'Text';if(/live/.test(s))return 'Live';if(/story/.test(s))return 'Story';
+const fmtG=(s,pl,dur)=>{s=String(s||'').toLowerCase();if(pl==='TH'&&!/video|reel/.test(s))return /photo|image|carousel/.test(s)?'Image':'Text';if(/carousel|album|multi/.test(s))return 'Carousel';if(/photo|image/.test(s))return 'Image';if(/status|text|link/.test(s))return 'Text';if(/live/.test(s))return 'Live';if(/story/.test(s))return 'Story';
   if(pl==='YT'){if(/short/.test(s))return 'Short video';return dur&&dur<=180?'Short video':'Long video'}return 'Short video'};
 function doImport(){const g=f=>r=>IM.map[f]==null||IM.map[f]===''?null:r[IM.map[f]];let n=0,sk=0;
   if(IM.map.date==null||IM.map.views==null){toast('Choose the Date and Views columns first');return}
