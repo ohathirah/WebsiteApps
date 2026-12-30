@@ -3,11 +3,11 @@
 // misses:  {id, p, d}            one prayer missed on a known date
 // done:    {id, p, d, n, ref}    n prayers made up on date d; ref = the dated miss it settles
 const PRAYERS = [
-  { id: 'subuh', name: 'Subuh', rakaat: 2, kata: 'dua', rumi: "Usolli fardhos-subhi rak'ataini qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ قَضَاءً لِلّٰهِ تَعَالَى' },
-  { id: 'zohor', name: 'Zohor', rakaat: 4, kata: 'empat', rumi: "Usolli fardhoz-zuhri arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
-  { id: 'asar', name: 'Asar', rakaat: 4, kata: 'empat', rumi: "Usolli fardhol-'asri arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
-  { id: 'maghrib', name: 'Maghrib', rakaat: 3, kata: 'tiga', rumi: "Usolli fardhol-maghribi thalatha raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
-  { id: 'isyak', name: 'Isyak', rakaat: 4, kata: 'empat', rumi: "Usolli fardhol-'isya'i arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' }
+  { id: 'subuh', name: 'Subuh', rakaat: 2, words: 'two', rumi: "Usolli fardhos-subhi rak'ataini qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'zohor', name: 'Zohor', rakaat: 4, words: 'four', rumi: "Usolli fardhoz-zuhri arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'asar', name: 'Asar', rakaat: 4, words: 'four', rumi: "Usolli fardhol-'asri arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'maghrib', name: 'Maghrib', rakaat: 3, words: 'three', rumi: "Usolli fardhol-maghribi thalatha raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' },
+  { id: 'isyak', name: 'Isyak', rakaat: 4, words: 'four', rumi: "Usolli fardhol-'isya'i arba'a raka'atin qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى' }
 ];
 const Store = (() => {
   const KEY = 'qada-solat-v1', MAX = 99999;

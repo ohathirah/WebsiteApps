@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,137 +18,143 @@
 <body>
   <div id="defs"></div>
   <div class="sheet">
-    <header>
-      <nav aria-label="Bahagian">
-        <a href="#tanda">Tanda</a><a href="#tertinggal">Tertinggal</a><a href="#rekod">Rekod</a><a href="#niat">Niat</a>
-      </nav>
-      <button type="button" class="pill green" data-act="baki">Isi baki</button>
-    </header>
+    <nav aria-label="Sections">
+      <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></g></svg><span>Tick</span></a>
+      <a href="#missed"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></g></svg><span>Missed</span></a>
+      <a href="#record"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></svg><span>Record</span></a>
+      <a href="#niat"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5C17 4.500 14 4.800 12 6.500zM12 6.500V20"/></g></svg><span>Niat</span></a>
+      <a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></g></svg><span>More</span></a>
+    </nav>
 
     <main>
-      <section class="hero">
-        <div class="art jug" data-art="jug"></div>
-        <div class="words">
-          <h1>Qada’ Solat</h1>
-          <div id="summary"></div>
-        </div>
-        <div class="art mug" data-art="tulipMug"></div>
-      </section>
-
-      <section id="tanda">
-        <div class="intro">
-          <div class="art sprigL" id="sprigL"></div>
-          <div>
-            <h2>Satu demi satu</h2>
-            <span data-squiggle></span>
-            <p>Lepas qada', tekan waktunya di bawah.</p>
+      <div data-view="home">
+        <section class="hero">
+          <div class="art jug" data-art="jug"></div>
+          <div class="words">
+            <h1>Qada’ Solat</h1>
+            <div id="summary"></div>
           </div>
-          <div class="art sprigR" id="sprigR"></div>
-        </div>
-        <div id="cards" class="cards"></div>
-        <div class="more">
-          <button type="button" class="pill maroon" data-act="set">Tanda 1 set (5 waktu)</button>
-          <button type="button" class="pill line" data-act="bulk">Tanda banyak / hari lain</button>
-        </div>
-      </section>
+          <div class="art mug" data-art="tulipMug"></div>
+        </section>
+        <section id="tick">
+          <div class="intro">
+            <div class="art sprigL" id="sprigL"></div>
+            <div><h2>One at a time</h2><span data-squiggle></span><p>Made one up? Tap it below.</p></div>
+            <div class="art sprigR" id="sprigR"></div>
+          </div>
+          <div id="cards" class="cards"></div>
+          <div class="more">
+            <button type="button" class="pill maroon" data-act="set">Tick a full set of 5</button>
+            <button type="button" class="pill line" data-act="bulk">Tick many or another day</button>
+          </div>
+        </section>
+      </div>
 
-      <section id="tertinggal" class="panel sage">
+      <section class="page sage" data-view="missed" hidden>
         <div class="side">
-          <h2>Tertinggal bertarikh</h2>
+          <h1>Missed on a date</h1>
           <span data-squiggle></span>
-          <p>Untuk solat yang masih ingat tarikhnya. Tanda terus bila dah ganti.</p>
-          <button type="button" class="pill yellow" data-act="miss">Tambah</button>
+          <p>For prayers you remember the date of. Tick each one once you have made it up.</p>
+          <button type="button" class="pill yellow" data-act="miss">Add missed prayer</button>
           <div class="art" data-art="tulips"></div>
         </div>
         <div id="misses" class="misses"></div>
       </section>
 
-      <section id="rekod" class="panel coral">
+      <section class="page coral" data-view="record" hidden>
         <div class="side">
-          <h2>Rekod minggu</h2>
+          <h1>Weekly record</h1>
           <span data-squiggle></span>
           <p id="weekText"></p>
           <div class="arrows">
-            <button type="button" class="round" data-act="prev" aria-label="Minggu sebelum">‹</button>
-            <button type="button" class="round" data-act="next" aria-label="Minggu selepas">›</button>
+            <button type="button" class="round" data-act="prev" aria-label="Previous week">‹</button>
+            <button type="button" class="round" data-act="next" aria-label="Next week">›</button>
           </div>
         </div>
-        <div class="weekBox"><div id="week"></div><details id="logBox"><summary>Senarai rekod minggu ini</summary><ul id="log"></ul></details></div>
+        <div class="weekBox"><div id="week"></div><details id="logBox"><summary>Entries this week</summary><ul id="log"></ul></details></div>
       </section>
 
-      <section id="niat">
-        <h2>Niat qada’</h2>
+      <section class="page pink" data-view="niat" hidden>
+        <h1>Niat for qada’</h1>
         <span data-squiggle></span>
-        <div id="niatTabs" class="tabs" role="group" aria-label="Pilih waktu"></div>
+        <div id="niatTabs" class="tabs" role="group" aria-label="Choose a prayer"></div>
         <div id="niatCard" class="niatCard" aria-live="polite"></div>
-        <div class="guide">
-          <h3>Rujukan ringkas</h3>
-          <ul>
-            <li>Solat fardu yang tertinggal, dengan uzur atau tidak, tetap perlu diqada. Kalau tak ingat jumlah, guna anggaran yang paling kuat. <a href="https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/edisi-ramadhan/6181-irsyad-hukum-edisi-khas-ramadan-siri-ke-276-hukum-mengganti-solat-fardu-dalam-solat-terawih-berjemaah" target="_blank" rel="noopener noreferrer">Mufti Wilayah Persekutuan, siri 276</a></li>
-            <li>Satu cara: buat satu qada' selepas setiap solat fardu. <a href="https://emusykil.muftiselangor.gov.my/index.php/site/jawapan?id=2512" target="_blank" rel="noopener noreferrer">Jabatan Mufti Selangor</a></li>
-            <li>Solat yang luput semasa haid tidak perlu diqada. <a href="https://myhadith.islam.gov.my/hadith/300" target="_blank" rel="noopener noreferrer">MyHadith JAKIM</a></li>
-            <li>Bila haid berhenti dalam waktu Asar atau Isyak, ada solat sebelumnya yang perlu diqada. <a href="https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/5048-hukum-menqadakan-solat-sekiranya-suci-daripada-haid-sebelum-subuh" target="_blank" rel="noopener noreferrer">Al-Kafi 1842</a></li>
+        <p class="note">Romanised spelling varies between books.</p>
+      </section>
+
+      <section class="page plain" data-view="more" hidden>
+        <div class="block">
+          <h1>What’s left</h1>
+          <p>Set how many prayers you still owe and your daily target.</p>
+          <button type="button" class="pill green" data-act="baki">Set what’s left</button>
+        </div>
+        <div class="block">
+          <h2>Quick guide</h2>
+          <ul class="guide">
+            <li>Missed obligatory prayers must be made up, whether or not there was a valid excuse. If you can’t recall the number, use your strongest estimate. <a href="https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/edisi-ramadhan/6181-irsyad-hukum-edisi-khas-ramadan-siri-ke-276-hukum-mengganti-solat-fardu-dalam-solat-terawih-berjemaah" target="_blank" rel="noopener noreferrer">Federal Territories Mufti, no. 276 (Malay)</a></li>
+            <li>One way to do it: pray one qada’ after each obligatory prayer. <a href="https://emusykil.muftiselangor.gov.my/index.php/site/jawapan?id=2512" target="_blank" rel="noopener noreferrer">Selangor Mufti Department (Malay)</a></li>
+            <li>Prayers missed during menstruation are not made up. <a href="https://myhadith.islam.gov.my/hadith/300" target="_blank" rel="noopener noreferrer">MyHadith JAKIM (Malay)</a></li>
+            <li>If menstruation ends during Asar or Isyak, the prayer before it also needs to be made up. <a href="https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/5048-hukum-menqadakan-solat-sekiranya-suci-daripada-haid-sebelum-subuh" target="_blank" rel="noopener noreferrer">Al-Kafi 1842 (Malay)</a></li>
           </ul>
-          <p>Ejaan rumi berbeza ikut buku. Untuk hukum kes sendiri, tanya pejabat mufti negeri.</p>
+          <p>For your own situation, ask your state mufti’s office.</p>
+        </div>
+        <div class="block dark">
+          <h2>Backup</h2>
+          <p>Your records stay on this device only. They are lost if the browser’s data is cleared, so save a copy now and then.</p>
+          <div class="more">
+            <button type="button" class="pill yellow" data-act="export">Download backup</button>
+            <button type="button" class="pill ghost" data-act="import">Restore backup</button>
+          </div>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
       </section>
     </main>
-
-    <footer>
-      <h2>Simpanan</h2>
-      <p id="backupText">Semua rekod ada dalam peranti ini sahaja. Muat turun salinan sekali-sekala, sebab rekod hilang kalau data browser dipadam.</p>
-      <div class="more">
-        <button type="button" class="pill yellow" data-act="export">Muat turun salinan</button>
-        <button type="button" class="pill ghost" data-act="import">Buka salinan</button>
-      </div>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-    </footer>
   </div>
 
   <dialog id="bakiDialog" aria-labelledby="bakiTitle">
     <form id="bakiForm" novalidate>
-      <h2 id="bakiTitle">Baki qada' sekarang</h2>
-      <p>Berapa lagi yang belum diganti? Kosongkan kalau tak pasti, masih boleh tanda. Jangan campur yang bertarikh.</p>
+      <h2 id="bakiTitle">What’s left to make up</h2>
+      <p>How many of each do you still owe? Leave blank if unsure; you can still tick. Don’t include prayers in your Missed list.</p>
       <details id="calc">
-        <summary>Tolong kirakan anggaran</summary>
+        <summary>Help me estimate</summary>
         <div class="trio">
-          <label>Tahun <input id="cYear" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-          <label>Bulan <input id="cMonth" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-          <label>Hari <input id="cDay" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label>Years <input id="cYear" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label>Months <input id="cMonth" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label>Days <input id="cDay" inputmode="numeric" autocomplete="off" placeholder="0"></label>
         </div>
-        <label>Tolak hari haid sebulan <input id="cHaid" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-        <button type="button" class="pill green" data-act="calc">Isi kelima-lima waktu</button>
-        <p id="calcOut" class="hint" aria-live="polite">Kiraan andaikan semua solat tertinggal dalam tempoh itu. Ubah ikut waktu selepas diisi.</p>
+        <label>Period days per month to subtract <input id="cHaid" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        <button type="button" class="pill green" data-act="calc">Fill in all five</button>
+        <p id="calcOut" class="hint" aria-live="polite">This assumes every prayer in that time was missed. Adjust each one after filling in.</p>
       </details>
       <div id="bakiFields" class="fields"></div>
-      <label>Sasaran set sehari <input id="perDay" inputmode="numeric" autocomplete="off"></label>
+      <label>Daily target (full sets) <input id="perDay" inputmode="numeric" autocomplete="off"></label>
       <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Simpan</button><button type="button" class="pill line" data-close>Batal</button></div>
+      <div class="more"><button class="pill maroon">Save</button><button type="button" class="pill line" data-close>Cancel</button></div>
     </form>
   </dialog>
 
   <dialog id="missDialog" aria-labelledby="missTitle">
     <form id="missForm" novalidate>
-      <h2 id="missTitle">Solat tertinggal</h2>
-      <label>Tarikh tertinggal <input type="date" id="missDate"></label>
-      <fieldset><legend>Waktu</legend><div id="missPrayers" class="chips"></div></fieldset>
+      <h2 id="missTitle">Add missed prayer</h2>
+      <label>Date missed <input type="date" id="missDate"></label>
+      <fieldset><legend>Prayer</legend><div id="missPrayers" class="chips"></div></fieldset>
       <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Tambah</button><button type="button" class="pill line" data-close>Batal</button></div>
+      <div class="more"><button class="pill maroon">Add</button><button type="button" class="pill line" data-close>Cancel</button></div>
     </form>
   </dialog>
 
   <dialog id="bulkDialog" aria-labelledby="bulkTitle">
     <form id="bulkForm" novalidate>
-      <h2 id="bulkTitle">Tanda banyak</h2>
-      <label>Tarikh qada' dibuat <input type="date" id="bulkDate"></label>
-      <p>Berapa kali untuk setiap waktu?</p>
+      <h2 id="bulkTitle">Tick many</h2>
+      <label>Date you made them up <input type="date" id="bulkDate"></label>
+      <p>How many of each?</p>
       <div id="bulkFields" class="fields"></div>
       <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Tanda</button><button type="button" class="pill line" data-close>Batal</button></div>
+      <div class="more"><button class="pill maroon">Tick</button><button type="button" class="pill line" data-close>Cancel</button></div>
     </form>
   </dialog>
 
-  <div id="toast" role="status" hidden><span></span><button type="button" data-act="undo">Batal</button></div>
+  <div id="toast" role="status" hidden><span></span><button type="button" data-act="undo">Undo</button></div>
   <script src="art.js"></script>
   <script src="store.js"></script>
   <script src="app.js"></script>

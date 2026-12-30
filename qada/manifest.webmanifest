@@ -1,8 +1,8 @@
 {
   "name": "Qada' Solat",
   "short_name": "Qada' Solat",
-  "description": "Rekod dan tanda solat fardu yang dah diqada.",
-  "lang": "ms",
+  "description": "Tick off the prayers you make up.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
