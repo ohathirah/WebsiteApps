@@ -55,6 +55,7 @@
           <div class="art" data-art="beads"></div>
         </div>
         <div id="zikirTabs" class="tabs" role="group" aria-label="Choose a list"></div>
+        <button type="button" class="pill yellow addZ" data-act="addZikir">Add your own zikir</button>
         <ul id="zikirList"></ul>
         <div class="more"><button type="button" class="pill line" data-act="resetCounts">Reset these counters</button></div>
       </section>
@@ -128,6 +129,22 @@
       <label>Daily target (full sets) <input id="perDay" inputmode="numeric" autocomplete="off"></label>
       <p class="err" role="alert"></p>
       <div class="more"><button class="pill maroon">Save</button><button type="button" class="pill line" data-close>Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="zikirDialog" aria-labelledby="zikirTitle">
+    <form id="zikirForm" novalidate>
+      <h2 id="zikirTitle">Add your own zikir</h2>
+      <label>Name <input id="z_name" maxlength="60" autocomplete="off"></label>
+      <label>Arabic (optional) <textarea id="z_arab" class="arab" lang="ar" dir="rtl" rows="2" maxlength="3000"></textarea></label>
+      <label>Romanised (optional) <textarea id="z_rumi" rows="2" maxlength="3000"></textarea></label>
+      <label>Meaning or note (optional) <textarea id="z_en" rows="2" maxlength="3000"></textarea></label>
+      <div class="fields">
+        <label>How many times <input id="z_n" inputmode="numeric" autocomplete="off" placeholder="Any number"></label>
+        <label>Show in <select id="z_g"></select></label>
+      </div>
+      <p class="err" role="alert"></p>
+      <div class="more"><button class="pill maroon">Save</button><button type="button" class="pill line" data-close>Cancel</button><button type="button" class="text" data-act="dropZikir" hidden>Delete</button></div>
     </form>
   </dialog>
 

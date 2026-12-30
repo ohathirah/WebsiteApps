@@ -14,7 +14,7 @@ p{margin:0}
 .squiggle{width:56px;display:block;margin:8px auto}
 .sheet{min-height:var(--view);max-width:1080px;margin:auto;background:var(--cream);border-radius:22px;overflow:hidden;box-shadow:0 10px 40px #3b4d3440}
 
-button,input{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #2b5fa8;outline-offset:2px}
 .pill{min-height:44px;padding:8px 18px;border:0;border-radius:99px;font-weight:700;font-size:15px;line-height:1.2}
@@ -107,7 +107,9 @@ summary{cursor:pointer;font-weight:700;padding:11px 0}
 dialog{border:0;border-radius:24px;background:var(--cream);color:var(--ink);padding:24px 20px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}
 dialog::backdrop{background:#3a1a22a6}
 dialog p{margin:8px 0}dialog label{display:block;font-weight:700;margin-top:12px}
-dialog input:not([type=checkbox]){display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 14px;border:1.5px solid #6f283866;border-radius:14px;background:#fff;font-size:16px;font-weight:600}
+dialog input,dialog textarea,dialog select{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 14px;border:1.5px solid #6f283866;border-radius:14px;background:#fff;font-size:16px;font-weight:600}
+dialog textarea{resize:vertical}dialog textarea.arab{font-size:22px;line-height:2;font-weight:400;margin:4px 0 0}
+.zikir h2,.zikir p{overflow-wrap:anywhere;white-space:pre-line}
 ::placeholder{color:#7a5358;opacity:.75;font-weight:400}
 .fields,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
 #calc{background:#dfe6d2;border-radius:16px;padding:2px 14px;margin-top:12px}#calc .pill{margin-top:14px}#calc[open]{padding-bottom:10px}
@@ -134,3 +136,4 @@ dialog input:not([type=checkbox]){display:block;width:100%;min-height:48px;margi
 }
 @media(prefers-reduced-motion:reduce){.pill:active,.round:active{transform:none}}
 .niatCard .art{background:#f0bfbc;border-radius:99px 99px 18px 18px;padding:16px 12px 8px}
+.addZ{justify-self:start}

@@ -55,14 +55,16 @@ function cards() {
   }).join('');
 }
 
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const zikirIn = g => [...ZIKIR, ...Mine.list].filter(z => z.g === g);
 function zikirView() {
   $('#zikirTabs').innerHTML = ZIKIR_GROUPS.map(([id, name]) => `<button type="button" class="pill ${id === group ? 'maroon' : 'line'}" data-act="group" data-g="${id}" aria-pressed="${id === group}">${name}</button>`).join('');
-  $('#zikirList').innerHTML = ZIKIR.filter(z => z.g === group).map(z => `<li class="zikir" id="z-${z.id}">
-    <h2>${z.name}</h2>${z.note ? `<p>${z.note}</p>` : ''}
-    <p class="arab" lang="ar" dir="rtl">${z.arab}</p><p class="rumi">${z.rumi}</p><p>${z.en}</p>
-    <div class="foot"><a href="${z.url}" target="_blank" rel="noopener noreferrer">${z.src}</a>
+  $('#zikirList').innerHTML = zikirIn(group).map(z => `<li class="zikir" id="z-${z.id}">
+    <h2>${esc(z.name)}</h2>${z.note ? `<p>${z.note}</p>` : ''}
+    ${z.arab ? `<p class="arab" lang="ar" dir="rtl">${esc(z.arab)}</p>` : ''}${z.rumi ? `<p class="rumi">${esc(z.rumi)}</p>` : ''}${z.en ? `<p>${esc(z.en)}</p>` : ''}
+    <div class="foot">${z.url ? `<a href="${z.url}" target="_blank" rel="noopener noreferrer">${z.src}</a>` : `<button type="button" class="text" data-act="editZikir" data-id="${z.id}" aria-label="Edit ${esc(z.name)}">Edit</button>`}
     <button type="button" class="count" data-act="count" data-id="${z.id}"></button></div></li>`).join('');
-  ZIKIR.filter(z => z.g === group).forEach(drawCount);
+  zikirIn(group).forEach(drawCount);
 }
 function drawCount(z) {
   const n = Counts.get(z.id), done = z.n > 0 && n >= z.n, b = $(`#z-${z.id} .count`);
@@ -114,6 +116,17 @@ const fail = (form, text, el) => { form.querySelector('.err').textContent = text
 const field = (prefix, p, hint) => `<label>${p.name} <input id="${prefix}-${p.id}" inputmode="numeric" autocomplete="off" placeholder="${hint}"></label>`;
 function open(id) { const f = $(id + ' form'); f.reset(); f.querySelector('.err').textContent = ''; $(id).showModal(); }
 
+const ZFIELDS = ['name', 'arab', 'rumi', 'en', 'g'];
+let editing = '';
+function openZikir(z) {
+  open('#zikirDialog');
+  editing = z.id;
+  for (const k of ZFIELDS) $('#z_' + k).value = z[k];
+  $('#z_n').value = z.n || '';
+  $('#zikirTitle').textContent = z.id ? 'Edit zikir' : 'Add your own zikir';
+  $('#zikirDialog [data-act=dropZikir]').hidden = !z.id;
+}
+
 const acts = {
   mark(b) {
     const row = Store.next(b.dataset.p, today());
@@ -149,13 +162,21 @@ const acts = {
   },
   group(b) { group = b.dataset.g; zikirView(); $(`[data-act=group][data-g=${group}]`).focus({ preventScroll: true }); },
   count(b) {
-    const z = ZIKIR.find(x => x.id === b.dataset.id), n = Counts.get(z.id);
+    const z = zikirIn(group).find(x => x.id === b.dataset.id), n = Counts.get(z.id);
     Counts.set([z.id], z.n && n >= z.n ? 0 : n + 1);
     drawCount(z);
     if (n + 1 === z.n) navigator.vibrate?.(60);
   },
+  addZikir() { openZikir({ id: '', g: group, name: '', n: 0, arab: '', rumi: '', en: '' }); },
+  editZikir(b) { openZikir(Mine.list.find(z => z.id === b.dataset.id)); },
+  dropZikir() {
+    if (!confirm('Delete this zikir from your list?') || !attempt(() => Mine.remove(editing))) return;
+    $('#zikirDialog').close();
+    zikirView();
+    toast('Zikir deleted.');
+  },
   resetCounts() {
-    const list = ZIKIR.filter(z => z.g === group);
+    const list = zikirIn(group);
     Counts.set(list.map(z => z.id), 0);
     list.forEach(drawCount);
     toast('Counters reset.');
@@ -163,7 +184,7 @@ const acts = {
   bulk() { open('#bulkDialog'); $('#bulkDate').value = $('#bulkDate').max = today(); },
   export() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'qada-solat', ...Store.state }, null, 1)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'qada-solat', ...Store.state, zikir: Mine.list }, null, 1)], { type: 'application/json' }));
     a.download = `qada-solat-${today()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -191,6 +212,22 @@ $('#bakiForm').addEventListener('submit', e => {
   else fail(e.target, CANT_SAVE);
 });
 
+$('#zikirForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const z = { id: editing, n: num($('#z_n')) ?? 0 };
+  for (const k of ZFIELDS) z[k] = $('#z_' + k).value.trim();
+  if (!z.name) return fail(e.target, 'Give it a name.', $('#z_name'));
+  if (!z.arab && !z.rumi && !z.en) return fail(e.target, 'Add the words in Arabic, romanised or English.', $('#z_arab'));
+  if (Number.isNaN(z.n)) return fail(e.target, `Enter a whole number, up to ${fmt(Store.MAX)}, or leave it blank.`, $('#z_n'));
+  let saved;
+  try { saved = Mine.save(z); } catch { return fail(e.target, CANT_SAVE); }
+  $('#zikirDialog').close();
+  group = saved.g;
+  zikirView();
+  $('#z-' + saved.id).scrollIntoView({ block: 'center' });
+  toast(editing ? 'Zikir updated.' : 'Zikir added.');
+});
+
 $('#bulkForm').addEventListener('submit', e => {
   e.preventDefault();
   const d = $('#bulkDate').value, rows = [];
@@ -211,13 +248,13 @@ $('#importFile').addEventListener('change', async e => {
   const file = e.target.files[0];
   e.target.value = '';
   if (!file) return;
-  let data = null;
-  try { data = Store.clean(JSON.parse(await file.text())); } catch { /* not JSON */ }
+  let data = null, raw;
+  try { raw = JSON.parse(await file.text()); data = Store.clean(raw); } catch { /* not JSON */ }
   if (!data) return toast('That file isn’t a Qada’ Solat backup.');
-  if (confirm(`Replace all your current records with this backup? (${prayers(data.done.reduce((t, x) => t + x.n, 0))} made up)`) && attempt(() => Store.replace(data))) { render(); toast('Backup restored.'); }
+  if (confirm(`Replace all your current records with this backup? (${prayers(data.done.reduce((t, x) => t + x.n, 0))} made up)`) && attempt(() => { Store.replace(data); if (Array.isArray(raw.zikir)) Mine.replace(raw.zikir); })) { render(); zikirView(); toast('Backup restored.'); }
 });
 
-window.addEventListener('storage', e => { if (e.key === Store.KEY) { Store.load(); render(); } });
+window.addEventListener('storage', e => { if (e.key === Store.KEY) { Store.load(); render(); } if (e.key === Mine.KEY) { Mine.load(); zikirView(); } });
 let seen = today();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || seen === today()) return;
@@ -227,6 +264,7 @@ document.addEventListener('visibilitychange', () => {
 document.querySelectorAll('[data-art]').forEach(el => { el.innerHTML = Art[el.dataset.art](); });
 document.querySelectorAll('[data-squiggle]').forEach(el => { el.innerHTML = Art.squiggle; });
 $('#bakiFields').innerHTML = PRAYERS.map(p => field('baki', p, 'Not sure')).join('');
+$('#z_g').innerHTML = ZIKIR_GROUPS.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
 $('#bulkFields').innerHTML = PRAYERS.map(p => field('bulk', p, '0')).join('');
 // One section on screen at a time, chosen by the address (#zikir, #record ...).
 function route() {
@@ -239,6 +277,7 @@ function route() {
 window.addEventListener('hashchange', route);
 Store.load();
 Counts.load(today());
+Mine.load();
 render();
 zikirView();
 niatView();

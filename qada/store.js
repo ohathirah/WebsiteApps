@@ -91,3 +91,25 @@ const Counts = (() => {
     }
   };
 })();
+
+// Zikir the person adds: {id, g, name, n, arab, rumi, en}. Free text, so escape it before it joins any HTML.
+const Mine = (() => {
+  const KEY = 'qada-my-zikir-v1', LIMIT = { name: 60, arab: 3000, rumi: 3000, en: 3000 };
+  const text = (v, k) => typeof v === 'string' ? v.trim().slice(0, LIMIT[k]) : '';
+  const clean = x => !Array.isArray(x) ? [] : x.filter(z => z && /^my-[\w-]{1,40}$/.test(z.id) && ZIKIR_GROUPS.some(([g]) => g === z.g) && text(z.name, 'name'))
+    .map(z => ({ id: z.id, g: z.g, name: text(z.name, 'name'), n: Number.isInteger(z.n) && z.n > 0 && z.n <= Store.MAX ? z.n : 0, arab: text(z.arab, 'arab'), rumi: text(z.rumi, 'rumi'), en: text(z.en, 'en') }));
+  let list = [];
+  const commit = next => { localStorage.setItem(KEY, JSON.stringify(next)); list = next; }; // throws when storage is full or blocked
+  return {
+    KEY, clean,
+    get list() { return list; },
+    load() { try { list = clean(JSON.parse(localStorage.getItem(KEY))); } catch { list = []; } },
+    replace: x => commit(clean(x)),
+    save(z) {
+      const [item] = clean([{ ...z, id: z.id || 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }]);
+      commit(list.some(x => x.id === item.id) ? list.map(x => x.id === item.id ? item : x) : [...list, item]);
+      return item;
+    },
+    remove: id => commit(list.filter(z => z.id !== id))
+  };
+})();
