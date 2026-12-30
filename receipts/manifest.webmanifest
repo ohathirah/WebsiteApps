@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ebebeb",
-  "theme_color": "#10367d",
+  "background_color": "#f9f6f1",
+  "theme_color": "#f4b7b4",
   "icons": [
     { "src": "icons/receipt-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icons/receipt-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

@@ -26,13 +26,18 @@ const total = list => list.reduce((s, r) => s + (r.amount || 0), 0);
 function render() {
   const page = route();
   const folder = folders.find(f => 'folder-' + f.id === page);
-  $('#main').innerHTML = page === 'setup' ? settingsView() : folder ? folderView(folder) : homeView();
+  $('#main').innerHTML = `
+    <div class="strip"><div class="in"><span>${count(receipts.length)}</span><span>Total ${rm(total(receipts))}</span></div></div>
+    <nav class="nav"><a href="#home">Folders</a><a class="logo" href="#home" aria-label="My Receipts, home"><i>MY</i>RECEIPTS</a><a href="#setup">Setup</a></nav>
+    ${page === 'setup' ? settingsView() : folder ? folderView(folder) : homeView()}`;
+  // Set from script because the page's security policy blocks inline style attributes.
+  for (const h of document.querySelectorAll('h1[data-n]')) h.style.setProperty('--n', h.dataset.n);
 }
 
 function statusBar() {
   const waiting = receipts.filter(r => !r.synced).length;
   const left = `${count(waiting)} not in Drive yet${store.temporary ? '. Keep this page open' : ''}`;
-  const bar = (kind, text, button = '') => `<div class="status ${kind}"><span>${esc(text)}</span>${button}</div>`;
+  const bar = (kind, text, button = '') => `<div class="checks"></div><div class="status ${kind}"><div class="in"><span>${esc(text)}</span>${button}</div></div>`;
   if (syncing) return bar('', waiting ? `Saving ${count(waiting)} to Google Drive…` : 'Checking Google Drive…');
   if (!drive.connected()) {
     const n = drive.notice();
@@ -47,22 +52,23 @@ function homeView() {
   const q = query.trim().toLowerCase();
   const root = pref.get('rootId');
   return `
-    <header class="top">
-      <div><h1>${esc(pref.get('rootName') || DEFAULT_ROOT)}</h1>
-      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p></div>
-      <a class="btn quiet" href="#setup">Setup</a>
-    </header>
+    <header class="hero ${folders.length ? 'busy' : ''}"><div class="in">
+      <div>${lettering(pref.get('rootName') || DEFAULT_ROOT).replace('</h1>', SPARK + '</h1>')}
+      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p>
+      ${root ? `<a class="btn primary" href="${drive.folderUrl(root)}" target="_blank" rel="noopener">Open in Google Drive</a>` : ''}</div>
+      <div class="picture">${SCENE}${SUN}</div></div></header>
     ${statusBar()}
+    <div class="in body">${folders.length ? '<h2>Pick a <b>folder.</b></h2>' : ''}
     ${receipts.length ? `<input type="search" id="search" placeholder="Search shop, date or amount" aria-label="Search receipts" value="${esc(query)}">` : ''}
     <div id="results">${q ? searchResults(q) : folderGrid()}</div>
-    ${root ? `<p class="foot"><a href="${drive.folderUrl(root)}" target="_blank" rel="noopener">Open the main folder in Google Drive</a></p>` : ''}
+    </div>
     ${folders.length ? addBar() : ''}`;
 }
 
 function folderGrid() {
   if (!folders.length && syncing) return '';
   if (!folders.length) return `
-    <section class="empty"><h2>Start with one folder</h2>
+    <section class="empty"><h2>Start with <b>one folder.</b></h2>
       <p>Pick a suggestion or name your own. Each receipt goes into one folder as a PDF.</p>
       <div class="chips">${SUGGESTED.map(s => `<button class="chip" data-act="suggest" data-name="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <button class="btn primary" data-act="newFolder">New folder</button></section>`;
@@ -94,9 +100,9 @@ function folderView(f) {
   const list = receipts.filter(r => r.folderId === f.id);
   const years = [...new Set(list.map(r => r.date.slice(0, 4)))];
   return `
-    <header class="top"><div><a class="back" href="#home">All folders</a><h1>${esc(f.name)}</h1></div></header>
+    <header class="head in"><a class="back" href="#home">All folders</a>${lettering(f.name)}</header>
     ${statusBar()}
-    <div class="row tools">
+    <div class="in body"><div class="row tools">
       ${f.synced ? `<a class="btn small" href="${drive.folderUrl(f.driveId)}" target="_blank" rel="noopener">Open in Drive</a>
       <button class="btn small" data-act="copyLink" data-id="${f.id}">Copy link</button>` : ''}
       <button class="btn small" data-act="renameFolder" data-id="${f.id}">Rename</button>
@@ -105,7 +111,7 @@ function folderView(f) {
     ${list.length ? years.map(y => {
       const part = list.filter(r => r.date.startsWith(y));
       return `<section><h2 class="year"><span>${y}</span><span>${rm(total(part))}</span></h2>${receiptList(part)}</section>`;
-    }).join('') : `<p class="none">This folder is empty. Take a photo of your first receipt.</p>`}
+    }).join('') : `<p class="none">This folder is empty. Take a photo of your first receipt.</p>`}</div>
     ${addBar(f.id)}`;
 }
 
@@ -113,7 +119,7 @@ const addBar = (id = '') => `<div class="addbar">
   <button class="btn primary" data-act="add" data-src="camera" data-folder="${id}">Photograph receipt</button>
   <button class="btn" data-act="add" data-src="gallery" data-folder="${id}">Choose photos</button></div>`;
 
-const setupHead = () => `<header class="top"><div><a class="back" href="#home">All folders</a><h1>Setup</h1></div></header>`;
+const setupHead = () => `<header class="head in"><a class="back" href="#home">All folders</a>${lettering('Setup')}</header>`;
 const rootPanel = () => `<section class="panel"><h2>Main folder</h2>
       <form id="rootForm"><label class="field">Name in Google Drive <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || DEFAULT_ROOT)}"></label>
       <button class="btn">Save name</button></form></section>`;
@@ -121,7 +127,7 @@ const rootPanel = () => `<section class="panel"><h2>Main folder</h2>
 function settingsView() {
   const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   return `
-    ${setupHead()}${rootPanel()}
+    ${setupHead()}<div class="in">${rootPanel()}
     <section class="panel"><h2>Google Drive</h2>
       <p>${drive.connected() ? 'Connected' + (pref.get('account') ? ' as ' + esc(pref.get('account')) : '') + '.' : 'Not connected.'}</p>
       ${drive.connected() ? '<button class="btn" data-act="disconnect">Disconnect</button>'
@@ -137,7 +143,7 @@ function settingsView() {
         <li>Paste the <b>Client ID</b> here. Do not paste the client secret.</li>
       </ol>
       <form id="clientForm"><label class="field">Client ID <input id="clientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="….apps.googleusercontent.com" value="${esc(drive.clientId())}"></label>
-      <p class="error" id="cError" role="alert"></p><button class="btn primary">Save Client ID</button></form></section>`;
+      <p class="error" id="cError" role="alert"></p><button class="btn primary">Save Client ID</button></form></section></div>`;
 }
 
 /* ---------- Sync ---------- */
