@@ -1,7 +1,7 @@
 // Network first, cache when offline. Only touches this app's own caches.
-const CACHE = 'receipts-app-v4';
+const CACHE = 'receipts-app-v5';
 const ASSETS = ['./', 'index.html', 'styles.css', 'store.js', 'pdf.js', 'files.js', 'art.js', 'app.js', 'manifest.webmanifest',
-  'icons/receipt.svg', 'icons/receipt-180.png', 'icons/receipt-192.png', 'icons/receipt-512.png', 'fonts/archivo.woff2', 'fonts/dela-gothic-one.woff2'];
+  'icons/my-receipts.svg', 'icons/my-receipts-180.png', 'icons/my-receipts-192.png', 'icons/my-receipts-512.png', 'fonts/archivo.woff2', 'fonts/dela-gothic-one.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('receipts-app-') && k !== CACHE).map(k => caches.delete(k))))
