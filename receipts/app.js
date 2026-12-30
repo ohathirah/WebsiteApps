@@ -8,8 +8,6 @@ const SUGGESTED = ['Fuel & tolls', 'Meals', 'Medical', 'Books & training', 'Offi
 let folders = [];
 let receipts = [];
 let query = '';
-let syncing = null;
-let syncError = '';
 
 async function load() {
   folders = (await store.all('folders')).sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -28,36 +26,36 @@ function render() {
   const folder = folders.find(f => 'folder-' + f.id === page);
   $('#main').innerHTML = `
     <div class="strip"><div class="in"><span>${count(receipts.length)}</span><span>Total ${rm(total(receipts))}</span></div></div>
-    <nav class="nav"><a href="#home">Folders</a><a class="logo" href="#home" aria-label="My Receipts, home"><i>MY</i>RECEIPTS</a><a href="#setup">Setup</a></nav>
+    <nav class="nav"><a href="#home">Folders</a><a class="logo" href="#home" aria-label="My Receipts, home"><i>MY</i>RECEIPTS</a><a href="#setup">Help</a></nav>
     ${page === 'setup' ? settingsView() : folder ? folderView(folder) : homeView()}`;
   // Set from script because the page's security policy blocks inline style attributes.
   for (const h of document.querySelectorAll('h1[data-n]')) h.style.setProperty('--n', h.dataset.n);
 }
 
-function statusBar() {
-  const waiting = receipts.filter(r => !r.synced).length;
-  const left = `${count(waiting)} not in Drive yet${store.temporary ? '. Keep this page open' : ''}`;
-  const bar = (kind, text, button = '') => `<div class="checks"></div><div class="status ${kind}"><div class="in"><span>${esc(text)}</span>${button}</div></div>`;
-  if (syncing) return bar('', waiting ? `Saving ${count(waiting)} to Google Drive…` : 'Checking Google Drive…');
-  if (!drive.connected()) {
-    const n = drive.notice();
-    return bar('warn', waiting && n.label ? left : n.text, n.href ? `<a class="btn small" href="${n.href}">${n.label}</a>`
-      : n.act ? `<button class="btn small" data-act="${n.act}">${n.label}</button>` : '');
-  }
-  if (syncError) return bar('bad', syncError, '<button class="btn small" data-act="sync">Try again</button>');
-  return bar('ok', waiting ? left : 'Everything is saved in Google Drive', '<button class="btn small" data-act="sync">Sync</button>');
+const unsaved = list => list.filter(r => !r.savedAt);
+const bar = (text, button = '') => `<div class="checks"></div><div class="status"><div class="in"><span>${esc(text)}</span>${button}</div></div>`;
+
+function homeBar() {
+  if (!receipts.length) return bar('Turn receipt photos into PDFs. Everything stays on this device.');
+  const n = unsaved(receipts).length;
+  return bar(n ? `${count(n)} not saved to your files yet${store.temporary ? '. Keep this page open' : ''}` : 'All receipts are saved to your files',
+    '<button class="btn small" data-act="saveAll">Save all as ZIP</button>');
+}
+function folderBar(f, list) {
+  if (!list.length) return bar('No receipts in this folder yet');
+  const n = unsaved(list).length;
+  return bar(n ? `${count(n)} not saved to your files yet` : 'This folder is saved to your files',
+    `<button class="btn small" data-act="saveFolder" data-id="${f.id}">${n ? `Save ${n} new` : 'Save again'}</button>`);
 }
 
 function homeView() {
   const q = query.trim().toLowerCase();
-  const root = pref.get('rootId');
   return `
     <header class="hero ${folders.length ? 'busy' : ''}"><div class="in">
       <div>${lettering(pref.get('rootName') || DEFAULT_ROOT).replace('</h1>', SPARK + '</h1>')}
-      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p>
-      ${root ? `<a class="btn primary" href="${drive.folderUrl(root)}" target="_blank" rel="noopener">Open in Google Drive</a>` : ''}</div>
+      <p>${count(receipts.length)} in ${folders.length} folder${folders.length === 1 ? '' : 's'}</p></div>
       <div class="picture">${SCENE}${SUN}</div></div></header>
-    ${statusBar()}
+    ${homeBar()}
     <div class="in body">${folders.length ? '<h2>Pick a <b>folder.</b></h2>' : ''}
     ${receipts.length ? `<input type="search" id="search" placeholder="Search shop, date or amount" aria-label="Search receipts" value="${esc(query)}">` : ''}
     <div id="results">${q ? searchResults(q) : folderGrid()}</div>
@@ -66,7 +64,6 @@ function homeView() {
 }
 
 function folderGrid() {
-  if (!folders.length && syncing) return '';
   if (!folders.length) return `
     <section class="empty"><h2>Start with <b>one folder.</b></h2>
       <p>Pick a suggestion or name your own. Each receipt goes into one folder as a PDF.</p>
@@ -87,12 +84,13 @@ function searchResults(q) {
 
 function receiptList(list, folderName) {
   return `<ul class="receipts">${list.map(r => `<li>
-    ${r.synced ? `<a class="open" href="${drive.fileUrl(r.driveId)}" target="_blank" rel="noopener">` : `<button class="open" data-act="open" data-id="${r.id}">`}
+    <button class="open" data-act="saveOne" data-id="${r.id}">
       <strong>${esc(r.merchant || 'No shop name')}</strong>
-      <span>${showDate(r.date)}${folderName ? ' · ' + esc(folderName[r.folderId] || '') : ''}${r.synced ? '' : ' · <em>Not in Drive yet</em>'}</span>
-    ${r.synced ? '</a>' : '</button>'}
+      <span>${showDate(r.date)}${folderName ? ' · ' + esc(folderName[r.folderId] || '') : ''}${r.savedAt ? '' : ' · <em>Not saved yet</em>'}</span>
+    </button>
     <b>${r.amount == null ? '–' : rm(r.amount)}</b>
-    <div class="acts"><button class="link" data-act="edit" data-id="${r.id}">Edit</button>
+    <div class="acts"><button class="link" data-act="saveOne" data-id="${r.id}">Save PDF</button>
+    <button class="link" data-act="edit" data-id="${r.id}">Edit</button>
     <button class="link" data-act="delete" data-id="${r.id}">Delete</button></div></li>`).join('')}</ul>`;
 }
 
@@ -101,10 +99,8 @@ function folderView(f) {
   const years = [...new Set(list.map(r => r.date.slice(0, 4)))];
   return `
     <header class="head in"><a class="back" href="#home">All folders</a>${lettering(f.name)}</header>
-    ${statusBar()}
+    ${folderBar(f, list)}
     <div class="in body"><div class="row tools">
-      ${f.synced ? `<a class="btn small" href="${drive.folderUrl(f.driveId)}" target="_blank" rel="noopener">Open in Drive</a>
-      <button class="btn small" data-act="copyLink" data-id="${f.id}">Copy link</button>` : ''}
       <button class="btn small" data-act="renameFolder" data-id="${f.id}">Rename</button>
       ${list.length ? '' : `<button class="btn small" data-act="deleteFolder" data-id="${f.id}">Delete folder</button>`}
     </div>
@@ -119,48 +115,80 @@ const addBar = (id = '') => `<div class="addbar">
   <button class="btn primary" data-act="add" data-src="camera" data-folder="${id}">Photograph receipt</button>
   <button class="btn" data-act="add" data-src="gallery" data-folder="${id}">Choose photos</button></div>`;
 
-const setupHead = () => `<header class="head in"><a class="back" href="#home">All folders</a>${lettering('Setup')}</header>`;
-const rootPanel = () => `<section class="panel"><h2>Main folder</h2>
-      <form id="rootForm"><label class="field">Name in Google Drive <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || DEFAULT_ROOT)}"></label>
-      <button class="btn">Save name</button></form></section>`;
-
 function settingsView() {
-  const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const root = esc(cleanName(pref.get('rootName') || DEFAULT_ROOT));
   return `
-    ${setupHead()}<div class="in">${rootPanel()}
-    <section class="panel"><h2>Google Drive</h2>
-      <p>${drive.connected() ? 'Connected' + (pref.get('account') ? ' as ' + esc(pref.get('account')) : '') + '.' : 'Not connected.'}</p>
-      ${drive.connected() ? '<button class="btn" data-act="disconnect">Disconnect</button>'
-        : drive.clientId() ? '<button class="btn primary" data-act="connect">Connect Google</button>' : '<p>Enter the Client ID below first.</p>'}
-      <p class="small-print">This app can only see files it created itself, not your whole Drive.</p></section>
-    <section class="panel"><h2>One-time setup</h2>
-      <ol>
-        <li>${link('https://console.cloud.google.com/projectcreate', 'Create a Google Cloud project')}.</li>
-        <li>${link('https://console.cloud.google.com/apis/library/drive.googleapis.com', 'Turn on the Google Drive API')}.</li>
-        <li>${link('https://console.cloud.google.com/auth/overview', 'Fill in Google Auth Platform')}: choose <b>External</b>, then under <b>Audience</b> press <b>Publish app</b>.</li>
-        <li>${link('https://console.cloud.google.com/auth/clients', 'Create a client')} of type <b>Web application</b>. Under <b>Authorized redirect URIs</b>, paste this exact address:
-          <code id="redirect">${esc(drive.redirectUri())}</code> <button class="btn small" data-act="copyRedirect">Copy address</button></li>
-        <li>Paste the <b>Client ID</b> here. Do not paste the client secret.</li>
-      </ol>
-      <form id="clientForm"><label class="field">Client ID <input id="clientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="….apps.googleusercontent.com" value="${esc(drive.clientId())}"></label>
-      <p class="error" id="cError" role="alert"></p><button class="btn primary">Save Client ID</button></form></section></div>`;
+    <header class="head in"><a class="back" href="#home">All folders</a>${lettering('Help')}</header><div class="in">
+    <section class="panel"><h2>Save one receipt</h2>
+      <ol><li>Photograph the receipt and press <b>Save PDF</b>.</li>
+        <li>${isApple ? 'Press <b>Save to Files</b>, then choose <b>Save to Files</b> again in the menu that opens.' : 'Press <b>Download</b>. The PDF goes to your Downloads folder.'}</li>
+        <li>${isApple ? 'Pick the folder you want, on your iPhone or in iCloud Drive.' : 'Move it to the folder you want.'}</li></ol></section>
+    <section class="panel"><h2>Save everything at once</h2>
+      <p>On the first screen, press <b>Save all as ZIP</b>. ${isApple ? 'In the Files app, tap the ZIP to open it.' : 'Open the ZIP on your device.'} You get one main folder with all your folders inside:</p>
+      <code>${root} / ${esc(folders[0] ? cleanName(folders[0].name) : 'Medical')} / 2027-01-05_Petronas_RM50.00.pdf</code>
+      <p>Each ZIP holds only the receipts still on this site. If you have deleted any here, keep your older ZIP too.</p></section>
+    <section class="panel"><h2>Keep your receipts safe</h2>
+      <p>Receipts live only in this browser on this device. They are lost if you clear the browser's data, and Safari may clear them after seven days of use without opening this site. Save them to your files soon after adding them.</p>
+      ${isApple ? '<p>Adding this site to your Home Screen lowers that risk: press Share in Safari, then <b>Add to Home Screen</b>. Do this before you add receipts, because the Home Screen app keeps its own list.</p>' : ''}</section>
+    <section class="panel"><h2>Main folder name</h2>
+      <form id="rootForm"><label class="field">Name of the main folder in the ZIP <input id="rootName" maxlength="60" value="${esc(pref.get('rootName') || DEFAULT_ROOT)}"></label>
+      <button class="btn">Save name</button></form></section></div>`;
 }
 
-/* ---------- Sync ---------- */
-function sync() {
-  if (syncing || !drive.connected()) return syncing;
-  syncError = '';
-  syncing = drive.sync()
-    .catch(e => { if (!(e instanceof drive.AuthError)) syncError = e.message; })
-    .finally(async () => {
-      syncing = null;
-      await refresh();
-    });
-  render();
-  return syncing;
+/* ---------- Saving to the user's files ---------- */
+const pdfOf = async r => {
+  const x = await store.get('pdfs', r.id);
+  if (!x) throw new Error(`The PDF for "${r.name}" is missing on this device.`);
+  return x.pdf;
+};
+async function pdfFiles(list) {
+  const used = new Set();
+  const files = [];
+  for (const r of list) files.push(new File([await pdfOf(r)], uniquePath(r.name, used), { type: 'application/pdf' }));
+  return files;
 }
-// A receipt saved during a sync may be missed, so sync once more after it ends.
-async function syncAfterChange() { if (syncing) await syncing; return sync(); }
+async function zipFile(list, name) {
+  const root = cleanName(pref.get('rootName') || DEFAULT_ROOT);
+  const usedFolders = new Set(), used = new Set();
+  const dir = new Map(folders.map(f => [f.id, uniquePath(cleanName(f.name), usedFolders)]));
+  const blob = await buildZip(list.map(r => ({
+    path: uniquePath(`${root}/${dir.get(r.folderId)}/${r.name}`, used), date: r.date, load: () => pdfOf(r),
+  })));
+  return new File([blob], cleanName(name) + '.zip', { type: 'application/zip' });
+}
+
+// The share sheet only opens straight after a tap, so files are prepared first and a button does the rest.
+const ready = { files: [], list: [], url: '' };
+function showReady(files, list, hint) {
+  Object.assign(ready, { files, list });
+  const pdf = files.length === 1 && files[0].type === 'application/pdf';
+  const share = canShare(files);
+  $('#readyName').textContent = files.length === 1 ? files[0].name : `${files.length} PDFs`;
+  $('#readyHint').textContent = share && isApple ? hint : '';
+  $('#readyShare').hidden = !share;
+  $('#readyShare').textContent = isApple ? 'Save to Files' : 'Share';
+  $('#readyDownload').hidden = share && isApple;
+  URL.revokeObjectURL(ready.url);
+  ready.url = pdf ? URL.createObjectURL(files[0]) : '';
+  $('#readyView').hidden = !pdf;
+  $('#readyView').href = ready.url || '#home';
+  $('#readyDialog').showModal();
+}
+async function markSaved() {
+  $('#readyDialog').close();
+  for (const { id } of ready.list) {
+    const r = await store.get('receipts', id);
+    if (r) await store.put('receipts', { ...r, savedAt: Date.now() });
+  }
+  await refresh();
+}
+async function offer(list) {
+  const f = folders.find(x => x.id === list[0].folderId);
+  const files = await pdfFiles(list);
+  // Without a share sheet, several files are easier to handle as one ZIP.
+  if (files.length > 1 && !(isApple && canShare(files))) return showReady([await zipFile(list, f.name)], list, 'Choose Save to Files. Then tap the ZIP in the Files app to open it.');
+  showReady(files, list, `Choose Save to Files, then pick your "${f.name}" folder.`);
+}
 
 /* ---------- Receipt form ---------- */
 const form = { pages: [], editing: null };
@@ -228,24 +256,18 @@ async function addImages(files) {
 
 async function saveReceipt() {
   const v = formValues();
+  const made = [];
   const fail = m => { $('#rError').textContent = m; };
   if (!form.editing && !form.pages.length) return fail('Add at least one photo.');
   if (!v.date) return fail('Choose the receipt date.');
   if (!splitting() && Number.isNaN(v.amount)) return fail('The amount must be a number, like 12.50.');
 
   if (form.editing) {
-    if (syncing) await syncing;
     const old = await store.get('receipts', form.editing.id);
-    if (!old) return fail('This receipt is gone. It may have been deleted in Drive.');
-    const next = { ...old, ...v, name: fileName(v) };
-    if (old.synced) {
-      const from = folders.find(f => f.id === old.folderId);
-      const to = folders.find(f => f.id === v.folderId);
-      if (!to?.synced) return fail('That folder is not in Drive yet. Press Sync first.');
-      await drive.updateReceipt(next, from.driveId, to.driveId);
-      next.syncedAt = Date.now();
-    }
-    await store.put('receipts', next);
+    if (!old) return fail('This receipt is gone.');
+    const name = fileName(v);
+    const changed = name !== old.name || v.folderId !== old.folderId; // the saved copy is now out of date
+    await store.put('receipts', { ...old, ...v, name, savedAt: changed ? null : old.savedAt });
   } else {
     const scan = $('#scan').checked;
     const multi = splitting();
@@ -255,16 +277,19 @@ async function saveReceipt() {
     if (multi) jpegs.forEach((j, i) => docs.push({ blob: buildPdf([j]), merchant: '', amount: null, part: String(i + 1) }));
     else docs.push({ blob: buildPdf(jpegs), merchant: v.merchant, amount: v.amount, part: '' });
     for (const d of docs) {
-      const r = { id: crypto.randomUUID(), folderId: v.folderId, date: v.date, merchant: d.merchant, amount: d.amount, createdAt: Date.now(), synced: false, driveId: null };
-      await store.put('receipts', { ...r, name: fileName(r, d.part), pdf: await d.blob.arrayBuffer() });
+      const r = { id: crypto.randomUUID(), folderId: v.folderId, date: v.date, merchant: d.merchant, amount: d.amount, createdAt: Date.now(), savedAt: null };
+      r.name = fileName(r, d.part);
+      await store.put('pdfs', { id: r.id, pdf: await d.blob.arrayBuffer() }); // first, so no receipt is listed without its PDF
+      await store.put('receipts', r);
+      made.push(r);
     }
     navigator.storage?.persist?.().catch(() => {});
   }
   pref.set('lastFolder', v.folderId);
   $('#receiptDialog').close();
   await refresh();
-  toast(form.editing ? 'Changes saved' : drive.connected() ? 'PDF made, saving to Google Drive' : 'PDF saved on this device');
-  if (!form.editing) syncAfterChange();
+  if (form.editing) toast('Changes saved');
+  else await offer(made);
 }
 
 /* ---------- Folders ---------- */
@@ -280,17 +305,14 @@ async function saveFolder(name) {
   name = name.trim();
   if (!name) throw new Error('Enter a folder name.');
   if (folders.some(f => f.id !== renaming?.id && f.name.toLowerCase() === name.toLowerCase())) throw new Error('A folder with this name already exists.');
-  if (syncing) await syncing;
   if (renaming) {
     const f = await store.get('folders', renaming.id);
     if (!f) throw new Error('This folder is gone.');
-    if (f.synced) await drive.rename(f.driveId, name);
-    await store.put('folders', { ...f, name, syncedAt: Date.now() });
+    await store.put('folders', { ...f, name });
   } else {
-    await store.put('folders', { id: crypto.randomUUID(), name, createdAt: Date.now(), driveId: null, synced: false });
+    await store.put('folders', { id: crypto.randomUUID(), name, createdAt: Date.now() });
   }
   await refresh();
-  syncAfterChange();
 }
 
 /* ---------- Actions ---------- */
@@ -313,21 +335,38 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
-const copy = async s => { await navigator.clipboard.writeText(s); toast('Copied'); };
 
 const actions = {
-  connect: () => drive.connect(),
-  disconnect: () => { drive.disconnect(); render(); },
-  sync: () => sync(),
+  saveOne: el => offer([receipts.find(r => r.id === el.dataset.id)]),
+  saveFolder(el) {
+    const list = receipts.filter(r => r.folderId === el.dataset.id);
+    const fresh = unsaved(list);
+    return offer(fresh.length ? fresh : list);
+  },
+  async saveAll(el) {
+    el.disabled = true;
+    el.textContent = 'Making ZIP…';
+    const list = [...receipts];
+    showReady([await zipFile(list, pref.get('rootName') || DEFAULT_ROOT)], list, 'Choose Save to Files. Then tap the ZIP in the Files app to open it.');
+    render();
+  },
+  async share() {
+    try { await navigator.share({ files: ready.files }); }
+    catch (e) { if (e.name === 'AbortError') return; throw new Error('The share menu could not open. Try again.'); }
+    await markSaved();
+    toast('Marked as saved');
+  },
+  async download() {
+    ready.files.forEach(download);
+    await markSaved();
+    toast('Sent to your Downloads folder');
+  },
   newFolder: () => openFolder(),
   suggest: el => { renaming = null; return saveFolder(el.dataset.name); },
   renameFolder: el => openFolder(folders.find(f => f.id === el.dataset.id)),
   async deleteFolder(el) {
     if (!await ask('Delete this empty folder?')) return;
-    if (syncing) await syncing;
-    const f = await store.get('folders', el.dataset.id);
     if ((await store.all('receipts')).some(r => r.folderId === el.dataset.id)) throw new Error('This folder is no longer empty.');
-    if (f?.synced) { await drive.trash(f.driveId); trashedIds.add(f.driveId); }
     await store.del('folders', el.dataset.id);
     location.hash = 'home';
     await refresh();
@@ -338,26 +377,15 @@ const actions = {
   close: el => el.closest('dialog').close(),
   rotate: el => { const p = form.pages[el.dataset.i]; p.rotate = (p.rotate + 90) % 360; drawPages(); },
   dropPage: el => { form.pages.splice(el.dataset.i, 1); drawPages(); },
-  open(el) {
-    const r = receipts.find(x => x.id === el.dataset.id);
-    const url = URL.createObjectURL(new Blob([r.pdf], { type: 'application/pdf' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: r.name });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  },
   edit: el => openReceipt('', receipts.find(r => r.id === el.dataset.id)),
   async delete(el) {
     const seen = receipts.find(r => r.id === el.dataset.id);
-    if (!await ask(seen.synced ? `Delete "${seen.name}"? It moves to the Google Drive bin.` : `Delete "${seen.name}"? It is not in Drive yet, so it will be gone for good.`)) return;
-    if (syncing) await syncing;
-    const r = await store.get('receipts', seen.id);
-    if (r?.synced) { await drive.trash(r.driveId); trashedIds.add(r.driveId); }
+    if (!await ask(seen.savedAt ? `Delete "${seen.name}" from this site? The copy in your files stays.` : `Delete "${seen.name}"? You have not saved it to your files, so it will be gone for good.`)) return;
     await store.del('receipts', seen.id);
+    await store.del('pdfs', seen.id);
     await refresh();
     toast('Receipt deleted');
   },
-  copyLink: el => copy(drive.folderUrl(folders.find(f => f.id === el.dataset.id).driveId)),
-  copyRedirect: () => copy(drive.redirectUri()),
 };
 
 document.addEventListener('click', async e => {
@@ -377,17 +405,8 @@ document.addEventListener('submit', async e => {
     if (e.target.id === 'rootForm') {
       const name = $('#rootName').value.trim();
       if (!name) return toast('Enter a name for the main folder.');
-      if (syncing) await syncing;
-      if (pref.get('rootId')) await drive.rename(pref.get('rootId'), name);
       pref.set('rootName', name);
       toast('Main folder name saved');
-    }
-    if (e.target.id === 'clientForm') {
-      const id = $('#clientId').value.trim();
-      if (id && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) { $('#cError').textContent = 'The Client ID must end with .apps.googleusercontent.com'; return; }
-      pref.set('clientId', id);
-      render();
-      toast('Client ID saved');
     }
   } catch (err) { toast(err.message); } finally { buttons.forEach(b => { b.disabled = false; }); }
 });
@@ -405,12 +424,9 @@ for (const id of ['#cameraInput', '#galleryInput']) {
   $(id).addEventListener('change', async e => { const files = [...e.target.files]; e.target.value = ''; await addImages(files); });
 }
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
-window.addEventListener('online', () => sync());
 
 (async () => {
-  const back = drive.handleRedirect();
+  for (const k of ['clientId', 'account', 'rootId']) pref.set(k, ''); // left over from the Google Drive version
   await refresh();
-  if (back?.error) toast(back.error);
-  sync();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();

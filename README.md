@@ -10,11 +10,10 @@
 - All data stays in the browser on the device. Use **More → Download backup** regularly.
 - To run it locally: `cd insurance-workbook && python3 -m http.server`, then open http://localhost:8000.
 
-## My Receipts (receipt photos to Google Drive)
+## My Receipts (receipt photos to PDF)
 
-`receipts/` is a stand-alone web app that turns receipt photos into PDFs and files them in Google Drive, as `2027 Receipts / <folder> / 2027-01-05_Petronas_RM50.00.pdf`. PDFs are made in the browser, there is no server, and receipts wait on the device until they reach Drive.
+`receipts/` is a stand-alone web app that turns receipt photos into PDFs, sorted into folders. It connects to nothing: no accounts, no API, no server.
 
-- It needs a Google OAuth Client ID (type: Web application). The steps are on the app's **Setup** screen. Enter the ID there on each device, or once in `receipts/config.js`. Never add a client secret.
-- It uses the `drive.file` permission, so it sees only files it created itself.
-- The main folder's name can be changed under **Setup**.
+- Save PDFs one at a time through the phone's share sheet or as downloads, or save everything as a ZIP: `2027 Receipts / <folder> / 2027-01-05_Petronas_RM50.00.pdf`.
+- Receipts live only in the browser on the device until they are saved out, and the app marks which ones are not saved yet.
 - To run it locally: `cd receipts && python3 -m http.server`, then open http://localhost:8000.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>My Receipts</title>
   <meta name="theme-color" content="#f4b7b4">
@@ -60,6 +60,18 @@
     </form>
   </dialog>
 
+  <dialog id="readyDialog" aria-labelledby="readyTitle">
+    <h2 id="readyTitle">Ready to save</h2>
+    <p id="readyName"></p>
+    <p id="readyHint"></p>
+    <div class="stack">
+      <button type="button" class="btn primary" id="readyShare" data-act="share">Save to Files</button>
+      <button type="button" class="btn primary" id="readyDownload" data-act="download">Download</button>
+      <a class="btn" id="readyView" target="_blank" rel="noopener">View PDF</a>
+      <button type="button" class="btn quiet" data-act="close">Later</button>
+    </div>
+  </dialog>
+
   <dialog id="askDialog" aria-labelledby="askText">
     <p id="askText"></p>
     <div class="row end">
@@ -70,11 +82,9 @@
 
   <div id="toast" role="status"></div>
 
-  <script src="config.js"></script>
   <script src="store.js"></script>
   <script src="pdf.js"></script>
-  <script src="merge.js"></script>
-  <script src="drive.js"></script>
+  <script src="files.js"></script>
   <script src="art.js"></script>
   <script src="app.js"></script>
 </body>

@@ -1,7 +1,7 @@
 {
   "name": "My Receipts",
   "short_name": "My Receipts",
-  "description": "Save receipt photos as PDFs in Google Drive.",
+  "description": "Turn receipt photos into PDFs you can file yourself.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

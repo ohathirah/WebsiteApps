@@ -1,15 +1,25 @@
-// On-device storage: folders and receipts in IndexedDB, settings in localStorage.
+// On-device storage. PDFs live apart from their details so that listing receipts stays light.
 // Falls back to memory where the browser blocks storage (store.temporary is then true).
 const store = (() => {
-  const mem = { folders: new Map(), receipts: new Map() };
+  const mem = { folders: new Map(), receipts: new Map(), pdfs: new Map() };
   let dbp;
   const open = () => dbp ||= new Promise((res, rej) => {
-    const r = indexedDB.open('receipts-app', 1);
-    r.onupgradeneeded = () => {
-      r.result.createObjectStore('folders', { keyPath: 'id' });
-      r.result.createObjectStore('receipts', { keyPath: 'id' });
+    const r = indexedDB.open('receipts-app', 2);
+    r.onupgradeneeded = e => {
+      const db = r.result;
+      for (const name of Object.keys(mem)) if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
+      if (e.oldVersion !== 1) return;
+      // Version 1 kept each PDF inside its receipt.
+      const pdfs = r.transaction.objectStore('pdfs');
+      r.transaction.objectStore('receipts').openCursor().onsuccess = ev => {
+        const cursor = ev.target.result;
+        if (!cursor) return;
+        const { pdf, ...rest } = cursor.value;
+        if (pdf) { pdfs.put({ id: rest.id, pdf }); cursor.update(rest); }
+        cursor.continue();
+      };
     };
-    r.onsuccess = () => res(r.result);
+    r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); res(r.result); };
     r.onerror = () => rej(r.error);
   }).catch(() => { api.temporary = true; return null; });
   const run = async (name, mode, fn, memFn) => {
@@ -19,7 +29,9 @@ const store = (() => {
       const tx = db.transaction(name, mode);
       const req = fn(tx.objectStore(name));
       tx.oncomplete = () => res(req.result);
-      tx.onerror = tx.onabort = () => rej(tx.error || new Error('This device could not save the data.'));
+      tx.onerror = tx.onabort = () => rej(tx.error?.name === 'QuotaExceededError'
+        ? new Error('This device is out of space. Save your receipts to your files, then delete some here.')
+        : new Error('This device could not save the data.'));
     });
   };
   const api = {
