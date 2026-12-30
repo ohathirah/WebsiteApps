@@ -1,0 +1,15 @@
+{
+  "name": "Qada' Solat",
+  "short_name": "Qada' Solat",
+  "description": "Rekod dan tanda solat fardu yang dah diqada.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#a9bd9c",
+  "theme_color": "#a9bd9c",
+  "icons": [
+    { "src": "icons/daisy-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/daisy-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

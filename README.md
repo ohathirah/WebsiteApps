@@ -17,3 +17,13 @@
 - Save PDFs one at a time through the phone's share sheet or as downloads, or save everything as a ZIP: `2027 Receipts / <folder> / 2027-01-05_Petronas_RM50.00.pdf`.
 - Receipts live only in the browser on the device until they are saved out, and the app marks which ones are not saved yet.
 - To run it locally: `cd receipts && python3 -m http.server`, then open http://localhost:8000.
+
+## Qada' Solat (make-up prayer tracker)
+
+`qada/` is an offline web app in Malay for ticking off made-up (qada') prayers: Subuh, Zohor, Asar, Maghrib and Isyak.
+
+- Enter how many are left per prayer (or use the estimator), or leave it blank and just tick. Prayers missed on a known date have their own list.
+- It also has a weekly record, the niat for each prayer, and short guidance linked to Malaysian mufti and JAKIM pages.
+- Fonts: Fraunces and Nunito Sans, under the SIL Open Font License (see `qada/fonts/`).
+- All data stays in the browser on the device. Use **Muat turun salinan** for a backup.
+- To run it locally: `cd qada && python3 -m http.server`, then open http://localhost:8000.
