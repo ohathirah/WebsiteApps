@@ -12,7 +12,7 @@ const monday = s => shift(s, -((new Date(s + 'T12:00').getDay() + 6) % 7));
 const nameOf = id => PRAYERS.find(p => p.id === id).name;
 const TICK = '<svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5L8.5 15L16 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-let week = monday(today()), niat = 'subuh', showAll = false, undoIds = [], toastTimer;
+let week = monday(today()), niat = 'subuh', group = 'after', undoIds = [], toastTimer;
 
 function toast(text, ids = []) {
   undoIds = ids;
@@ -55,14 +55,20 @@ function cards() {
   }).join('');
 }
 
-function misses() {
-  const open = Store.openMisses(), shown = showAll ? open : open.slice(0, 8);
-  if (!open.length) return '<p class="empty">Nothing here. If you miss a prayer, add it so you don’t forget.</p>';
-  return `<ul>${shown.map(m => `<li>
-      <button type="button" class="round check" data-act="settle" data-id="${m.id}" aria-label="Tick ${nameOf(m.p)} ${dateText(m.d, true)} made up">${TICK}</button>
-      <span><b>${nameOf(m.p)}</b> ${dateText(m.d, true)}</span>
-      <button type="button" class="text" data-act="dropMiss" data-id="${m.id}" aria-label="Delete ${nameOf(m.p)} ${dateText(m.d, true)}">Delete</button></li>`).join('')}</ul>`
-    + (open.length > 8 ? `<button type="button" class="text" data-act="all">${showAll ? 'Show fewer' : `Show all ${fmt(open.length)}`}</button>` : '');
+function zikirView() {
+  $('#zikirTabs').innerHTML = ZIKIR_GROUPS.map(([id, name]) => `<button type="button" class="pill ${id === group ? 'maroon' : 'line'}" data-act="group" data-g="${id}" aria-pressed="${id === group}">${name}</button>`).join('');
+  $('#zikirList').innerHTML = ZIKIR.filter(z => z.g === group).map(z => `<li class="zikir" id="z-${z.id}">
+    <h2>${z.name}</h2>${z.note ? `<p>${z.note}</p>` : ''}
+    <p class="arab" lang="ar" dir="rtl">${z.arab}</p><p class="rumi">${z.rumi}</p><p>${z.en}</p>
+    <div class="foot"><a href="${z.url}" target="_blank" rel="noopener noreferrer">${z.src}</a>
+    <button type="button" class="count" data-act="count" data-id="${z.id}"></button></div></li>`).join('');
+  ZIKIR.filter(z => z.g === group).forEach(drawCount);
+}
+function drawCount(z) {
+  const n = Counts.get(z.id), done = z.n > 0 && n >= z.n, b = $(`#z-${z.id} .count`);
+  b.classList.toggle('full', done);
+  b.innerHTML = done ? `${TICK}<span>Done</span>` : `<b>${n}</b><span>${z.n ? `of ${z.n}` : 'times'}</span>`;
+  b.setAttribute('aria-label', done ? `${z.name} done. Tap to start again` : `Count ${z.name}: ${n}${z.n ? ` of ${z.n}` : ''}`);
 }
 
 function weekView() {
@@ -92,7 +98,6 @@ function niatView() {
 function render() {
   $('#summary').innerHTML = summary();
   $('#cards').innerHTML = cards();
-  $('#misses').innerHTML = misses();
   weekView();
 }
 // Re-rendering replaces the pressed button, so put the keyboard focus back on its twin.
@@ -121,22 +126,16 @@ const acts = {
     if (!rows.length) return toast('Nothing left to tick.');
     mark(rows, rows.length === 5 ? 'Full set ticked.' : `${rows.map(r => nameOf(r.p)).join(', ')} ticked. The rest are done.`);
   },
-  settle(b) {
-    const m = Store.openMisses().find(x => x.id === b.dataset.id);
-    if (m) mark([{ p: m.p, d: today(), ref: m.id }], `${nameOf(m.p)} ${dateText(m.d)} ticked.`);
-  },
   undo() {
     if (attempt(() => Store.removeDone(undoIds))) { render(); toast('Undone.'); }
   },
-  dropMiss(b) { if (confirm('Delete this prayer from your missed list?') && attempt(() => Store.removeMiss(b.dataset.id))) render(); },
   dropDone(b) { if (confirm('Delete this entry? That prayer will count as not made up.') && attempt(() => Store.removeDone([b.dataset.id]))) render(); },
-  all() { showAll = !showAll; render(); },
   prev() { week = shift(week, -7); weekView(); },
   next() { week = shift(week, 7); weekView(); },
   niat(b) { niat = b.dataset.p; niatView(); $(`[data-act=niat][data-p=${niat}]`).focus({ preventScroll: true }); },
   baki() {
     open('#bakiDialog');
-    for (const p of PRAYERS) $(`#baki-${p.id}`).value = Store.undatedLeft(p.id) ?? '';
+    for (const p of PRAYERS) $(`#baki-${p.id}`).value = Store.left(p.id) ?? '';
     $('#perDay').value = Store.state.perDay;
   },
   calc() {
@@ -148,7 +147,19 @@ const acts = {
     for (const p of PRAYERS) $(`#baki-${p.id}`).value = n;
     out.textContent = `${fmt(days)} days${minus ? ` minus ${fmt(minus)} period days` : ''} = ${fmt(n)} of each prayer. This is an estimate; change it if you need to.`;
   },
-  miss() { open('#missDialog'); $('#missDate').value = $('#missDate').max = today(); },
+  group(b) { group = b.dataset.g; zikirView(); $(`[data-act=group][data-g=${group}]`).focus({ preventScroll: true }); },
+  count(b) {
+    const z = ZIKIR.find(x => x.id === b.dataset.id), n = Counts.get(z.id);
+    Counts.set([z.id], z.n && n >= z.n ? 0 : n + 1);
+    drawCount(z);
+    if (n + 1 === z.n) navigator.vibrate?.(60);
+  },
+  resetCounts() {
+    const list = ZIKIR.filter(z => z.g === group);
+    Counts.set(list.map(z => z.id), 0);
+    list.forEach(drawCount);
+    toast('Counters reset.');
+  },
   bulk() { open('#bulkDialog'); $('#bulkDate').value = $('#bulkDate').max = today(); },
   export() {
     const a = document.createElement('a');
@@ -180,17 +191,6 @@ $('#bakiForm').addEventListener('submit', e => {
   else fail(e.target, CANT_SAVE);
 });
 
-$('#missForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const d = $('#missDate').value, picked = [...document.querySelectorAll('#missPrayers input:checked')].map(i => i.value);
-  if (!Store.isDate(d) || d > today()) return fail(e.target, 'Choose today or an earlier date.', $('#missDate'));
-  if (!picked.length) return fail(e.target, 'Choose at least one prayer.');
-  const fresh = picked.filter(p => !Store.state.misses.some(m => m.p === p && m.d === d));
-  if (!fresh.length) return fail(e.target, 'That prayer and date is already in your list.');
-  if (attempt(() => Store.addMisses(fresh.map(p => ({ p, d }))))) { $('#missDialog').close(); render(); toast(`${fresh.map(nameOf).join(', ')} added.`); }
-  else fail(e.target, CANT_SAVE);
-});
-
 $('#bulkForm').addEventListener('submit', e => {
   e.preventDefault();
   const d = $('#bulkDate').value, rows = [];
@@ -199,7 +199,7 @@ $('#bulkForm').addEventListener('submit', e => {
     const el = $(`#bulk-${p.id}`), n = num(el), left = Store.undatedLeft(p.id);
     if (Number.isNaN(n)) return fail(e.target, `${p.name} needs a whole number.`, el);
     if (!n) continue;
-    if (left !== null && n > left) return fail(e.target, `Only ${fmt(left)} ${p.name} left. Tick dated ones in your Missed list.`, el);
+    if (left !== null && n > left) return fail(e.target, `Only ${fmt(left)} ${p.name} left.`, el);
     rows.push({ p: p.id, d, n });
   }
   if (!rows.length) return fail(e.target, 'Enter at least one number.', $('#bulk-subuh'));
@@ -221,18 +221,14 @@ window.addEventListener('storage', e => { if (e.key === Store.KEY) { Store.load(
 let seen = today();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || seen === today()) return;
-  seen = today(); week = monday(seen); render();
+  seen = today(); week = monday(seen); Counts.load(seen); render(); zikirView();
 });
 
-$('#defs').innerHTML = Art.defs;
 document.querySelectorAll('[data-art]').forEach(el => { el.innerHTML = Art[el.dataset.art](); });
 document.querySelectorAll('[data-squiggle]').forEach(el => { el.innerHTML = Art.squiggle; });
-$('#sprigL').innerHTML = Art.sprig('#d9776a', '#f2c15c');
-$('#sprigR').innerHTML = Art.sprig('#ecb84f', '#a5493f');
 $('#bakiFields').innerHTML = PRAYERS.map(p => field('baki', p, 'Not sure')).join('');
 $('#bulkFields').innerHTML = PRAYERS.map(p => field('bulk', p, '0')).join('');
-$('#missPrayers').innerHTML = PRAYERS.map(p => `<label class="chip"><input type="checkbox" value="${p.id}"><span>${p.name}</span></label>`).join('');
-// One section on screen at a time, chosen by the address (#missed, #record ...).
+// One section on screen at a time, chosen by the address (#zikir, #record ...).
 function route() {
   const views = [...document.querySelectorAll('[data-view]')], want = location.hash.slice(1);
   const now = views.some(v => v.dataset.view === want) ? want : 'home';
@@ -242,7 +238,9 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 Store.load();
+Counts.load(today());
 render();
+zikirView();
 niatView();
 route();
 navigator.storage?.persist?.().catch(() => {});

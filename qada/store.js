@@ -1,6 +1,6 @@
 // All data stays in this browser.
 // base[p]: undated prayers owed since the start (null = the person has not given a number)
-// misses:  {id, p, d}            one prayer missed on a known date
+// misses:  {id, p, d}            one prayer missed on a known date (older versions only; see fold)
 // done:    {id, p, d, n, ref}    n prayers made up on date d; ref = the dated miss it settles
 const PRAYERS = [
   { id: 'subuh', name: 'Subuh', rakaat: 2, words: 'two', rumi: "Usolli fardhos-subhi rak'ataini qadha'an lillahi ta'ala", arab: 'أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ قَضَاءً لِلّٰهِ تَعَالَى' },
@@ -25,6 +25,12 @@ const Store = (() => {
     s.done = x.done.filter(m => m && okId(m.id) && isP(m.p) && isDate(m.d) && isInt(m.n, 1))
       .map(({ id, p, d, n, ref }) => ({ id, p, d, n, ref: okId(ref) ? ref : null }));
     if (isInt(x.perDay, 1)) s.perDay = x.perDay;
+    return fold(s);
+  }
+  // The app once had its own list of dated misses. Unpaid ones now join the plain total, so no debt is lost.
+  function fold(s) {
+    const paid = new Set(s.done.map(x => x.ref));
+    s.misses = s.misses.filter(m => paid.has(m.id) || s.base[m.p] === null || (s.base[m.p]++, false));
     return s;
   }
   let state = blank();
@@ -61,9 +67,27 @@ const Store = (() => {
     get state() { return state; },
     replace: s => commit(s),
     removeDone: ids => commit({ ...state, done: state.done.filter(x => !ids.includes(x.id)) }),
-    addMisses: rows => commit({ ...state, misses: [...state.misses, ...rows.map(r => ({ id: uid(), ...r }))] }),
-    removeMiss: id => commit({ ...state, misses: state.misses.filter(m => m.id !== id) }),
     // The number typed is what is left today, so what is already ticked is added back.
-    setLeft: (vals, perDay) => commit({ ...state, perDay, base: Object.fromEntries(PRAYERS.map(({ id }) => [id, vals[id] === null ? null : vals[id] + undatedDone(id)])) })
+    setLeft: (vals, perDay) => {
+      const paid = new Set(state.done.map(x => x.ref));
+      commit({ ...state, perDay, misses: state.misses.filter(m => paid.has(m.id) || vals[m.p] === null),
+        base: Object.fromEntries(PRAYERS.map(({ id }) => [id, vals[id] === null ? null : vals[id] + undatedDone(id)])) });
+    }
+  };
+})();
+
+// Today's zikir counts, kept apart from the prayer records and cleared each new day.
+const Counts = (() => {
+  const KEY = 'qada-zikir-v1';
+  let s = { d: '', c: {} };
+  return {
+    load(d) {
+      try { const x = JSON.parse(localStorage.getItem(KEY)); s = x && x.d === d && x.c && typeof x.c === 'object' ? { d, c: x.c } : { d, c: {} }; } catch { s = { d, c: {} }; }
+    },
+    get: id => Number.isInteger(s.c[id]) && s.c[id] > 0 ? s.c[id] : 0,
+    set(ids, n) {
+      for (const id of ids) s.c[id] = n;
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* counting still works until the page closes */ }
+    }
   };
 })();

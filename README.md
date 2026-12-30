@@ -31,9 +31,10 @@
 
 `qada/` is an offline web app for ticking off made-up (qada') prayers: Subuh, Zohor, Asar, Maghrib and Isyak.
 
-- Enter how many are left per prayer (or use the estimator), or leave it blank and just tick. Prayers missed on a known date have their own list.
-- Each section is its own screen: Tick, Missed, Record, Niat and More. It has a weekly record, the niat for each prayer, and short guidance linked to Malaysian mufti and JAKIM pages.
-- Fonts: Fraunces and Nunito Sans, under the SIL Open Font License (see `qada/fonts/`).
+- Enter how many are left per prayer (or use the estimator), or leave it blank and just tick.
+- Each section is its own screen: Tick, Zikir, Record, Niat and More. It has a weekly record, the niat for each prayer, and short guidance linked to Malaysian mufti and JAKIM pages.
+- The Zikir screen lists zikir and du’a with tap counters. The Arabic in `qada/zikir.js` was copied from Quran and hadith datasets, and each entry links to its source.
+- Fonts: Fraunces, Nunito Sans and Amiri Quran, under the SIL Open Font License (see `qada/fonts/`).
 - All data stays in the browser on the device. Use **More → Download backup** for a backup.
 - On a phone, add it to the home screen before you start ticking: iPhones may keep the browser tab and the home screen app as separate records.
 - To run it locally: `cd qada && python3 -m http.server`, then open http://localhost:8000.

@@ -16,11 +16,10 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="defs"></div>
   <div class="sheet">
     <nav aria-label="Sections">
       <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></g></svg><span>Tick</span></a>
-      <a href="#missed"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></g></svg><span>Missed</span></a>
+      <a href="#zikir"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="4" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="16.500" cy="15.500" r="2"/><circle cx="7" cy="6" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="7.500" cy="15.500" r="2"/><path d="M11 16h2v6h-2z"/></g></svg><span>Zikir</span></a>
       <a href="#record"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></svg><span>Record</span></a>
       <a href="#niat"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5C17 4.500 14 4.800 12 6.500zM12 6.500V20"/></g></svg><span>Niat</span></a>
       <a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></g></svg><span>More</span></a>
@@ -29,18 +28,18 @@
     <main>
       <div data-view="home">
         <section class="hero">
-          <div class="art jug" data-art="jug"></div>
+          <div class="art left" data-art="bloom"></div>
           <div class="words">
             <h1>Qada’ Solat</h1>
             <div id="summary"></div>
           </div>
-          <div class="art mug" data-art="tulipMug"></div>
+          <div class="art right" data-art="bloomR"></div>
         </section>
         <section id="tick">
           <div class="intro">
-            <div class="art sprigL" id="sprigL"></div>
+            <div class="art" data-art="pink"></div>
             <div><h2>One at a time</h2><span data-squiggle></span><p>Made one up? Tap it below.</p></div>
-            <div class="art sprigR" id="sprigR"></div>
+            <div class="art" data-art="daisyR"></div>
           </div>
           <div id="cards" class="cards"></div>
           <div class="more">
@@ -50,15 +49,14 @@
         </section>
       </div>
 
-      <section class="page sage" data-view="missed" hidden>
-        <div class="side">
-          <h1>Missed on a date</h1>
-          <span data-squiggle></span>
-          <p>For prayers you remember the date of. Tick each one once you have made it up.</p>
-          <button type="button" class="pill yellow" data-act="miss">Add missed prayer</button>
-          <div class="art" data-art="tulips"></div>
+      <section class="page sage" data-view="zikir" hidden>
+        <div class="zikirHead">
+          <div><h1>Zikir and du’a</h1><span data-squiggle></span><p>Tap the counter each time you say it. Counts clear each new day.</p></div>
+          <div class="art" data-art="beads"></div>
         </div>
-        <div id="misses" class="misses"></div>
+        <div id="zikirTabs" class="tabs" role="group" aria-label="Choose a list"></div>
+        <ul id="zikirList"></ul>
+        <div class="more"><button type="button" class="pill line" data-act="resetCounts">Reset these counters</button></div>
       </section>
 
       <section class="page coral" data-view="record" hidden>
@@ -114,7 +112,7 @@
   <dialog id="bakiDialog" aria-labelledby="bakiTitle">
     <form id="bakiForm" novalidate>
       <h2 id="bakiTitle">What’s left to make up</h2>
-      <p>How many of each do you still owe? Leave blank if unsure; you can still tick. Don’t include prayers in your Missed list.</p>
+      <p>How many of each do you still owe? Leave blank if unsure; you can still tick.</p>
       <details id="calc">
         <summary>Help me estimate</summary>
         <div class="trio">
@@ -133,16 +131,6 @@
     </form>
   </dialog>
 
-  <dialog id="missDialog" aria-labelledby="missTitle">
-    <form id="missForm" novalidate>
-      <h2 id="missTitle">Add missed prayer</h2>
-      <label>Date missed <input type="date" id="missDate"></label>
-      <fieldset><legend>Prayer</legend><div id="missPrayers" class="chips"></div></fieldset>
-      <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Add</button><button type="button" class="pill line" data-close>Cancel</button></div>
-    </form>
-  </dialog>
-
   <dialog id="bulkDialog" aria-labelledby="bulkTitle">
     <form id="bulkForm" novalidate>
       <h2 id="bulkTitle">Tick many</h2>
@@ -156,6 +144,7 @@
 
   <div id="toast" role="status" hidden><span></span><button type="button" data-act="undo">Undo</button></div>
   <script src="art.js"></script>
+  <script src="zikir.js"></script>
   <script src="store.js"></script>
   <script src="app.js"></script>
 </body>
