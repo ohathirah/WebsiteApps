@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Social media command centre</title>
-<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram, Threads and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a content analysis that imports platform exports and shows which pillars, formats, posting times and video lengths get the most views, and a weekly performance scorecard. It looks like a playful scrapbook: cream grid paper, pastel pink, sky blue and sage green blocks, big serif headlines, pill buttons and a scrolling ticker.">
+<meta name="claude:search" content="A one-person social media command centre for TikTok, Instagram, Threads and YouTube. It has a daily dashboard, content pillars, a 30-day content calendar and production tracker with approval statuses, ready-to-film week one scripts and captions, a content analysis that imports platform exports and shows which pillars, formats, posting times and video lengths get the most views, and a weekly performance scorecard. It can be installed on a phone home screen and works offline. It looks like a playful scrapbook: cream grid paper, pastel pink, sky blue and sage green blocks, big serif headlines, pill buttons and a scrolling ticker.">
+<meta name="theme-color" content="#fbfaf4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Command Centre">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Outfit:wght@600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -592,6 +600,13 @@ function setup(){
     </div>
     <p class="note" style="margin-top:10px">You need a free Business or Creator account on Instagram and TikTok before any of these shows full statistics. Never type your passwords into this page.</p>
   </section>
+  <section class="panel" style="margin-bottom:22px" id="install"><h3>Put this on your phone’s home screen</h3>
+    <div class="grid g2">
+      <div class="out" style="--c:var(--pink)"><h4>iPhone (Safari)</h4><p>1. Open the website link in <b>Safari</b>.<br>2. Tap the Share button (the square with an arrow).<br>3. Tap <b>Add to Home Screen</b>, then <b>Add</b>.</p></div>
+      <div class="out" style="--c:var(--sage)"><h4>Android (Chrome)</h4><p>1. Open the website link in <b>Chrome</b>.<br>2. Tap the ⋮ menu at the top right.<br>3. Tap <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
+    </div>
+    <p class="note" style="margin-top:10px">Once installed, it opens full screen with its own icon and works without internet. Your data is saved on that phone only, separate from your computer, so copy a backup below and restore it on the phone to move your work across.</p>
+  </section>
   <section class="panel"><h3>Backup</h3>
     <p>Your data is saved in this browser on this device only. Copy a backup now and then, and paste it here to restore it on another device.</p>
     <div class="tools"><button class="pri" id="bk">Copy backup</button><button id="rs">Restore from paste</button><button class="red" id="rst">Reset to the starting plan</button></div>
@@ -882,6 +897,7 @@ function route(){
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();setInterval(clock,30000);
+try{if('serviceWorker' in navigator&&location.protocol!=='file:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>

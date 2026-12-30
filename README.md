@@ -12,4 +12,9 @@
 
 ## Social media command centre
 
-`social-command-centre/index.html` is a one-page planner for TikTok, Instagram, Threads and YouTube. It has a dashboard, content strategy, a 30-day calendar and tracker, Week 1 scripts and captions, a social media report with audience and views (import CSV exports from TikTok, Meta Business Suite or YouTube Studio to see which pillars, formats, times and video lengths get the most views), and a weekly scorecard. Times are in MYT. Data stays in the browser, so use **Setup → Copy backup**. To review a week, press **Performance → Copy data for Claude** and paste it with "Run my weekly review".
+`social-command-centre/` is a planner for TikTok, Instagram, Threads and YouTube (Tea With Siti, every Friday). It has a dashboard, content strategy, a 30-day calendar and tracker, Week 1 scripts and captions, a social media report (import CSV exports from TikTok Studio, Meta Business Suite or YouTube Studio), and a weekly scorecard. Times are in MYT.
+
+- It works offline and can be added to a phone's home screen (Setup → Put this on your phone's home screen).
+- All data stays in the browser on each device. Use **Setup → Copy backup** and **Restore from paste** to move it between devices.
+- For a weekly review, press **Performance → Copy data for Claude** and paste it with "Run my weekly review".
+- To run it locally: `cd social-command-centre && python3 -m http.server`, then open http://localhost:8000.
