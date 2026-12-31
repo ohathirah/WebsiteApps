@@ -27,14 +27,6 @@
 - Receipts live only in the browser on the device until they are saved out, and the app marks which ones are not saved yet.
 - To run it locally: `cd receipts && python3 -m http.server`, then open http://localhost:8000.
 
-## Qada' Solat (make-up prayer tracker)
+## Qada' Solat
 
-`qada/` is an offline web app for ticking off made-up (qada') prayers: Subuh, Zohor, Asar, Maghrib and Isyak.
-
-- Enter how many are left per prayer (or use the estimator), or leave it blank and just tick.
-- Each section is its own screen: Tick, Zikir, Record, Niat and More. It has a weekly record, the niat for each prayer, and short guidance linked to Malaysian mufti and JAKIM pages.
-- The Zikir screen lists zikir and du’a with tap counters. People can add, edit and delete their own; these are included in the backup. The Arabic in `qada/zikir.js` was copied from Quran and hadith datasets, and each entry links to its source.
-- Fonts: Fraunces, Nunito Sans and Amiri Quran, under the SIL Open Font License (see `qada/fonts/`).
-- All data stays in the browser on the device. Use **More → Download backup** for a backup.
-- On a phone, add it to the home screen before you start ticking: iPhones may keep the browser tab and the home screen app as separate records.
-- To run it locally: `cd qada && python3 -m http.server`, then open http://localhost:8000.
+Moved to its own repository: https://github.com/ohathirah/QadaSolat. `qada/` only holds a notice pointing to the new address.

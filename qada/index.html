@@ -2,183 +2,43 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
-  <title>Qada' Solat</title>
-  <meta name="description" content="Tick off the prayers you make up, with zikir and du’a. Free, no account, works offline.">
-  <meta property="og:title" content="Qada’ Solat">
-  <meta property="og:description" content="Tick off the prayers you make up, with zikir and du’a. Free, no account, works offline.">
-  <meta property="og:image" content="https://ohathirah.github.io/WebsiteApps/qada/icons/masjid-512.png">
-  <meta name="theme-color" content="#a9bd9c">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Qada' Solat">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qada’ Solat has moved</title>
+  <link rel="canonical" href="https://ohathirah.github.io/QadaSolat/">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/masjid.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/masjid-180.png">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#a9bd9c;color:#4b1f2a;font:17px/1.5 system-ui,sans-serif}
+    main{box-sizing:border-box;width:min(440px,calc(100% - 24px));margin:12px;padding:32px 24px;background:#fdf5e3;border-radius:22px;text-align:center}
+    img{border-radius:22px}h1{font:800 32px/1.1 Georgia,serif;margin:16px 0 8px}
+    a,button{display:block;box-sizing:border-box;width:100%;padding:14px;margin-top:14px;border:0;border-radius:99px;font:700 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+    a{background:#6f2838;color:#fff}button{background:#eab54c;color:#4b1f2a}[hidden]{display:none}
+  </style>
 </head>
 <body>
-  <div class="sheet">
-    <nav aria-label="Sections">
-      <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></g></svg><span>Tick</span></a>
-      <a href="#zikir"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="4" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="16.500" cy="15.500" r="2"/><circle cx="7" cy="6" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="7.500" cy="15.500" r="2"/><path d="M11 16h2v6h-2z"/></g></svg><span>Zikir</span></a>
-      <a href="#record"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></svg><span>Record</span></a>
-      <a href="#niat"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.500-.2 8.500 1.500 2-1.700 5-2 8.500-1.500V5C17 4.500 14 4.800 12 6.500zM12 6.500V20"/></g></svg><span>Niat</span></a>
-      <a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></g></svg><span>More</span></a>
-    </nav>
-
-    <main>
-      <div data-view="home">
-        <section class="hero">
-          <div class="art left" data-art="bloom"></div>
-          <div class="words">
-            <h1>Qada’ Solat</h1>
-            <div id="summary"></div>
-          </div>
-          <div class="art right" data-art="bloomR"></div>
-        </section>
-        <section id="tick">
-          <div class="intro">
-            <div class="art" data-art="pink"></div>
-            <div><h2>One at a time</h2><span data-squiggle></span><p>Made one up? Tap it below.</p></div>
-            <div class="art" data-art="daisyR"></div>
-          </div>
-          <div id="cards" class="cards"></div>
-          <div class="more">
-            <button type="button" class="pill maroon" data-act="set">Tick a full set of 5</button>
-            <button type="button" class="pill line" data-act="bulk">Tick many or another day</button>
-          </div>
-        </section>
-      </div>
-
-      <section class="page sage" data-view="zikir" hidden>
-        <div class="zikirHead">
-          <div><h1>Zikir and du’a</h1><span data-squiggle></span><p>Tap the counter each time you say it. Counts clear each new day.</p></div>
-          <div class="art" data-art="beads"></div>
-        </div>
-        <div id="zikirTabs" class="tabs" role="group" aria-label="Choose a list"></div>
-        <button type="button" class="pill yellow addZ" data-act="addZikir">Add your own zikir</button>
-        <ul id="zikirList"></ul>
-        <div class="more"><button type="button" class="pill line" data-act="resetCounts">Reset these counters</button></div>
-      </section>
-
-      <section class="page coral" data-view="record" hidden>
-        <div class="side">
-          <h1>Record</h1>
-          <span data-squiggle></span>
-          <div id="totals"></div>
-          <h2>By week</h2>
-          <p id="weekText"></p>
-          <div class="arrows">
-            <button type="button" class="round" data-act="prev" aria-label="Previous week">‹</button>
-            <button type="button" class="round" data-act="next" aria-label="Next week">›</button>
-          </div>
-        </div>
-        <div class="weekBox"><div id="week"></div><details id="logBox"><summary>Entries this week</summary><ul id="log"></ul></details></div>
-      </section>
-
-      <section class="page pink" data-view="niat" hidden>
-        <h1>Niat for qada’</h1>
-        <span data-squiggle></span>
-        <div id="niatTabs" class="tabs" role="group" aria-label="Choose a prayer"></div>
-        <div id="niatCard" class="niatCard" aria-live="polite"></div>
-        <p class="note">Romanised spelling varies between books. Please check the wording with a prayer book or a teacher.</p>
-      </section>
-
-      <section class="page plain" data-view="more" hidden>
-        <div class="block">
-          <h1>What’s left</h1>
-          <p>Set how many prayers you still owe and your daily target.</p>
-          <button type="button" class="pill green" data-act="baki">Set what’s left</button>
-        </div>
-        <div class="block">
-          <h2>Quick guide</h2>
-          <ul class="guide">
-            <li>Missed obligatory prayers must be made up, whether or not there was a valid excuse. If you can’t recall the number, use your strongest estimate. <a href="https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/edisi-ramadhan/6181-irsyad-hukum-edisi-khas-ramadan-siri-ke-276-hukum-mengganti-solat-fardu-dalam-solat-terawih-berjemaah" target="_blank" rel="noopener noreferrer">Federal Territories Mufti, no. 276 (Malay)</a></li>
-            <li>One way to do it: pray one qada’ after each obligatory prayer. <a href="https://emusykil.muftiselangor.gov.my/index.php/site/jawapan?id=2512" target="_blank" rel="noopener noreferrer">Selangor Mufti Department (Malay)</a></li>
-            <li>Prayers missed during menstruation are not made up. <a href="https://myhadith.islam.gov.my/hadith/300" target="_blank" rel="noopener noreferrer">MyHadith JAKIM (Malay)</a></li>
-            <li>If menstruation ends during Asar or Isyak, the prayer before it also needs to be made up. <a href="https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/5048-hukum-menqadakan-solat-sekiranya-suci-daripada-haid-sebelum-subuh" target="_blank" rel="noopener noreferrer">Al-Kafi 1842 (Malay)</a></li>
-          </ul>
-          <p>For your own situation, ask your state mufti’s office.</p>
-        </div>
-        <div class="block" id="install">
-          <h2>Get it on your phone</h2>
-          <p>Free, with no account. It works offline once installed, and each person’s records stay on their own phone.</p>
-          <button type="button" class="pill green" data-act="install" hidden>Install app</button>
-          <ul class="guide">
-            <li><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</li>
-            <li><b>Android:</b> open this page in Chrome, tap the ⋮ menu, then Add to Home screen or Install app.</li>
-          </ul>
-          <button type="button" class="pill line" data-act="share">Share this app</button>
-        </div>
-        <div class="block dark">
-          <h2>Backup</h2>
-          <p>Your records stay on this device only. They are lost if the browser’s data is cleared, so save a copy now and then.</p>
-          <div class="more">
-            <button type="button" class="pill yellow" data-act="export">Download backup</button>
-            <button type="button" class="pill ghost" data-act="import">Restore backup</button>
-          </div>
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <dialog id="bakiDialog" aria-labelledby="bakiTitle">
-    <form id="bakiForm" novalidate>
-      <h2 id="bakiTitle">What’s left to make up</h2>
-      <p>How many of each do you still owe? Leave blank if unsure; you can still tick.</p>
-      <details id="calc">
-        <summary>Help me estimate</summary>
-        <div class="trio">
-          <label>Years <input id="cYear" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-          <label>Months <input id="cMonth" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-          <label>Days <input id="cDay" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-        </div>
-        <label>Period days per month to subtract <input id="cHaid" inputmode="numeric" autocomplete="off" placeholder="0"></label>
-        <button type="button" class="pill green" data-act="calc">Fill in all five</button>
-        <p id="calcOut" class="hint" aria-live="polite">This assumes every prayer in that time was missed. Adjust each one after filling in.</p>
-      </details>
-      <div id="bakiFields" class="fields"></div>
-      <label>Daily target (full sets) <input id="perDay" inputmode="numeric" autocomplete="off"></label>
-      <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Save</button><button type="button" class="pill line" data-close>Cancel</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="zikirDialog" aria-labelledby="zikirTitle">
-    <form id="zikirForm" novalidate>
-      <h2 id="zikirTitle">Add your own zikir</h2>
-      <label>Name <input id="z_name" maxlength="60" autocomplete="off"></label>
-      <label>Arabic (optional) <textarea id="z_arab" class="arab" lang="ar" dir="rtl" rows="2" maxlength="3000"></textarea></label>
-      <label>Romanised (optional) <textarea id="z_rumi" rows="2" maxlength="3000"></textarea></label>
-      <label>Meaning or note (optional) <textarea id="z_en" rows="2" maxlength="3000"></textarea></label>
-      <div class="fields">
-        <label>How many times <input id="z_n" inputmode="numeric" autocomplete="off" placeholder="Any number"></label>
-        <label>Show in <select id="z_g"></select></label>
-      </div>
-      <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Save</button><button type="button" class="pill line" data-close>Cancel</button><button type="button" class="text" data-act="dropZikir" hidden>Delete</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="bulkDialog" aria-labelledby="bulkTitle">
-    <form id="bulkForm" novalidate>
-      <h2 id="bulkTitle">Tick many</h2>
-      <label>Date you made them up <input type="date" id="bulkDate"></label>
-      <p>How many of each?</p>
-      <div id="bulkFields" class="fields"></div>
-      <p class="err" role="alert"></p>
-      <div class="more"><button class="pill maroon">Tick</button><button type="button" class="pill line" data-close>Cancel</button></div>
-    </form>
-  </dialog>
-
-  <div id="toast" role="status" hidden><span></span><button type="button" data-act="undo">Undo</button></div>
-  <script src="art.js"></script>
-  <script src="zikir.js"></script>
-  <script src="store.js"></script>
-  <script src="app.js"></script>
+  <main>
+    <img src="icons/masjid-192.png" width="96" height="96" alt="">
+    <h1>Qada’ Solat has moved</h1>
+    <p>Please use the new address from now on, and add it to your home screen again.</p>
+    <a href="https://ohathirah.github.io/QadaSolat/">Open the new app</a>
+    <div id="old" hidden>
+      <p>There are records saved here. If they don’t show in the new app, download them, then use More → Restore backup there.</p>
+      <button type="button" id="save">Download my records</button>
+    </div>
+  </main>
+  <script>
+    const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+    const state = read('qada-solat-v1'), zikir = read('qada-my-zikir-v1');
+    const blank = { base: {}, misses: [], done: [], perDay: 1 };
+    document.getElementById('old').hidden = !state && !(zikir && zikir.length);
+    document.getElementById('save').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'qada-solat', ...(state || blank), zikir: zikir || [] }, null, 1)], { type: 'application/json' }));
+      a.download = 'qada-solat-backup.json';
+      a.click();
+    };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
 </body>
 </html>
