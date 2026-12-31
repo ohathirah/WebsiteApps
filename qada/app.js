@@ -117,7 +117,7 @@ const field = (prefix, p, hint) => `<label>${p.name} <input id="${prefix}-${p.id
 function open(id) { const f = $(id + ' form'); f.reset(); f.querySelector('.err').textContent = ''; $(id).showModal(); }
 
 const ZFIELDS = ['name', 'arab', 'rumi', 'en', 'g'];
-let editing = '';
+let editing = '', installPrompt = null;
 function openZikir(z) {
   open('#zikirDialog');
   editing = z.id;
@@ -182,6 +182,19 @@ const acts = {
     toast('Counters reset.');
   },
   bulk() { open('#bulkDialog'); $('#bulkDate').value = $('#bulkDate').max = today(); },
+  async install() {
+    const p = installPrompt;
+    installPrompt = null;
+    $('[data-act=install]').hidden = true;
+    await p?.prompt();
+  },
+  async share() {
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Qada’ Solat', url });
+      else { await navigator.clipboard.writeText(url); toast('Link copied.'); }
+    } catch (e) { if (e.name !== 'AbortError') toast(`Copy this link: ${url}`); }
+  },
   export() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'qada-solat', ...Store.state, zikir: Mine.list }, null, 1)], { type: 'application/json' }));
@@ -255,6 +268,10 @@ $('#importFile').addEventListener('change', async e => {
 });
 
 window.addEventListener('storage', e => { if (e.key === Store.KEY) { Store.load(); render(); } if (e.key === Mine.KEY) { Mine.load(); zikirView(); } });
+// Android and desktop browsers offer a real install button; iPhones only have the Share menu.
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('[data-act=install]').hidden = false; });
+window.addEventListener('appinstalled', () => { $('[data-act=install]').hidden = true; toast('Installed.'); });
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('#install h2').textContent = 'Share it with others';
 let seen = today();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || seen === today()) return;
