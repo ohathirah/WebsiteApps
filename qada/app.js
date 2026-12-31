@@ -100,6 +100,8 @@ function niatView() {
 function render() {
   $('#summary').innerHTML = summary();
   $('#cards').innerHTML = cards();
+  $('#totals').innerHTML = `<p><b class="sum">${fmt(Store.doneCount())}</b> ${Store.doneCount() === 1 ? 'prayer' : 'prayers'} made up in total</p>
+    <ul>${PRAYERS.map(p => `<li><b>${fmt(Store.doneCount(p.id))}</b>${p.name}</li>`).join('')}</ul>`;
   weekView();
 }
 // Re-rendering replaces the pressed button, so put the keyboard focus back on its twin.

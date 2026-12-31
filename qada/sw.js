@@ -1,5 +1,5 @@
 // Network first, cache when offline. Only touches this app's own caches.
-const CACHE = 'qada-app-v6';
+const CACHE = 'qada-app-v7';
 const ASSETS = ['./', 'index.html', 'styles.css', 'art.js', 'zikir.js', 'store.js', 'app.js', 'manifest.webmanifest',
   'icons/masjid.svg', 'icons/masjid-180.png', 'icons/masjid-192.png', 'icons/masjid-512.png', 'fonts/nunito-sans.woff2', 'fonts/fraunces.woff2', 'fonts/amiri-quran.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));

@@ -137,3 +137,7 @@ dialog textarea{resize:vertical}dialog textarea.arab{font-size:22px;line-height:
 @media(prefers-reduced-motion:reduce){.pill:active,.round:active{transform:none}}
 .niatCard .art{background:#f0bfbc;border-radius:99px 99px 18px 18px;padding:16px 12px 8px}
 .addZ{justify-self:start}
+#totals{background:var(--maroon);border-radius:18px;padding:16px 14px;margin:14px 0 22px}
+#totals .sum{display:block;font:800 clamp(46px,9vw,68px)/1 Fraunces,Georgia,serif;color:#f6c866}
+#totals ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:14px}
+#totals li{text-align:center;font-size:13px}#totals li b{display:block;font-size:18px}
