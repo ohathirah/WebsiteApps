@@ -26,7 +26,3 @@
 - Save PDFs one at a time through the phone's share sheet or as downloads, or save everything as a ZIP: `2027 Receipts / <folder> / 2027-01-05_Petronas_RM50.00.pdf`.
 - Receipts live only in the browser on the device until they are saved out, and the app marks which ones are not saved yet.
 - To run it locally: `cd receipts && python3 -m http.server`, then open http://localhost:8000.
-
-## Qada' Solat
-
-Moved to its own repository: https://github.com/ohathirah/QadaSolat. `qada/` only holds a notice pointing to the new address.
